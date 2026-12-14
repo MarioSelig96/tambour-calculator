@@ -492,7 +492,8 @@ Third tab in the **winder tools**. Wind a set virtually alongside a winder witho
 - The start is stored as a timestamp, so the timer keeps running with the app closed. “Already wound” moves the start to the matching point of the profile.
 - “Already running at Ø `d₀`” (set already at full speed): already wound `m₀ = L · (d₀² − H²) / (D² − H²)`, start at full speed; if `m₀` would still be in the ramp-up, the rest is calculated without ramp-up, if it is already in the ramp-down, the timer continues there.
 
-- Comparison “Other speed” `v₂`: the same set (running metres, ramp times) is calculated with `v₂`; the timer shows `T(v₂) − T(v)` of the run time from standstill in minutes – green = faster, red = slower (under 3 s: same time). Example 29,003 m, ramps 115 s each: 2,500 m/min 13:31, 2,300 m/min 14:32 → 1.0 min slower.
+- Extrapolation “Number of sets” `n` with “Change time per set” `W`: total `n · T + (n − 1) · W` (`T` = run time from standstill). If a set is running it counts as the first: done at `now + time left + (n − 1) · (T + W)`. Example 5 sets of 13:31, 2 min change: 1:15:35.
+- Comparison “Other speed” `v₂` (`n` times for `n` sets): the same set (running metres, ramp times) is calculated with `v₂`; the timer shows `T(v₂) − T(v)` of the run time from standstill in minutes – green = faster, red = slower (under 3 s: same time). Example 29,003 m, ramps 115 s each: 2,500 m/min 13:31, 2,300 m/min 14:32 → 1.0 min slower.
 
 ### Example
 2,500 m/min, ramps 115 s each, 29,003 m: 4,792 m in the ramps, 9:41 min at full speed, 13:31 min in total.

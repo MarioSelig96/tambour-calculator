@@ -1024,8 +1024,10 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <button class="btn" id="stPause" type="button">Pause</button>
       <button class="btn" id="stStop" type="button">Stopp</button>
     </div>
-    <div class="abh">Vergleich</div>
+    <div class="abh">Hochrechnung &amp; Vergleich</div>
     <div class="grid2">
+      <div><label for="stN">Anzahl Stangen</label><input id="stN" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
+      <div><label for="stW">Wechselzeit je Stange (min)</label><input id="stW" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div>
       <div><label for="stCv">Andere Geschwindigkeit (m/min)</label><input id="stCv" type="number" inputmode="decimal" step="any" min="0" placeholder="z. B. 2300"></div>
     </div>
     <div id="stCmp"></div>
@@ -1638,6 +1640,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.60', d: '2026-12-14', de: [
+      '<b>Stangen-Timer</b>: neue Felder <b>Anzahl Stangen</b> und <b>Wechselzeit je Stange</b> – rechnet die Zeit für alle Stangen hoch und zeigt, wann sie fertig sind. Der Vergleich mit einer anderen Geschwindigkeit gilt dann für alle Stangen.'],
+    en: [
+      '<b>Set timer</b>: new fields <b>Number of sets</b> and <b>Change time per set</b> – extrapolates the time for all sets and shows when they will be done. The comparison with another speed then applies to all sets.'] },
   { v: '3.59', d: '2026-12-14', de: [
       '<b>Stangen-Timer</b>: Unten ein Feld <b>Andere Geschwindigkeit</b> – zeigt, wie viele Minuten dieselbe Stange damit <span style="color:var(--ok)">schneller</span> oder <span style="color:var(--warn)">langsamer</span> fertig wäre (ersetzt den Vergleich mit den letzten 3 Stangen).'],
     en: [
@@ -3118,7 +3124,7 @@ function kfHowRender() {
 function kfFill() { const d = kfState(); $('kfW').value = d.w ?? ''; $('kfR').value = d.r ?? ''; $('kfRmax').value = d.rmax ?? ''; $('kfNopt').value = d.nopt ?? ''; kfRenderRows(); kfHowRender(); }
 
 // ---------- Stangen-Timer: Stange virtuell mitwickeln (lineare Hoch-/Abrampe, Start-Zeitpunkt in state.stRun) ----------
-const stShown = () => rsmDlg.classList.contains('on') && state.rsmTab === '3', stIds = [['stV', 'v'], ['stD', 'd'], ['stTu', 'tu'], ['stTd', 'td'], ['stL', 'l'], ['stDone', 'done'], ['stDn', 'dn'], ['stCv', 'cv']];
+const stShown = () => rsmDlg.classList.contains('on') && state.rsmTab === '3', stIds = [['stV', 'v'], ['stD', 'd'], ['stTu', 'tu'], ['stTd', 'td'], ['stL', 'l'], ['stDone', 'done'], ['stDn', 'dn'], ['stCv', 'cv'], ['stN', 'n'], ['stW', 'w']];
 const stIn = () => state.st = state.st || {};
 delete state.stHist;                             // Verlauf aus v3.58 wird nicht mehr gebraucht
 const stNum = (k, def) => { const x = num(stIn()[k]); return String(stIn()[k] ?? '').trim() === '' ? def : x; };
@@ -3203,14 +3209,24 @@ function stDrawProf(c, x) {
   if (x) { const tt = x.t, seg = [[0, 0]]; for (const [t, v] of [[P.t1, P.vp], [P.t2, P.vp], [P.T, 0]]) { if (t < tt) seg.push([t, v]); } seg.push([tt, P.sp(tt)]); fill = `<polygon points="${seg.map(([t, v]) => `${sx(t)},${sy(v)}`).join(' ')} ${sx(tt)},${sy(0)}" fill="color-mix(in srgb, var(--accent) 30%, transparent)"/><line x1="${sx(tt)}" y1="0" x2="${sx(tt)}" y2="${H}" stroke="var(--accent)" stroke-width="1.5"/>`; }
   $('stProf').innerHTML = `${fill}<polyline points="${pts}" fill="none" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
 }
-// Vergleich: dieselbe Stange (Laufmeter, Rampen) mit einer anderen Geschwindigkeit – Laufzeit ab Stillstand
-function stCmpRender(c) {
-  const el = $('stCmp'), cv = stNum('cv', NaN);
-  if (!c || c.err || !(cv > 0)) { el.innerHTML = ''; return; }
-  const T = stProfile(c).T, T2 = stProfile({ ...c, v: cv }).T, d = T2 - T, mins = `${fmt(Math.abs(d) / 60, 1)} min`;
-  const same = Math.abs(d) < 3, cls = same ? '' : d < 0 ? 'stfast' : 'stslow';
-  const txt = same ? L('gleich schnell', 'same time') : d < 0 ? L(`${mins} schneller`, `${mins} faster`) : L(`${mins} langsamer`, `${mins} slower`);
-  el.innerHTML = `<table><tr><td>${L(`Bei ${fmt(cv, 0)} m/min`, `At ${fmt(cv, 0)} m/min`)}<span class="sm">${L(`${stClock(T2)} statt ${stClock(T)} (${fmt(c.v, 0)} m/min)`, `${stClock(T2)} instead of ${stClock(T)} (${fmt(c.v, 0)} m/min)`)}</span></td><td class="${cls}">${txt}</td></tr></table>`;
+// Hochrechnung auf n Stangen (+ Wechselzeit dazwischen) und Vergleich mit einer anderen Geschwindigkeit
+function stCmpRender(c, run, x) {
+  const el = $('stCmp');
+  if (!c || c.err) { el.innerHTML = ''; return; }
+  const n = Math.max(1, Math.round(stNum('n', 1) || 1)), W = Math.max(0, stNum('w', 0) || 0) * 60, cv = stNum('cv', NaN);
+  const T = stProfile(c).T, tot = v => n * v + (n - 1) * W;
+  const rows = [];
+  if (n > 1 || W > 0) {
+    const left = x ? (x.done ? 0 : x.rest) + (n - 1) * (T + W) : tot(T);   // läuft: aktuelle Stange zählt als 1.
+    rows.push(`<tr><td>${L(`${n} Stangen`, `${n} sets`)}<span class="sm">${L(`je ${stClock(T)}`, `${stClock(T)} each`)}${W ? L(` + ${fmt(W / 60, 1)} min Wechsel`, ` + ${fmt(W / 60, 1)} min change`) : ''}</span></td><td><b>${stClock(tot(T))}</b><span class="sm">${run && run.pausedAt ? L('pausiert', 'paused') : L(`fertig um ${stTime(Date.now() + left * 1000)}`, `done at ${stTime(Date.now() + left * 1000)}`)}</span></td></tr>`);
+  }
+  if (cv > 0) {
+    const T2 = stProfile({ ...c, v: cv }).T, d = n * (T2 - T), mins = `${fmt(Math.abs(d) / 60, 1)} min`;
+    const same = Math.abs(d) < 3, cls = same ? '' : d < 0 ? 'stfast' : 'stslow';
+    const txt = same ? L('gleich schnell', 'same time') : d < 0 ? L(`${mins} schneller`, `${mins} faster`) : L(`${mins} langsamer`, `${mins} slower`);
+    rows.push(`<tr><td>${L(`Bei ${fmt(cv, 0)} m/min`, `At ${fmt(cv, 0)} m/min`)}<span class="sm">${L(`${stClock(tot(T2))} statt ${stClock(tot(T))} (${fmt(c.v, 0)} m/min)`, `${stClock(tot(T2))} instead of ${stClock(tot(T))} (${fmt(c.v, 0)} m/min)`)}${n > 1 ? L(` · ${n} Stangen`, ` · ${n} sets`) : ''}</span></td><td class="${cls}">${txt}</td></tr>`);
+  }
+  el.innerHTML = rows.length ? `<table>${rows.join('')}</table>` : '';
 }
 let stStopArm = 0;
 function stRender() {
@@ -3236,7 +3252,7 @@ function stRender() {
     rows.push([L('Laufzeit gesamt', 'Total run time'), stClock(P.T - (x ? x.tOff : M.tOff)), L(`Hochrampe ${stClock(P.t1)} · Abrampe ${stClock(P.T - P.t2)}`, `ramp up ${stClock(P.t1)} · ramp down ${stClock(P.T - P.t2)}`)],
       [L('Meter in den Rampen', 'Metres in the ramps'), mf(P.vp * P.t1 / 2 + P.vp * (P.T - P.t2) / 2), P.vp < c.v / 60 - 1e-9 ? L(`Stange zu kurz: nur ${fmt(P.vp * 60, 0)} m/min erreicht`, `set too short: only ${fmt(P.vp * 60, 0)} m/min reached`) : L(`volle ${fmt(c.v, 0)} m/min für ${stClock(P.t2 - P.t1)}`, `full ${fmt(c.v, 0)} m/min for ${stClock(P.t2 - P.t1)}`)]);
   }
-  stCmpRender(ok ? c : null);
+  stCmpRender(ok ? c : null, run, x);
   $('stRes').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}${r[2] ? `<span class="sm">${r[2]}</span>` : ''}</td></tr>`).join('');
   const go = $('stGo'), pa = $('stPause'), sp = $('stStop');
   go.textContent = !run ? L('Start', 'Start') : run.pausedAt ? L('Weiter', 'Resume') : x.done ? L('Neue Stange', 'New set') : L('Läuft …', 'Running …');
@@ -3664,6 +3680,8 @@ const I18N = {
 "Zugaben und Stangen-Timer am Rollenschneider": "Allowances and set timer on the winder",
 "Messer": "Knives",
 "Vergleich": "Comparison",
+"Hochrechnung & Vergleich": "Extrapolation & comparison",
+"Wechselzeit je Stange (min)": "Change time per set (min)",
 "Andere Geschwindigkeit (m/min)": "Other speed (m/min)",
 "z. B. 2300": "e.g. 2300",
 "Hülse": "Core",

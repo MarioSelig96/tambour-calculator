@@ -489,7 +489,8 @@ Dritter Tab in den **RSM Tools**. Eine Stange am Rollenschneider ohne fliegenden
 - Gewickelte Meter `m(t)` aus dem Trapez-/Dreiecksprofil, Ø jetzt `d = √(H² + (D² − H²) · m / L)`.
 - Der Start wird als Zeitstempel gespeichert; der Timer läuft deshalb auch bei geschlossener App weiter. „Schon gewickelt“ setzt den Start an die passende Stelle im Profil.
 - „Läuft schon bei Ø `d₀`“ (Stange schon auf voller Geschwindigkeit): schon gewickelt `m₀ = L · (d₀² − H²) / (D² − H²)`, Start mit voller Geschwindigkeit; liegt `m₀` laut Profil noch in der Hochrampe, wird der Rest ohne Hochrampe gerechnet, liegt er schon in der Abrampe, läuft der Timer dort weiter.
-- Vergleich „Andere Geschwindigkeit“ `v₂`: dieselbe Stange (Laufmeter, Rampenzeiten) wird mit `v₂` durchgerechnet; angezeigt wird `T(v₂) − T(v)` der Laufzeit ab Stillstand in Minuten – grün = schneller, rot = langsamer (unter 3 s: gleich schnell). Beispiel 29.003 m, Rampen je 115 s: 2.500 m/min 13:31, 2.300 m/min 14:32 → 1,0 min langsamer.
+- Hochrechnung „Anzahl Stangen“ `n` mit „Wechselzeit je Stange“ `W`: gesamt `n · T + (n − 1) · W` (`T` = Laufzeit ab Stillstand). Läuft eine Stange, zählt sie als erste: fertig um `jetzt + Rest + (n − 1) · (T + W)`. Beispiel 5 Stangen à 13:31, 2 min Wechsel: 1:15:35.
+- Vergleich „Andere Geschwindigkeit“ `v₂` (bei `n` Stangen `n`-fach): dieselbe Stange (Laufmeter, Rampenzeiten) wird mit `v₂` durchgerechnet; angezeigt wird `T(v₂) − T(v)` der Laufzeit ab Stillstand in Minuten – grün = schneller, rot = langsamer (unter 3 s: gleich schnell). Beispiel 29.003 m, Rampen je 115 s: 2.500 m/min 13:31, 2.300 m/min 14:32 → 1,0 min langsamer.
 
 ### Beispiel
 2.500 m/min, Rampen je 115 s, 29.003 m: 4.792 m in den Rampen, 9:41 min volle Geschwindigkeit, gesamt 13:31 min.
