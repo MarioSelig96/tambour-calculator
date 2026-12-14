@@ -182,7 +182,6 @@ Es liegen bis zu 12 **Abriss-Tamboure** mit Restschwarte vor, teils mit Ausschus
 | Klebegrenze mit Ausschuss | 12,3 cm | Dasselbe für Tamboure mit Ausschuss unten. |
 | Übermaß max. | 5 mm | Stangen dürfen so viel größer als das Soll werden, nie mehr als 5 mm. |
 | Untermaß max. | 5 cm | Stangen dürfen so viel kleiner werden, aber nur, wenn das Papier knapp nicht für eine weitere Stange auf Soll reicht. |
-| Klebestelle lohnt ab | 2 % | Eine zusätzliche Klebestelle wird nur vorgeschlagen, wenn sie mindestens so viel Ausschuss spart, gemessen in Prozent einer Soll-Stange. |
 | Max. Klebestellen je Stange | 2 | So viele Klebestellen dürfen höchstens in einer fertigen Stange liegen. |
 | Rollenschneider | 2 | Anzahl Rollenschneider, auf die die PM-Tamboure verteilt werden. |
 | Ausschuss unten am PM-Tambour | 0 | Verlustring am neuen Tambour von der PM. |
@@ -248,7 +247,7 @@ Die Bedingung „S enthält das niedrigste Element“ sorgt dafür, dass jede Ze
 
 Aus `f[alle][0 … 2m]` ergibt sich eine Kurve „Klebestellen ↔ Ausschuss“. Angezeigt werden nur die **Pareto-Punkte**: Eine Option mit mehr Klebestellen erscheint nur, wenn sie den Ausschuss um mehr als 0,5 % einer Stange senkt.
 
-**Vorauswahl:** Der Bot geht von der Option mit den wenigsten Klebestellen aus. Er wechselt zu einer Option mit mehr Klebestellen nur dann, wenn diese *pro zusätzlicher Klebestelle* mindestens „Klebestelle lohnt ab“ % einer Stange an Ausschuss spart. Jede andere Option lässt sich per Tipp auswählen.
+**Vorauswahl:** Der Bot wählt immer die Option mit den **wenigsten Klebestellen** vor, denn eine Klebestelle ist schlimmer als etwas mehr Ausschuss. Optionen mit mehr Klebestellen und weniger Ausschuss stehen daneben und lassen sich per Tipp auswählen.
 
 Der Ausschuss wird als Restschwarte auf dem jeweiligen Tambour angezeigt. Die App rundet hier ab, damit z. B. 12,29 nicht als 12,3 erscheint und mit der Grenze verwechselt wird. Daneben steht der Anteil einer Soll-Stange.
 

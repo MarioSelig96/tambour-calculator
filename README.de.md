@@ -1,4 +1,4 @@
-# Tambour Calculator – Schwarte Rechner (Fuzzy Calculator Pro)
+# Tambour Calculator – Schwarte Rechner (Reel Calculator Pro)
 
 *Auch bekannt als: Tambour Rechner · Schwarte Rechner · Tambour Calculator · Reel Calculator – online unter [reelcalc.app](https://reelcalc.app).*
 

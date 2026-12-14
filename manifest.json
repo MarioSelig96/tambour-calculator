@@ -1,6 +1,6 @@
 {
-  "name": "Fuzzy Calculator Pro – Schwarte-Rechner",
-  "short_name": "Fuzzy Calc Pro",
+  "name": "Reel Calculator Pro – Schwarte-Rechner",
+  "short_name": "Reel Calc Pro",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

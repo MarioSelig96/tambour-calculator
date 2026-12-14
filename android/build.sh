@@ -19,7 +19,7 @@ OUT="${OUT:-../FuzzyCalculatorPro.apk}"; MANIFEST=AndroidManifest.xml; EXTRA=()
 if [ "${LAYOUT:-0}" = 1 ]; then
   sed -i "s/const SEC_LAYOUT = false;/const SEC_LAYOUT = true;/" build/assets/index.html
   grep -q "const SEC_LAYOUT = true;" build/assets/index.html || { echo "Layout-Schalter nicht gefunden"; exit 1; }
-  sed 's/android:label="Fuzzy Calculator Pro"/android:label="Fuzzy Test"/' AndroidManifest.xml > build/AndroidManifest.xml; MANIFEST=build/AndroidManifest.xml
+  sed 's/android:label="Reel Calculator Pro"/android:label="Reel Test"/' AndroidManifest.xml > build/AndroidManifest.xml; MANIFEST=build/AndroidManifest.xml
   EXTRA=(--rename-manifest-package de.tambourcalc.test)
 fi
 
@@ -39,7 +39,7 @@ if [ ! -f "$KS" ]; then
   echo "Kein Keystore gefunden – erzeuge $KS (eigene Signatur, Passwort: $KS_PASS)"
   keytool -genkeypair -keystore "$KS" -alias "$KS_ALIAS" \
     -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Fuzzy Calculator Pro (self-built)"
+    -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Reel Calculator Pro (self-built)"
 fi
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" \
   --key-pass "pass:$KS_PASS" --out "$OUT" build/aligned.apk

@@ -184,7 +184,6 @@ There are up to 12 **partial reels** with remaining build-up, some with waste at
 | Splice limit with waste | 12.3 cm | The same for reels with waste at the bottom. |
 | Max. oversize | 5 mm | Sets may be this much larger than target, never more than 5 mm. |
 | Max. undersize | 5 cm | Sets may be this much smaller, but only if the paper is just short of one more set on target. |
-| Splice worth it from | 2 % | An extra splice is only suggested if it saves at least this much waste, measured as a percentage of one target set. |
 | Max. splices per set | 2 | The maximum number of splices allowed inside one finished set. |
 | Winders | 2 | Number of winders across which the PM reels are distributed. |
 | Waste at bottom of PM reel | 0 | Loss ring on the new reel from the PM. |
@@ -250,7 +249,7 @@ The condition "S contains the lowest element" makes sure each partition is count
 
 `f[all][0 … 2m]` gives a "splices ↔ waste" curve. Only the **Pareto points** are shown: an option with more splices only appears if it lowers the waste by more than 0.5 % of a set.
 
-**Preselection:** The bot starts from the option with the fewest splices. It switches to an option with more splices only if that option saves at least "splice worth it from" % of a set in waste *per extra splice*. Any other option can be selected with a tap.
+**Preselection:** The bot always preselects the option with the **fewest splices**, because a splice is worse than a bit more waste. Options with more splices and less waste are shown next to it and can be selected with a tap.
 
 Waste is shown as the remaining build-up on the reel in question. The app rounds down here so that, for example, 12.29 is not shown as 12.3 and mistaken for the limit. Next to it is the fraction of a target set.
 

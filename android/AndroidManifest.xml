@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="de.tambourcalc">
   <application
-        android:label="Fuzzy Calculator Pro"
+        android:label="Reel Calculator Pro"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
