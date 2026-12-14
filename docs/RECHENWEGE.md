@@ -480,7 +480,7 @@ In jeder Formatstellung hat die Hauptbreite die meisten Rollen, und unter den m�
 ## 5f. Stangen-Timer (`stProfile`, `stNow`)
 
 ### Wofür
-Eine Stange am Rollenschneider ohne fliegenden Wechsel virtuell mitwickeln: Fortschritt, aktueller Ø, Restzeit und Uhrzeit, wann sie fertig ist.
+Dritter Tab in den **RSM Tools**. Eine Stange am Rollenschneider ohne fliegenden Wechsel virtuell mitwickeln: Fortschritt, aktueller Ø, Restzeit und Uhrzeit, wann sie fertig ist.
 
 ### Rechenweg
 - Laufmeter `L`: Eingabe oder aus der Referenzstange des Laufmeter-Rechners: `L = M_ref ÷ (n_ref · (D_ref² − H²)) · (D² − H²)`.
@@ -496,7 +496,7 @@ Eine Stange am Rollenschneider ohne fliegenden Wechsel virtuell mitwickeln: Fort
 ## 5g. RSM Tools: Zugabe Messereinstellung und Hülsenbreite (`mzZugabe`, `updateMesser`, `updateZugabe`)
 
 ### Wofür
-Am Rollenschneider (RSM) werden die Messer von Hand mit dem Maßband gestellt. Schneidet man genau auf die Rollenbreite, wird die fertige Rolle etwas zu schmal. Deshalb kommt auf jede Rollenbreite eine kleine Zugabe in Millimetern. Der Button **RSM Tools** öffnet ein Fenster mit zwei Tabs: **Messereinstellung** und **Hülsenbreite**.
+Am Rollenschneider (RSM) werden die Messer von Hand mit dem Maßband gestellt. Schneidet man genau auf die Rollenbreite, wird die fertige Rolle etwas zu schmal. Deshalb kommt auf jede Rollenbreite eine kleine Zugabe in Millimetern. Der Button **RSM Tools** öffnet ein Fenster mit drei Tabs: **Messer** (Messereinstellung), **Hülse** (Hülsenbreite) und **Stangen-Timer** (Kapitel 5f).
 
 ### Rechenweg Messereinstellung
 - Die Zugabe kommt aus einer Tabelle Rollenbreite → Zugabe. Standardwerte: 35 und 45 cm → 0,5 mm, 63 cm → 0,9 mm, 70 cm → 1 mm, 105 cm → 1,5 mm, 126 cm → 1,8 mm, 140 cm → 2 mm, 160 cm → 2,1 mm, 189 cm → 2,4 mm, 210 cm → 2,5 mm, 222 cm → 2,6 mm, 270 cm → 2,7 mm. Bis 140 cm entspricht das genau 1 mm je 70 cm Breite, darüber flacht die Kurve ab.

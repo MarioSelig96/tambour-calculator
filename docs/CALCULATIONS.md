@@ -482,7 +482,7 @@ In each pattern the main width has the most rolls, and among the possible patter
 ## 5f. Set timer (`stProfile`, `stNow`)
 
 ### Purpose
-Wind a set virtually alongside a winder without flying change: progress, current Ø, time left and the clock time it will be done.
+Third tab in the **winder tools**. Wind a set virtually alongside a winder without flying change: progress, current Ø, time left and the clock time it will be done.
 
 ### Calculation
 - Running metres `L`: entered, or from the reference set of the running metres calculator: `L = M_ref ÷ (n_ref · (D_ref² − H²)) · (D² − H²)`.
@@ -498,7 +498,7 @@ Wind a set virtually alongside a winder without flying change: progress, current
 ## 5g. Winder tools: knife setting and core width allowance (`mzZugabe`, `updateMesser`, `updateZugabe`)
 
 ### Purpose
-On the winder the knives are set by hand with a tape measure. Cutting exactly to the roll width makes the finished roll slightly too narrow, so a small allowance in millimetres is added to every roll width. The **Winder tools** button (German: RSM Tools) opens a window with two tabs: **Knife setting** and **Core width**.
+On the winder the knives are set by hand with a tape measure. Cutting exactly to the roll width makes the finished roll slightly too narrow, so a small allowance in millimetres is added to every roll width. The **Winder tools** button (German: RSM Tools) opens a window with three tabs: **Knives** (knife setting), **Core** (core width) and **Set timer** (chapter 5f).
 
 ### Knife setting calculation
 - The allowance comes from a table roll width → allowance. Defaults: 35 and 45 cm → 0.5 mm, 63 cm → 0.9 mm, 70 cm → 1 mm, 105 cm → 1.5 mm, 126 cm → 1.8 mm, 140 cm → 2 mm, 160 cm → 2.1 mm, 189 cm → 2.4 mm, 210 cm → 2.5 mm, 222 cm → 2.6 mm, 270 cm → 2.7 mm. Up to 140 cm this is exactly 1 mm per 70 cm of width; above that the curve flattens.

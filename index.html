@@ -399,6 +399,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   .stpill.done { color: var(--ok); }
   .stpill.paused small { color: var(--warn); }
   #kfRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
+  #rsmTab { grid-template-columns: 1fr 1fr 1fr; } #rsmTab button { font-size: .85rem; }
   #mzRows .row, #mzTabRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
   .mztab { margin-top: 12px; } .mztab > summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 4px 0; }
   #mzOut table { margin-top: 10px; } #mzOut td:not(:first-child), #mzOut th:not(:first-child) { text-align: right; white-space: nowrap; }
@@ -689,13 +690,6 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <button class="btn primary" id="lmBtn" type="button" style="width:100%">Laufmeter-Rechner öffnen</button>
   </section>
 
-  <section data-sec="st">
-    <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
-    <h2>Stangen-Timer</h2>
-    <p class="hint" style="margin:0 0 10px">Eine Stange virtuell mitwickeln – mit Hoch- und Abrampe: Wie weit die Stange ist, aktueller Ø und wann sie fertig ist. Läuft weiter, auch wenn die App zu ist.</p>
-    <button class="btn primary" id="stBtn" type="button" style="width:100%">Stangen-Timer öffnen</button>
-  </section>
-
   <section data-sec="kb">
     <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
     <h2>Kombibreite-Rechner</h2>
@@ -704,17 +698,10 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   </section>
 
 
-  <section data-sec="formel">
-    <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
-    <h2>Formel</h2>
-    <div class="formula">Schwarte = (√(Σ Stangen·(RoDu² − Hülse²) + Kern²) − Kern) / 2 · Faktor</div>
-    <p class="hint">Ausschuss / Klebestelle: Die Papierfläche jedes Rings zwischen „Von“ und „Bis“ ((Kern+2·Bis)² − (Kern+2·Von)²) wird zur benötigten Tambourfläche addiert.</p>
-  </section>
-
   <section data-sec="rsm">
     <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
     <h2>RSM Tools</h2>
-    <p class="hint" style="margin:0 0 10px">Werkzeuge für den Rollenschneider: Zugabe für die Hülsenbreite und für die Messereinstellung mit dem Maßband.</p>
+    <p class="hint" style="margin:0 0 10px">Werkzeuge für den Rollenschneider: Zugabe für die Messereinstellung mit dem Maßband, Zugabe für die Hülsenbreite und der Stangen-Timer.</p>
     <button class="btn primary" id="rsmBtn" type="button" style="width:100%">RSM Tools öffnen</button>
   </section>
   <section class="about" data-sec="about">
@@ -722,6 +709,9 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <h2>Über den Tambour Rechner</h2>
     <p class="hint">Reel Calculator Pro ist ein kostenloser Tambour Rechner und Schwarte Rechner für Papiermaschine und Rollenschneider.</p>
     <p class="hint">Er berechnet die benötigte Tambourschwarte aus Stangen, Rollendurchmesser und Hülse, plant Klebestellen (Splice) und Ausschuss im Tambour und findet die optimale Einstellung für die letzte Stange.</p>
+    <p class="hint" style="margin-bottom:4px">Formel:</p>
+    <div class="formula">Schwarte = (√(Σ Stangen·(RoDu² − Hülse²) + Kern²) − Kern) / 2 · Faktor</div>
+    <p class="hint">Ausschuss / Klebestelle: Die Papierfläche jedes Rings zwischen „Von“ und „Bis“ ((Kern+2·Bis)² − (Kern+2·Von)²) wird zur benötigten Tambourfläche addiert.</p>
     <p class="hint">Auf Englisch heißt er Tambour Calculator bzw. Reel Calculator – für Reel, Build-up und Splice.</p>
     <p class="hint">Für die Papierindustrie: Tambour an der Papiermaschine, Abwicklung (Unwinder) und Aufwicklung (Winder) am Rollenschneider.</p>
     <p class="hint">Open Source (MIT-Lizenz): <a href="https://github.com/MarioSelig96/tambour-calculator" target="_blank" rel="noopener">Quellcode auf GitHub</a></p>
@@ -984,12 +974,32 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   </div>
 </div>
 
-<div class="dlg" id="stDlg">
-  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+<button type="button" id="stPill" class="stpill" hidden aria-label="Stangen-Timer"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/><circle id="stPillArc" cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="0 100" pathLength="100"/></svg><span><b id="stPillPct">0 %</b><small id="stPillTxt"></small></span></button>
+
+<div class="dlg" id="rsmDlg">
+  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="rsmTitle">
     <div class="par-head">
-      <div class="abicon"><svg viewBox="0 0 36 36" fill="none" stroke="#eaf4ff" stroke-width="2"><circle cx="18" cy="13" r="9"/><circle cx="18" cy="13" r="3"/><circle cx="10" cy="29" r="4"/><circle cx="26" cy="29" r="4"/><path d="M18 4v3M27 13h-3"/></svg></div>
-      <div><div class="h2" role="heading" aria-level="2" id="stTitle">Stangen-Timer</div><p>Stange virtuell mitwickeln</p></div>
+      <div class="abicon"><svg viewBox="0 0 36 36" fill="none" stroke="#eaf4ff" stroke-width="2"><rect x="4" y="13" width="28" height="12" rx="2"/><path d="M13 13v12M23 13v12"/><path d="M13 5v5M23 5v5M10.5 8h5M20.5 8h5"/><path d="M4 30h28M4 28v4M32 28v4"/></svg></div>
+      <div><div class="h2" role="heading" aria-level="2" id="rsmTitle">RSM Tools</div><p>Zugaben und Stangen-Timer am Rollenschneider</p></div>
     </div>
+    <div class="seg" id="rsmTab" role="tablist">
+      <button type="button" data-tab="1" role="tab">Messer</button>
+      <button type="button" data-tab="2" role="tab">Hülse</button>
+      <button type="button" data-tab="3" role="tab">Stangen-Timer</button>
+    </div>
+    <div id="rsmPane1" style="margin-top:12px">
+    <p class="hint" style="margin:0 0 6px">Messer am Rollenschneider mit dem Maßband stellen: Auf jede Rollenbreite kommt eine Zugabe, damit die fertige Rolle die volle Breite hat.</p>
+    <div id="mzRows"></div>
+    <div id="mzOut"></div>
+    <details class="mztab" id="mzTabBox">
+      <summary>Zugabe-Tabelle anpassen</summary>
+      <div id="mzTabRows"></div>
+      <button class="btn" id="mzTabReset" type="button" style="width:100%;margin-top:8px">Standardwerte wiederherstellen</button>
+    </details>
+    <p class="hint">Zwischen zwei Tabellenwerten wird gerade verbunden (linear), z. B. 180 cm → 2,3 mm. Unter dem kleinsten bzw. über dem größten Tabellenwert gilt dessen Zugabe. Messermaß = Rollenbreite + Zugabe. Ab 1. Messer = Abstand jedes Messers vom ersten, wenn alles von einer Stelle aus gemessen wird.</p>
+  
+    </div>
+    <div id="rsmPane3" style="margin-top:12px" hidden>
     <div class="grid2">
       <div><label for="stV">Geschwindigkeit (m/min)</label><input id="stV" type="number" inputmode="decimal" step="any" min="0" placeholder="2500"></div>
       <div><label for="stD">Soll-Ø <span class="unit u"></span></label><input id="stD" type="number" inputmode="decimal" step="any" min="0"></div>
@@ -1013,34 +1023,6 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <button class="btn" id="stStop" type="button">Stopp</button>
     </div>
     <p class="hint">Start drücken, wenn die Stange anfährt. Der Timer rechnet mit linearen Rampen: Hochrampe = Zeit von 0 auf die Geschwindigkeit, Abrampe = von der Geschwindigkeit auf 0. Ist die Stange zu kurz für die volle Geschwindigkeit, wird früher abgebremst. Laufmeter leer = aus der Referenzstange im Laufmeter-Rechner (Hülse aus den Parametern). Schon gewickelt = wenn du den Timer erst später startest (Meter vom Leitstand). Läuft schon bei Ø = die Stange ist schon auf voller Geschwindigkeit: Ø eingeben, der Timer rechnet die schon gewickelten Laufmeter aus und startet direkt mit voller Geschwindigkeit. Die kleine Anzeige auf der Startseite lässt sich verschieben und öffnet den Timer beim Antippen.</p>
-    <div class="dlg-actions">
-      <button class="btn primary" id="stClose" type="button">Schließen</button>
-    </div>
-  </div>
-</div>
-<button type="button" id="stPill" class="stpill" hidden aria-label="Stangen-Timer"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/><circle id="stPillArc" cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="0 100" pathLength="100"/></svg><span><b id="stPillPct">0 %</b><small id="stPillTxt"></small></span></button>
-
-<div class="dlg" id="rsmDlg">
-  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="rsmTitle">
-    <div class="par-head">
-      <div class="abicon"><svg viewBox="0 0 36 36" fill="none" stroke="#eaf4ff" stroke-width="2"><rect x="4" y="13" width="28" height="12" rx="2"/><path d="M13 13v12M23 13v12"/><path d="M13 5v5M23 5v5M10.5 8h5M20.5 8h5"/><path d="M4 30h28M4 28v4M32 28v4"/></svg></div>
-      <div><div class="h2" role="heading" aria-level="2" id="rsmTitle">RSM Tools</div><p>Zugaben am Rollenschneider</p></div>
-    </div>
-    <div class="seg" id="rsmTab" role="tablist">
-      <button type="button" data-tab="1" role="tab">Messereinstellung</button>
-      <button type="button" data-tab="2" role="tab">Hülsenbreite</button>
-    </div>
-    <div id="rsmPane1" style="margin-top:12px">
-    <p class="hint" style="margin:0 0 6px">Messer am Rollenschneider mit dem Maßband stellen: Auf jede Rollenbreite kommt eine Zugabe, damit die fertige Rolle die volle Breite hat.</p>
-    <div id="mzRows"></div>
-    <div id="mzOut"></div>
-    <details class="mztab" id="mzTabBox">
-      <summary>Zugabe-Tabelle anpassen</summary>
-      <div id="mzTabRows"></div>
-      <button class="btn" id="mzTabReset" type="button" style="width:100%;margin-top:8px">Standardwerte wiederherstellen</button>
-    </details>
-    <p class="hint">Zwischen zwei Tabellenwerten wird gerade verbunden (linear), z. B. 180 cm → 2,3 mm. Unter dem kleinsten bzw. über dem größten Tabellenwert gilt dessen Zugabe. Messermaß = Rollenbreite + Zugabe. Ab 1. Messer = Abstand jedes Messers vom ersten, wenn alles von einer Stelle aus gemessen wird.</p>
-  
     </div>
     <div id="rsmPane2" style="margin-top:12px" hidden>
     <div class="grid2">
@@ -1486,6 +1468,12 @@ function secSave() {
   if (o.join() === SEC_DEFAULT.join()) delete state.secOrder; else state.secOrder = o;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
+if (Array.isArray(state.secOrder) && !state.rsmPos) {   // einmalig (v3.56): RSM Tools unter die anderen Buttons
+  const o = state.secOrder.filter(x => x !== 'rsm' && x !== 'st' && x !== 'formel'); let k = -1;
+  o.forEach((x, i) => { if (['bot', 'dm', 'lm', 'kb'].includes(x)) k = i; });
+  o.splice(k + 1, 0, 'rsm'); state.secOrder = o;
+}
+state.rsmPos = 1;
 secApply(state.secOrder);
 $('secReset').addEventListener('click', () => { secApply(SEC_DEFAULT); delete state.secLay; layApply(); secSave(); $('secReset').textContent = L('Wiederhergestellt ✓', 'Restored ✓'); setTimeout(() => $('secReset').textContent = L('Standard-Reihenfolge wiederherstellen', 'Restore default order'), 1600); });
 MAIN.addEventListener('keydown', e => {          // Tastatur: Griff fokussieren, Pfeil hoch/runter
@@ -1643,6 +1631,12 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.56', d: '2026-12-14', de: [
+      '<b>RSM Tools</b> jetzt mit drei Tabs: Messer, Hülse und <b>Stangen-Timer</b>. Der eigene Stangen-Timer-Bereich entfällt, die Mini-Anzeige öffnet den Timer direkt in den RSM Tools. Der Button steht unter den anderen Rechner-Buttons.',
+      'Der Bereich <b>Formel</b> entfällt – die Formel steht jetzt unter „Über den Tambour Rechner“ und ausführlich in den Rechenwegen.'],
+    en: [
+      '<b>Winder tools</b> now with three tabs: knives, core and <b>set timer</b>. The separate set timer section is gone; the mini display opens the timer directly in the winder tools. The button sits below the other calculator buttons.',
+      'The <b>Formula</b> section is gone – the formula is now under “About the tambour calculator” and in detail in the calculations pages.'] },
   { v: '3.55', d: '2026-12-14', de: [
       'Neuer Button <b>RSM Tools</b>: Zugabe Messereinstellung und Zugabe Hülsenbreite liegen jetzt zusammen in einem Fenster mit zwei Tabs – die Hauptseite wird übersichtlicher.'],
     en: [
@@ -2906,11 +2900,15 @@ const rsmDlg = $('rsmDlg');
 function rsmTab(t) {
   state.rsmTab = t; localStorage.setItem(KEY, JSON.stringify(state));
   $('rsmTab').querySelectorAll('button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  $('rsmPane1').hidden = t === '2'; $('rsmPane2').hidden = t !== '2';
+  ['1', '2', '3'].forEach(x => $('rsmPane' + x).hidden = x !== t);
+  if ($('rsmDlgDoc')) docLink($('rsmDlgDoc'), t === '3' ? 'stDlg' : 'rsmDlg');
+  if (t === '3') stPrep();
+  stPillRender();
 }
 $('rsmTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) rsmTab(b.dataset.tab); });
-$('rsmBtn').addEventListener('click', () => { rsmDlg.classList.add('on'); rsmTab(state.rsmTab === '2' ? '2' : '1'); });
-const rsmHide = () => { rsmDlg.classList.remove('on'); if (document.activeElement) document.activeElement.blur(); };
+const rsmOpen = t => { rsmDlg.classList.add('on'); rsmTab(['1', '2', '3'].includes(t) ? t : '1'); };
+$('rsmBtn').addEventListener('click', () => rsmOpen(state.rsmTab));
+const rsmHide = () => { rsmDlg.classList.remove('on'); if (document.activeElement) document.activeElement.blur(); stPillRender(); };
 $('rsmClose').addEventListener('click', rsmHide);
 rsmDlg.addEventListener('click', e => { if (e.target === rsmDlg) rsmHide(); });
 $('kbClose').addEventListener('click', kbHide);
@@ -3109,7 +3107,7 @@ function kfHowRender() {
 function kfFill() { const d = kfState(); $('kfW').value = d.w ?? ''; $('kfR').value = d.r ?? ''; $('kfRmax').value = d.rmax ?? ''; $('kfNopt').value = d.nopt ?? ''; kfRenderRows(); kfHowRender(); }
 
 // ---------- Stangen-Timer: Stange virtuell mitwickeln (lineare Hoch-/Abrampe, Start-Zeitpunkt in state.stRun) ----------
-const stDlg = $('stDlg'), stIds = [['stV', 'v'], ['stD', 'd'], ['stTu', 'tu'], ['stTd', 'td'], ['stL', 'l'], ['stDone', 'done'], ['stDn', 'dn']];
+const stShown = () => rsmDlg.classList.contains('on') && state.rsmTab === '3', stIds = [['stV', 'v'], ['stD', 'd'], ['stTu', 'tu'], ['stTd', 'td'], ['stL', 'l'], ['stDone', 'done'], ['stDn', 'dn']];
 const stIn = () => state.st = state.st || {};
 const stNum = (k, def) => { const x = num(stIn()[k]); return String(stIn()[k] ?? '').trim() === '' ? def : x; };
 // Laufmeter für den Soll-Ø: Eingabe oder Referenzstange aus dem Laufmeter-Rechner
@@ -3226,7 +3224,7 @@ function stRender() {
 }
 function stPillRender() {
   const run = state.stRun, pill = $('stPill');
-  pill.hidden = !run || stDlg.classList.contains('on');
+  pill.hidden = !run || stShown();
   if (pill.hidden) return;
   const x = stNow(run);
   $('stPillPct').textContent = `${fmt(Math.min(100, x.pct), 0)} %`;
@@ -3237,7 +3235,7 @@ function stPillRender() {
 function stTick() {
   const run = state.stRun;
   if (run && !run.buzzed && stNow(run).done) { run.buzzed = 1; kbSave(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch {} }
-  if (stDlg.classList.contains('on')) stRender();
+  if (stShown()) stRender();
   stPillRender();
 }
 setInterval(stTick, 250);
@@ -3254,19 +3252,16 @@ $('stStop').addEventListener('click', () => {
   if (!stStopArm && state.stRun && !stNow(state.stRun).done) { b.textContent = L('Wirklich?', 'Sure?'); stStopArm = setTimeout(() => { stStopArm = 0; stRender(); }, 2500); return; }
   clearTimeout(stStopArm); stStopArm = 0; delete state.stRun; kbSave(); stRender(); stPillRender();
 });
-function stOpen() {
+function stPrep() {                            // Tab 3 der RSM Tools zeigen: Eingaben füllen
   const d = stIn();
   for (const [id, k] of stIds) $(id).value = d[k] ?? '';
   if (!$('stD').value && (state.abSoll || state.oSoll || state.sSoll)) { $('stD').value = state.abSoll || state.oSoll || state.sSoll; d.d = $('stD').value; }
   document.querySelectorAll('.u').forEach(s => s.textContent = state.einheit ? `(${state.einheit})` : '');
-  stDlg.classList.add('on'); stRender(); stPillRender();
+  stRender();
   if (!state.stRun && !$('stV').value) $('stV').focus();
 }
-const stHide = () => { stDlg.classList.remove('on'); if (document.activeElement) document.activeElement.blur(); stPillRender(); };
+const stOpen = () => rsmOpen('3');
 for (const [id, k] of stIds) $(id).addEventListener('input', e => { stIn()[k] = e.target.value; kbSave(); stRender(); });
-$('stBtn').addEventListener('click', stOpen);
-$('stClose').addEventListener('click', stHide);
-stDlg.addEventListener('click', e => { if (e.target === stDlg) stHide(); });
 // Mini-Anzeige: verschiebbar, Antippen öffnet den Timer. Position als Anteil der Fenstergröße
 (() => {
   const pill = $('stPill');
@@ -3643,6 +3638,11 @@ const I18N = {
 "Hülsenbreite mit Zugabe": "Core width incl. allowance",
 "Zugabe Messereinstellung": "Knife setting allowance",
 "RSM Tools": "Winder tools",
+"Werkzeuge für den Rollenschneider: Zugabe für die Messereinstellung mit dem Maßband, Zugabe für die Hülsenbreite und der Stangen-Timer.": "Tools for the winder: allowance for setting the knives with a tape measure, allowance for the core width and the set timer.",
+"Zugaben und Stangen-Timer am Rollenschneider": "Allowances and set timer on the winder",
+"Messer": "Knives",
+"Hülse": "Core",
+"Formel:": "Formula:",
 "Werkzeuge für den Rollenschneider: Zugabe für die Hülsenbreite und für die Messereinstellung mit dem Maßband.": "Tools for the winder: allowance for the core width and for setting the knives with a tape measure.",
 "RSM Tools öffnen": "Open winder tools",
 "Zugaben am Rollenschneider": "Allowances on the winder",
