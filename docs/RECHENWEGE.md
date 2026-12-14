@@ -489,6 +489,7 @@ Dritter Tab in den **RSM Tools**. Eine Stange am Rollenschneider ohne fliegenden
 - Gewickelte Meter `m(t)` aus dem Trapez-/Dreiecksprofil, Ø jetzt `d = √(H² + (D² − H²) · m / L)`.
 - Der Start wird als Zeitstempel gespeichert; der Timer läuft deshalb auch bei geschlossener App weiter. „Schon gewickelt“ setzt den Start an die passende Stelle im Profil.
 - „Läuft schon bei Ø `d₀`“ (Stange schon auf voller Geschwindigkeit): schon gewickelt `m₀ = L · (d₀² − H²) / (D² − H²)`, Start mit voller Geschwindigkeit; liegt `m₀` laut Profil noch in der Hochrampe, wird der Rest ohne Hochrampe gerechnet, liegt er schon in der Abrampe, läuft der Timer dort weiter.
+- Vergleich: Jede fertige Stange wird mit ihrer Laufzeit `T` aus dem vollen Profil (ab Stillstand, ohne Pausen) gespeichert. Unten steht für die aktuelle bzw. nächste Stange `T − T_alt` gegenüber den letzten 3 fertigen Stangen in Minuten – grün = schneller, rot = langsamer (unter 3 s: gleich schnell).
 
 ### Beispiel
 2.500 m/min, Rampen je 115 s, 29.003 m: 4.792 m in den Rampen, 9:41 min volle Geschwindigkeit, gesamt 13:31 min.

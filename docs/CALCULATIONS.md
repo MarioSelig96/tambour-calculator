@@ -492,6 +492,8 @@ Third tab in the **winder tools**. Wind a set virtually alongside a winder witho
 - The start is stored as a timestamp, so the timer keeps running with the app closed. “Already wound” moves the start to the matching point of the profile.
 - “Already running at Ø `d₀`” (set already at full speed): already wound `m₀ = L · (d₀² − H²) / (D² − H²)`, start at full speed; if `m₀` would still be in the ramp-up, the rest is calculated without ramp-up, if it is already in the ramp-down, the timer continues there.
 
+- Comparison: every finished set is stored with its run time `T` from the full profile (from standstill, without pauses). At the bottom the timer shows `T − T_old` for the current or next set against the last 3 finished sets in minutes – green = faster, red = slower (under 3 s: same time).
+
 ### Example
 2,500 m/min, ramps 115 s each, 29,003 m: 4,792 m in the ramps, 9:41 min at full speed, 13:31 min in total.
 
