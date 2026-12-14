@@ -1245,7 +1245,7 @@ function updateZugabe() {
 const MZ_DEFAULT = [['35', '0.5'], ['45', '0.5'], ['63', '0.9'], ['70', '1'], ['105', '1.5'], ['126', '1.8'], ['140', '2'],
   ['160', '2.1'], ['189', '2.4'], ['210', '2.5'], ['222', '2.6'], ['270', '2.7']].map(([w, z]) => ({ w, z }));
 const mzDefTab = () => MZ_DEFAULT.map(r => ({ ...r }));
-if (!Array.isArray(state.mz) || !state.mz.length) state.mz = [{ n: '', w: '' }];
+if (!Array.isArray(state.mz) || !state.mz.length) state.mz = [{ n: '1', w: '63' }];
 if (!Array.isArray(state.mzTab) || !state.mzTab.length) state.mzTab = mzDefTab();
 const mzPts = () => state.mzTab.map(r => ({ w: num(r.w), z: num(r.z) })).filter(p => p.w > 0 && p.z >= 0).sort((a, b) => a.w - b.w);
 function mzZugabe(w, P = mzPts()) {            // mm; out = außerhalb der Tabelle
