@@ -1128,7 +1128,7 @@ const emptyRange = () => ({ von: '', bis: '' });
 const emptyAb = () => ({ s: '', a: '' });
 const firstAus = () => ({ von: '0', bis: '' });   // 1. Ausschusszeile startet bei 0
 const defaults = { huelse: '', kern: '', faktor: '1.025', tambMax: '', einheit: 'cm', hbreite: '105', promille: '2.4',
-  rows: [emptyRow()], aus: [firstAus()], kleb: [emptyRange()], ab: [emptyAb()], abSoll: '' };
+  rows: [{ n: '1', d: '125' }], aus: [{ von: '0', bis: '2.4' }], kleb: [emptyRange()], ab: [emptyAb()], abSoll: '' };
 let state;
 try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { state = { ...defaults }; }
 // Übernahme älterer Versionen
