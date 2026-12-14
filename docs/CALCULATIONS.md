@@ -322,9 +322,9 @@ running metres(n, d) = p · n · (d² − H²)
 `H` comes from the parameters. Rule of thumb: at 125 cm and H = 10.6, 1 cm of Ø is about 1.6 % of the set length.
 
 
-### Running metres reference from the extra settings (`xRef`, `xMeters`)
+### Running metres per grade from the extra settings (`xRef`, `xMeters`)
 
-In Parameters → Extra settings a fixed reference can be stored: running metres `M`, basis weight `g₀`, number of sets `n` and optionally Ø `d₀`. If “Extra settings” is chosen in the running metres calculator (“Known”) or in the set timer, it is converted automatically:
+In Parameters → Extra settings any number of grades can be stored, because the running metres change with grade and basis weight: name, basis weight `g₀`, running metres `M`, number of sets `n` and optionally Ø `d₀`. If “Extra settings” and the grade are chosen in the running metres calculator (“Known”) or in the set timer, it is converted automatically:
 
 ```
 m₁ = M / n                                  running metres per set
@@ -332,7 +332,8 @@ m  = m₁ · g₀ / g                            other basis weight g (same dens
 m  = m · (d² − H²) / (d₀² − H²)             other Ø d (only if d₀ is given)
 ```
 
-Example: 79,324 m, 52 g/m², 4 sets, Ø 125 cm, H = 15 cm → 19,831 m per set; at 48 g/m² 21,484 m; at 48 g/m² and Ø 120 cm 19,775 m. The running metres calculator needs the Ø of the reference for this; the set timer also works without Ø (then the metres per set apply to any Ø).
+Example (made-up values): grade A, 60,000 m, 80 g/m², 3 sets, Ø 100 cm, H = 15 cm → 20,000 m per set; at 70 g/m² 22,857 m; at 70 g/m² and Ø 95 cm 20,577 m. The running metres calculator needs the Ø of the grade for this; the set timer also works without Ø (then the metres per set apply to any Ø).
+
 ### Defect → change size
 
 The defect is entered in running metres **from the start of the reel (at the spool)**, as counted at the PM: `X`. If the reel is changed at `T` running metres, the defect is `T − X` metres from the start when unwinding (from the outside). That is the only reason the change size moves the defect.

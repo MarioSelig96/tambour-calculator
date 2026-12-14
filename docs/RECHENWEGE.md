@@ -319,9 +319,9 @@ Laufmeter(n, d) = p · n · (d² − H²)
 
 `H` kommt aus den Parametern. Faustregel: bei 125 cm und H = 10,6 macht 1 cm Ø etwa 1,6 % der Stangenlänge aus.
 
-### Laufmeter-Referenz aus den Extraeinstellungen (`xRef`, `xMeters`)
+### Laufmeter je Sorte aus den Extraeinstellungen (`xRef`, `xMeters`)
 
-In Parameter → Extraeinstellungen lässt sich eine feste Referenz hinterlegen: Laufmeter `M`, Flächengewicht `g₀`, Anzahl Stangen `n` und optional Ø `d₀`. Wählt man im Laufmeter-Rechner („Bekannt“) oder im Stangen-Timer „Extraeinstellungen“, wird sie automatisch umgerechnet:
+In Parameter → Extraeinstellungen lassen sich beliebig viele Sorten hinterlegen, weil sich die Laufmeter je Sorte und Flächengewicht ändern: Name, Flächengewicht `g₀`, Laufmeter `M`, Anzahl Stangen `n` und optional Ø `d₀`. Wählt man im Laufmeter-Rechner („Bekannt“) oder im Stangen-Timer „Extraeinstellungen“ und die Sorte, wird automatisch umgerechnet:
 
 ```
 m₁ = M / n                                  Laufmeter je Stange
@@ -329,7 +329,7 @@ m  = m₁ · g₀ / g                            anderes Flächengewicht g (glei
 m  = m · (d² − H²) / (d₀² − H²)             anderer Ø d (nur wenn d₀ angegeben)
 ```
 
-Beispiel: 79.324 m, 52 g/m², 4 Stangen, Ø 125 cm, H = 15 cm → 19.831 m je Stange; bei 48 g/m² 21.484 m; bei 48 g/m² und Ø 120 cm 19.775 m. Der Laufmeter-Rechner braucht dafür den Ø der Referenz; der Stangen-Timer kommt auch ohne Ø aus (dann gelten die Laufmeter je Stange für jeden Ø).
+Beispiel (ausgedachte Werte): Sorte A, 60.000 m, 80 g/m², 3 Stangen, Ø 100 cm, H = 15 cm → 20.000 m je Stange; bei 70 g/m² 22.857 m; bei 70 g/m² und Ø 95 cm 20.577 m. Der Laufmeter-Rechner braucht dafür den Ø der Sorte; der Stangen-Timer kommt auch ohne Ø aus (dann gelten die Laufmeter je Stange für jeden Ø).
 
 ### Fehlerstelle → Wechselgröße
 

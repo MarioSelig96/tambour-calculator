@@ -495,14 +495,14 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row { display: grid; grid-template-columns: 28px 1fr 1fr 30px; gap: 8px; align-items: end; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.06); }
   .row:first-of-type { border-top: 0; padding-top: 0; }
-  .row .nr {
+  .row .nr, .xhead .nr {
     font: 600 .75rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--accent);
     height: 28px; width: 28px; margin-bottom: 9px; border-radius: 8px; display: grid; place-items: center;
     border: 1px solid rgba(74,163,232,.22); background: rgba(74,163,232,.05);
   }
   .row .res { grid-column: 2 / 4; font-size: .85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .row .res:empty { display: none; }
-  .row .del {
+  .row .del, .xhead .del {
     height: 30px; width: 30px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--input-b);
     background: transparent; color: var(--dim); font-size: 1.1rem; line-height: 1; padding: 0; font-family: inherit;
   }
@@ -578,6 +578,9 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   .dlg.on { display: flex; }
   .dlg.setup { background: var(--bg); align-items: center; }
   .grid2[hidden], .seg[hidden] { display: none; }
+  .xrow { border-top: 1px solid rgba(255,255,255,.06); padding: 10px 0; } .xrow:first-child { border-top: 0; padding-top: 0; }
+  .xhead { display: grid; grid-template-columns: 28px 1fr 30px; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .xres { font-size: .85rem; color: var(--muted); margin-top: 6px; } .xres b { color: var(--text, inherit); }
   .dlg.setup #parClose { display: none; } .dlg.setup #parTab { display: none; }
   .par-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .par-head img { width: 56px; height: 56px; border-radius: 14px; box-shadow: none; }
@@ -745,15 +748,9 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <button class="subbtn" id="setBtn" type="button"><img src="settings.png?v=1" alt="Design" aria-hidden="true"><span>Design<small>Schriftgröße, Farbdesign, Anordnung, Startbildschirm</small></span><b>›</b></button>
     </div>
     <div id="parPane2" hidden>
-      <div class="abh" style="margin-top:0">Laufmeter-Referenz</div>
-      <div class="grid2">
-        <div><label for="xM">Laufmeter (m)</label><input id="xM" type="number" inputmode="decimal" step="any" min="0" placeholder="z. B. 79324"></div>
-        <div><label for="xG">Flächengewicht (g/m²)</label><input id="xG" type="number" inputmode="decimal" step="any" min="0" placeholder="z. B. 52"></div>
-        <div><label for="xN">Anzahl Stangen</label><input id="xN" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
-        <div><label for="xD">bei Ø <span class="unit u"></span> (optional)</label><input id="xD" type="number" inputmode="decimal" step="any" min="0"></div>
-      </div>
-      <table id="xOut" style="margin-top:10px"></table>
-      <p class="hint">Nutzbar im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) – dort „Extraeinstellungen“ wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × Referenz-g/m² ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø Referenz² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.</p>
+      <div class="abh" style="margin-top:0">Laufmeter je Sorte</div>
+      <div id="xRows"></div>
+      <p class="hint">Für jede Sorte: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht, optional mit Ø. Im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) „Extraeinstellungen“ und die Sorte wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × g/m² der Sorte ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.</p>
     </div>
     <p class="hint" id="parHint">Alle Werte bleiben auf dem Handy gespeichert.</p>
     <div class="dlg-actions">
@@ -977,7 +974,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="lmRefM">Laufmeter gesamt (m)</label><input id="lmRefM" type="number" inputmode="decimal" step="any" min="0"></div>
     </div>
     <div id="lmX" hidden>
-      <div class="grid2"><div><label for="lmG">Flächengewicht jetzt (g/m²)</label><input id="lmG" type="number" inputmode="decimal" step="any" min="0"></div></div>
+      <div class="grid2"><div><label for="lmXs">Sorte</label><select id="lmXs" class="xsel"></select></div><div><label for="lmG">Flächengewicht jetzt (g/m²)</label><input id="lmG" type="number" inputmode="decimal" step="any" min="0"></div></div>
       <p class="hint" id="lmXInfo" style="margin-bottom:0"></p>
     </div>
     <div class="abh">Gesucht</div>
@@ -1034,6 +1031,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="stTu">Hochrampe (s)</label><input id="stTu" type="number" inputmode="decimal" step="any" min="0" placeholder="115"></div>
       <div><label for="stTd">Abrampe (s)</label><input id="stTd" type="number" inputmode="decimal" step="any" min="0" placeholder="115"></div>
       <div style="grid-column:1/-1"><label>Laufmeter automatisch aus</label><div class="seg" id="stLmSrc" style="margin:0"><button type="button" data-src="own">Laufmeter-Rechner</button><button type="button" data-src="x">Extraeinstellungen</button></div></div>
+      <div id="stXsBox"><label for="stXs">Sorte</label><select id="stXs" class="xsel"></select></div>
       <div id="stGBox"><label for="stG">Flächengewicht jetzt (g/m²)</label><input id="stG" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="stL">Laufmeter (m)</label><input id="stL" type="number" inputmode="decimal" step="any" min="0" placeholder="automatisch"></div>
       <div><label for="stDone">Schon gewickelt (m)</label><input id="stDone" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div>
@@ -1668,11 +1666,15 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.63', d: '2026-12-14', de: [
+      '<b>Extraeinstellungen</b>: Laufmeter jetzt <b>je Sorte</b> – beliebig viele Sorten mit Name, Flächengewicht, Laufmeter, Stangen und optional Ø. Im Laufmeter-Rechner und im Stangen-Timer die Sorte auswählen.'],
+    en: [
+      '<b>Extra settings</b>: running metres now <b>per grade</b> – any number of grades with name, basis weight, running metres, sets and optionally Ø. Choose the grade in the running metres calculator and the set timer.'] },
   { v: '3.62', d: '2026-12-14', de: [
-      '<b>Parameter → Extraeinstellungen</b> (neuer Tab): <b>Laufmeter-Referenz</b> mit Laufmeter, Flächengewicht, Anzahl Stangen und optional Ø eintragen, z. B. 79.324 m bei 52 g/m² für 4 Stangen.',
+      '<b>Parameter → Extraeinstellungen</b> (neuer Tab): <b>Laufmeter-Referenz</b> mit Laufmeter, Flächengewicht, Anzahl Stangen und optional Ø eintragen, z. B. 60.000 m bei 80 g/m² für 3 Stangen.',
       'Im <b>Laufmeter-Rechner</b> („Bekannt“) und im <b>Stangen-Timer</b> (Laufmeter automatisch) lässt sich „Extraeinstellungen“ wählen. Umgerechnet wird automatisch auf 1 Stange, auf das aktuelle Flächengewicht und – mit Ø – auf den gesuchten Ø.'],
     en: [
-      '<b>Parameters → Extra settings</b> (new tab): enter a <b>running metres reference</b> with running metres, basis weight, number of sets and optionally Ø, e.g. 79,324 m at 52 g/m² for 4 sets.',
+      '<b>Parameters → Extra settings</b> (new tab): enter a <b>running metres reference</b> with running metres, basis weight, number of sets and optionally Ø, e.g. 60,000 m at 80 g/m² for 3 sets.',
       'In the <b>running metres calculator</b> (“Known”) and the <b>set timer</b> (automatic running metres) you can choose “Extra settings”. It is converted automatically to 1 set, to the current basis weight and – with Ø – to the wanted Ø.'] },
   { v: '3.60', d: '2026-12-14', de: [
       '<b>Stangen-Timer</b>: neue Felder <b>Anzahl Stangen</b> und <b>Wechselzeit je Stange</b> – rechnet die Zeit für alle Stangen hoch und zeigt, wann sie fertig sind. Der Vergleich mit einer anderen Geschwindigkeit gilt dann für alle Stangen.'],
@@ -2572,11 +2574,20 @@ $('abClose').addEventListener('click', abHide);
 abDlg.addEventListener('click', e => { if (e.target === abDlg) abHide(); });
 $('abClear').addEventListener('click', () => { state.ab = [emptyAb()]; renderList('ab'); update(); abCalc(); });
 
-// ---------- Extraeinstellungen: Laufmeter-Referenz (Laufmeter, g/m², Stangen, opt. Ø) ----------
-const xIn = () => state.xlm = state.xlm || {};
-function xRef() {
-  const x = xIn(), M = num(x.m), g = num(x.g), n = Math.max(1, Math.round(num(x.n) || 1)), d = num(x.d);
-  return M > 0 ? { M, n, g: g > 0 ? g : NaN, d: d > 0 ? d : NaN, per: M / n } : null;
+// ---------- Extraeinstellungen: Laufmeter je Sorte (Name, g/m², Laufmeter, Stangen, opt. Ø) ----------
+const xEmpty = () => ({ s: '', g: '', m: '', n: '', d: '' });
+if (state.xlm && !state.xlms) state.xlms = [{ s: '', ...state.xlm }];   // v3.62: eine Referenz → Liste
+delete state.xlm;
+if (!Array.isArray(state.xlms) || !state.xlms.length) state.xlms = [xEmpty()];
+function xEntry(r, i) {
+  const M = num(r.m), g = num(r.g), n = Math.max(1, Math.round(num(r.n) || 1)), d = num(r.d);
+  return M > 0 ? { i, name: String(r.s || '').trim(), M, n, g: g > 0 ? g : NaN, d: d > 0 ? d : NaN, per: M / n } : null;
+}
+const xList = () => state.xlms.map(xEntry).filter(Boolean);
+const gf = g => fmt(g, g % 1 ? 1 : 0);
+const xLabel = r => (r.name || L(`Sorte ${r.i + 1}`, `Grade ${r.i + 1}`)) + (r.g > 0 ? ` · ${gf(r.g)} g/m²` : '');
+function xRef() {                                // gewählte Sorte (state.xSel = Zeilenindex), sonst die erste gültige
+  const all = xList(); return all.find(r => String(r.i) === String(state.xSel)) || all[0] || null;
 }
 // Laufmeter für 1 Stange beim aktuellen Flächengewicht gNow und Ø D (beides optional)
 function xMeters(gNow, D) {
@@ -2589,25 +2600,62 @@ function xMeters(gNow, D) {
 const xG = () => num(state.xgNow);
 function xDesc(x) {                              // kurze Beschreibung für die Rechner
   const r = x.r, u = state.einheit || '', mf = v => `${fmt(v, 0)} m`;
-  let t = L(`Referenz: ${mf(r.M)} / ${r.n} ${r.n === 1 ? 'Stange' : 'Stangen'}`, `Reference: ${mf(r.M)} / ${r.n} ${r.n === 1 ? 'set' : 'sets'}`)
-    + (r.g > 0 ? ` · ${fmt(r.g, r.g % 1 ? 1 : 0)} g/m²` : '') + (r.d > 0 ? ` · Ø ${fmt(r.d)} ${u}` : '')
+  let t = `${r.name || L(`Sorte ${r.i + 1}`, `Grade ${r.i + 1}`)}: ${mf(r.M)} / ${r.n} ${L(r.n === 1 ? 'Stange' : 'Stangen', r.n === 1 ? 'set' : 'sets')}`
+    + (r.g > 0 ? ` · ${gf(r.g)} g/m²` : '') + (r.d > 0 ? ` · Ø ${fmt(r.d)} ${u}` : '')
     + L(` → ${mf(r.per)} je Stange`, ` → ${mf(r.per)} per set`);
-  if (x.g !== r.g && x.g > 0) t += L(`; bei ${fmt(x.g, x.g % 1 ? 1 : 0)} g/m²`, `; at ${fmt(x.g, x.g % 1 ? 1 : 0)} g/m²`) + (x.d > 0 ? '' : `: ${mf(x.m)}`);
+  if (x.g !== r.g && x.g > 0) t += L(`; bei ${gf(x.g)} g/m²`, `; at ${gf(x.g)} g/m²`) + (x.d > 0 ? '' : `: ${mf(x.m)}`);
   if (x.d > 0) t += L(`; bei Ø ${fmt(x.d)} ${u}: ${mf(x.m)}`, `; at Ø ${fmt(x.d)} ${u}: ${mf(x.m)}`);
   return t + '.';
 }
-function xRender() {
-  const r = xRef(), out = $('xOut'), H = num(state.huelse) || 0, u = state.einheit || '', mf = v => `${fmt(v, 0)} m`;
-  if (!r) { out.innerHTML = ''; return; }
-  const rows = [[L('Laufmeter je Stange', 'Running metres per set'), `<b>${mf(r.per)}</b>`, (r.g > 0 ? `${fmt(r.g, r.g % 1 ? 1 : 0)} g/m²` : '') + (r.d > 0 ? ` · Ø ${fmt(r.d)} ${u}` : '')]];
-  if (r.g > 0) [-4, 4].forEach(dg => { const g = r.g + dg; if (g > 0) rows.push([L(`bei ${fmt(g, g % 1 ? 1 : 0)} g/m²`, `at ${fmt(g, g % 1 ? 1 : 0)} g/m²`), mf(r.per * r.g / g), L('je Stange', 'per set')]); });
-  if (r.d > 0 && !(r.d > H)) rows.push([L('Ø prüfen', 'Check Ø'), '–', L('Ø muss größer als die Hülse sein', 'Ø must be larger than the core')]);
-  out.innerHTML = rows.map(x => `<tr><td>${x[0]}</td><td>${x[1]}${x[2] ? `<span class="sm">${x[2]}</span>` : ''}</td></tr>`).join('');
+function xSelFill() {                            // Sorten-Auswahl in Laufmeter-Rechner und Stangen-Timer
+  const all = xList(), cur = xRef();
+  document.querySelectorAll('.xsel').forEach(sel => {
+    sel.innerHTML = all.length ? all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('') : `<option value="">${L('– keine Sorte –', '– no grade –')}</option>`;
+    sel.value = cur ? String(cur.i) : '';
+  });
+  const ph = cur && cur.g > 0 ? gf(cur.g) : '';
+  ['lmG', 'stG'].forEach(id => { $(id).value = state.xgNow ?? ''; $(id).placeholder = ph; });
 }
-[['xM', 'm'], ['xG', 'g'], ['xN', 'n'], ['xD', 'd']].forEach(([id, k]) => {
-  $(id).value = xIn()[k] ?? '';
-  $(id).addEventListener('input', e => { xIn()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); xRender(); });
-});
+function xRowRes(r, el) {
+  const H = num(state.huelse) || 0, u = state.einheit || '', e = xEntry(r, 0);
+  el.innerHTML = !e ? '' : L(`→ <b>${fmt(e.per, 0)} m</b> je Stange`, `→ <b>${fmt(e.per, 0)} m</b> per set`)
+    + (e.g > 0 ? [-4, 4].filter(dg => e.g + dg > 0).map(dg => ` · ${gf(e.g + dg)} g/m²: ${fmt(e.per * e.g / (e.g + dg), 0)} m`).join('') : '')
+    + (e.d > 0 && !(e.d > H) ? L(' · Ø muss größer als die Hülse sein', ' · Ø must be larger than the core') : '');
+}
+function xRender(focusLast) {
+  const box = $('xRows'), list = state.xlms, u = state.einheit ? `(${state.einheit})` : '';
+  box.innerHTML = '';
+  list.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'xrow';
+    row.innerHTML = `<div class="xhead"><div class="nr">${i + 1}</div><div><label>${L('Sorte', 'Grade')}</label><input data-k="s" type="text" maxlength="30" placeholder="${L('z. B. Sorte A', 'e.g. grade A')}"></div>`
+      + (list.length > 1 ? `<button class="del" type="button" aria-label="${L('Zeile entfernen', 'Remove row')}">×</button>` : '<span></span>') + `</div>
+      <div class="grid2">
+        <div><label>${L('Flächengewicht (g/m²)', 'Basis weight (g/m²)')}</label><input data-k="g" type="number" inputmode="decimal" step="any" min="0" placeholder="${L('z. B. 80', 'e.g. 80')}"></div>
+        <div><label>${L('Laufmeter (m)', 'Running metres (m)')}</label><input data-k="m" type="number" inputmode="decimal" step="any" min="0" placeholder="${L('z. B. 60000', 'e.g. 60000')}"></div>
+        <div><label>${L('Anzahl Stangen', 'Number of sets')}</label><input data-k="n" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
+        <div><label>${L('bei Ø', 'at Ø')} <span class="unit">${u}</span> ${L('(optional)', '(optional)')}</label><input data-k="d" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div><div class="xres"></div>`;
+    const res = row.querySelector('.xres');
+    row.querySelectorAll('input').forEach(inp => {
+      inp.value = r[inp.dataset.k] ?? '';
+      inp.addEventListener('input', e => { r[e.target.dataset.k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); xRowRes(r, res); });
+    });
+    const del = row.querySelector('.del');
+    if (del) del.addEventListener('click', () => { list.splice(i, 1); if (String(state.xSel) === String(i)) delete state.xSel; else if (+state.xSel > i) state.xSel = +state.xSel - 1; localStorage.setItem(KEY, JSON.stringify(state)); xRender(); });
+    xRowRes(r, res);
+    box.appendChild(row);
+  });
+  const add = document.createElement('button');
+  add.type = 'button'; add.className = 'add'; add.textContent = L('+ Sorte hinzufügen', '+ Add grade');
+  add.addEventListener('click', () => { list.push(xEmpty()); localStorage.setItem(KEY, JSON.stringify(state)); xRender(true); });
+  box.appendChild(add);
+  if (focusLast) { const inps = box.querySelectorAll('.xrow:last-of-type input'); if (inps[0]) inps[0].focus(); }
+}
+xRender();
+document.querySelectorAll('.xsel').forEach(sel => sel.addEventListener('change', e => {
+  state.xSel = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); xSelFill();
+  if (lmDlg.classList.contains('on')) lmCalc(); if (stShown()) stRender();
+}));
 function parTab(t) {
   $('parTab').querySelectorAll('button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $('parPane1').hidden = t === '2'; $('parPane2').hidden = t !== '2';
@@ -2624,15 +2672,15 @@ function lmSrcUi() {
   const x = lmSrc() === 'x';
   $('lmSrc').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === lmSrc()));
   $('lmOwn').hidden = x; $('lmX').hidden = !x;
-  $('lmG').value = state.xgNow ?? ''; const r = xRef(); $('lmG').placeholder = r && r.g > 0 ? fmt(r.g, r.g % 1 ? 1 : 0) : '';
+  xSelFill();
 }
 function lmCalc() {
   let [rN, rD, rM, n0, d] = lmIds.map(id => num($(id).value));
   const H = num(state.huelse), res = $('lmRes'), info = $('lmInfo'), u = state.einheit || '';
   if (lmSrc() === 'x') {                         // Referenz aus den Extraeinstellungen, auf 1 Stange und das aktuelle g/m² umgerechnet
     const r = xRef(), x = r && xMeters(xG(), NaN);
-    $('lmXInfo').textContent = !r ? L('In Parameter → Extraeinstellungen die Laufmeter-Referenz eintragen.', 'Enter the running metres reference in Parameters → Extra settings.')
-      : !(r.d > 0) ? L('Für den Laufmeter-Rechner in den Extraeinstellungen auch den Ø der Referenz eintragen.', 'For the running metres calculator also enter the Ø of the reference in the extra settings.') : xDesc(x);
+    $('lmXInfo').textContent = !r ? L('In Parameter → Extraeinstellungen Laufmeter je Sorte eintragen.', 'Enter running metres per grade in Parameters → Extra settings.')
+      : !(r.d > 0) ? L('Für den Laufmeter-Rechner in den Extraeinstellungen auch den Ø der Sorte eintragen.', 'For the running metres calculator also enter the Ø of the grade in the extra settings.') : xDesc(x);
     if (r && r.d > 0) { rN = 1; rD = r.d; rM = x.m; } else { rN = NaN; }
   }
   const n = n0 >= 1 ? Math.floor(n0) : 1;
@@ -3263,7 +3311,7 @@ function stCfg() {
   if (H && D <= H) return { err: L('Soll-Ø muss größer als die Hülse sein.', 'Target Ø must be larger than the core.') };
   if (!(tu >= 0) || !(td >= 0)) return { err: L('Rampenzeiten prüfen.', 'Check the ramp times.') };
   const len = stLen(D);
-  if (!len && stIn().src === 'x') return { err: L('Laufmeter eingeben – oder in Parameter → Extraeinstellungen die Laufmeter-Referenz eintragen.', 'Enter the running metres – or enter the running metres reference in Parameters → Extra settings.') };
+  if (!len && stIn().src === 'x') return { err: L('Laufmeter eingeben – oder in Parameter → Extraeinstellungen Laufmeter je Sorte eintragen.', 'Enter the running metres – or enter running metres per grade in Parameters → Extra settings.') };
   if (!len) return { err: L('Laufmeter eingeben – oder im Laufmeter-Rechner eine Referenzstange (Stangen, Ø, Laufmeter) und in den Parametern die Hülse eintragen, dann rechnet der Timer die Laufmeter selbst.', 'Enter the running metres – or enter a reference set (sets, Ø, metres) in the running metres calculator and the core in the parameters, then the timer calculates the metres itself.') };
   const dn = stNum('dn', 0) || 0;
   if (dn) {   // Stange läuft schon mit voller Geschwindigkeit: Meter bis zu diesem Ø
@@ -3391,7 +3439,7 @@ $('stStop').addEventListener('click', () => {
 function stSrcUi() {
   const x = stIn().src === 'x';
   $('stLmSrc').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === (x ? 'x' : 'own')));
-  $('stGBox').hidden = !x; $('stG').value = state.xgNow ?? ''; const r = xRef(); $('stG').placeholder = r && r.g > 0 ? fmt(r.g, r.g % 1 ? 1 : 0) : '';
+  $('stGBox').hidden = !x; $('stXsBox').hidden = !x; xSelFill();
 }
 $('stLmSrc').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; stIn().src = b.dataset.src; kbSave(); stSrcUi(); stRender(); });
 $('stG').addEventListener('input', e => { state.xgNow = e.target.value; kbSave(); stRender(); });
@@ -3789,15 +3837,14 @@ const I18N = {
 "Grundeinstellungen": "Basic settings",
 "Laufmeter automatisch aus": "Running metres automatically from",
 "Extraeinstellungen": "Extra settings",
-"Laufmeter-Referenz": "Running metres reference",
+"Laufmeter je Sorte": "Running metres per grade",
+"Sorte": "Grade",
+"Für jede Sorte: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht, optional mit Ø. Im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) „Extraeinstellungen“ und die Sorte wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × g/m² der Sorte ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.": "For each grade: running metres for a number of sets at a basis weight, optionally with Ø. In the running metres calculator (“Known”) and the set timer (automatic running metres) choose “Extra settings” and the grade. Converted automatically: running metres ÷ sets = running metres per set. Other basis weight: × g/m² of the grade ÷ current g/m² (same density). Other Ø: × (Ø² − core²) ÷ (Ø of the grade² − core²). Without Ø the metres per set apply to any Ø.",
 "Flächengewicht (g/m²)": "Basis weight (g/m²)",
 "Flächengewicht jetzt (g/m²)": "Basis weight now (g/m²)",
 "bei Ø": "at Ø",
 "(optional)": "(optional)",
-"z. B. 79324": "e.g. 79324",
-"z. B. 52": "e.g. 52",
 "Eingeben": "Enter",
-"Nutzbar im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) – dort „Extraeinstellungen“ wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × Referenz-g/m² ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø Referenz² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.": "Usable in the running metres calculator (“Known”) and in the set timer (automatic running metres) – choose “Extra settings” there. Converted automatically: running metres ÷ sets = running metres per set. Other basis weight: × reference g/m² ÷ current g/m² (same density). Other Ø: × (Ø² − core²) ÷ (reference Ø² − core²). Without Ø the metres per set apply to any Ø.",
 "Hochrechnung & Vergleich": "Extrapolation & comparison",
 "Wechselzeit je Stange (min)": "Change time per set (min)",
 "Andere Geschwindigkeit (m/min)": "Other speed (m/min)",
