@@ -495,6 +495,25 @@ Wind a set virtually alongside a winder without flying change: progress, current
 ### Example
 2,500 m/min, ramps 115 s each, 29,003 m: 4,792 m in the ramps, 9:41 min at full speed, 13:31 min in total.
 
+## 5g. Winder tools: knife setting and core width allowance (`mzZugabe`, `updateMesser`, `updateZugabe`)
+
+### Purpose
+On the winder the knives are set by hand with a tape measure. Cutting exactly to the roll width makes the finished roll slightly too narrow, so a small allowance in millimetres is added to every roll width. The **Winder tools** button (German: RSM Tools) opens a window with two tabs: **Knife setting** and **Core width**.
+
+### Knife setting calculation
+- The allowance comes from a table roll width → allowance. Defaults: 35 and 45 cm → 0.5 mm, 63 cm → 0.9 mm, 70 cm → 1 mm, 105 cm → 1.5 mm, 126 cm → 1.8 mm, 140 cm → 2 mm, 160 cm → 2.1 mm, 189 cm → 2.4 mm, 210 cm → 2.5 mm, 222 cm → 2.6 mm, 270 cm → 2.7 mm. Up to 140 cm this is exactly 1 mm per 70 cm of width; above that the curve flattens.
+- Between two table points `(b₁, z₁)` and `(b₂, z₂)` the allowance is interpolated linearly: `z = z₁ + (z₂ − z₁) · (b − b₁) / (b₂ − b₁)`.
+- Below the smallest or above the largest table value, its allowance applies; the row is marked (*).
+- The allowance is rounded to 0.1 mm. Knife setting = roll width + allowance (in cm with two decimals).
+- Several rolls: combination incl. allowance = sum of all knife settings. **From 1st knife** shows the position of every knife as the running sum of the knife settings, if everything is measured from one point.
+- The table can be adjusted in the window (change, add, delete values) and is stored on the device; “Restore default values” resets it.
+
+### Core width calculation
+Allowance = core width × per mille / 1000, e.g. 140 cm × 2.0 ‰ = 2.8 mm → 140.28 cm.
+
+### Example
+2 × 126 cm + 95 cm: 126 cm → 1.8 mm → 126.18 cm. 95 cm lies between 70 cm (1 mm) and 105 cm (1.5 mm): 1 + 0.5 · 25 / 35 = 1.36 → 1.4 mm → 95.14 cm. Combination 347.50 cm (5.0 mm allowance). Knives from the first: 0 – 126.18 – 252.36 – 347.50 cm. 180 cm lies between 160 cm (2.1 mm) and 189 cm (2.4 mm): 2.1 + 0.3 · 20 / 29 = 2.31 → 2.3 mm → 180.23 cm.
+
 ## 6. Rounding and tolerances
 
 - All results are shown with one decimal place. Internally the app keeps calculating with unrounded values so that rounding errors do not add up.

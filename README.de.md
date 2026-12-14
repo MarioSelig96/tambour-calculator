@@ -43,7 +43,7 @@ Die App ist eine einzelne HTML-Datei ohne Abhängigkeiten, ohne Build-Schritt un
 | **Verschiedene Durchmesser** | Mehrere Soll-Ø aus einem Tambour (bis zu 6, je mit automatischem Min/Max wie beim Klebestellen-Bot, optional feste Anzahl). Probiert alle Anzahl-Kombinationen durch und zeigt die 3 Möglichkeiten mit dem geringsten Ausschuss samt genauen Durchmessern. Eine Möglichkeit lässt sich mit einem Tipp in den Hauptrechner übernehmen. |
 | **Kombibreite-Rechner** | Rollenbreiten (cm) mit Anzahl je Zeile, max. Rollen pro Kombi (Messer) (diese Rollen kommen auf jeden Fall in die Kombi, mehr sind erlaubt, wenn es Ausschuss spart – z. B. Ausschussrollen nachfahren beim Sortenwechsel), schmalste und maximale Kombibreite: zeigt die 3 Kombis mit dem wenigsten Ausschuss (maximale Kombibreite − Kombi). Passt keine, zeigt er, wie viele cm die nächste darunter bzw. darüber liegt. |
 | **Laufmeter-Rechner** | Aus bekannten Stangen (Anzahl, Ø, Laufmeter) die Laufmeter für andere Stangen und Durchmesser. Für eine Fehlerstelle (z. B. Loch) bei bekanntem Laufmeter schlägt er die Wechselgröße des Tambours vor, bei der der Fehler im Toleranzbereich einer Stange landet – möglichst in der Mitte –, sodass die Stange dort beendet wird statt zu kleben. |
-| **Zugabe Hülsenbreite** | Breite × Promille / 1000. |
+| **RSM Tools** | Ein Button, zwei Tabs: **Zugabe Messereinstellung** – Rollenbreiten eingeben, zeigt Zugabe (mm) und Messermaß fürs Maßband sowie die Messerpositionen ab dem 1. Messer; Zugabe linear aus einer anpassbaren Tabelle (z. B. 126 cm → 1,8 mm → 126,18 cm). **Zugabe Hülsenbreite** – Breite × Promille / 1000. |
 | **Parameter** | Hülsen-Ø, Eisen-Ø, Korrekturfaktor, max. Tambour-Ø, Einheit, Sprache. Untermenü **Design**: Schriftgröße (4 Stufen), 13 Farbdesigns (Slate Steel, Deep Ocean, Midnight, Aurora, Sunset, Daylight, Neon HUD, Glass, Steuerpult, Papier, Black & Gold, Brutal und Graphite – hell sind Daylight, Papier und Brutal), Anordnung und „Zum Startbildschirm hinzufügen“. |
 | **Anordnung** | Jeden Bereich (Ausschuss und Klebestelle einzeln) am Griff ⠿ oben rechts verschieben (oder mit den Pfeiltasten). Griff antippen: Bereich halb breit (zwei nebeneinander), kompakt (ohne Hinweise) oder eingeklappt – so passt z. B. das Ergebnis der Schwarte ohne Scrollen auf den Bildschirm. Alles bleibt auf dem Gerät gespeichert; *Design → Standard-Reihenfolge wiederherstellen* setzt es zurück. |
 | **Neuigkeiten** | Knopf in der Kopfzeile (✦) mit allen neuen Funktionen und Updates auf Deutsch und Englisch; ein roter Punkt zeigt ungelesene Neuigkeiten. |
@@ -178,6 +178,7 @@ Die wichtigsten Funktionen in `index.html`:
 | `kbCalc()` | Kombibreite-Rechner (Rollenbreiten zwischen schmalster und maximaler Kombibreite, geringster Ausschuss) |
 | `kfCalc()` | Formatstellungen in Tonnen (Lehrbuch-Regel, geringster Randabfall) |
 | `stProfile()` | Stangen-Timer (Trapez-/Dreiecksprofil mit Rampen) |
+| `mzZugabe()` | Zugabe Messereinstellung (lineare Interpolation in der Zugabe-Tabelle) |
 | `histRecord()`, `histRender()` | History (nur lokal, `localStorage`-Schlüssel `fuzzypro-history`) |
 | `schwForPaper(c, P, L)` | Papierfläche → Schwarte auf einem Tambour mit Verlustring L |
 | `L(de, en)`, `I18N` | Sprache: Texte mit Zahlen über `L()`, feste Texte über die Tabelle `I18N` |

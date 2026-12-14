@@ -399,6 +399,11 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   .stpill.done { color: var(--ok); }
   .stpill.paused small { color: var(--warn); }
   #kfRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
+  #mzRows .row, #mzTabRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
+  .mztab { margin-top: 12px; } .mztab > summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 4px 0; }
+  #mzOut table { margin-top: 10px; } #mzOut td:not(:first-child), #mzOut th:not(:first-child) { text-align: right; white-space: nowrap; }
+  #mzOut th { font-weight: 600; color: var(--muted); font-size: .8rem; text-align: left; padding: 4px 0; }
+  .mzpos { margin-top: 8px; font-size: .9rem; line-height: 1.7; } .mzpos span { display: inline-block; margin-right: 12px; white-space: nowrap; }
   .kfstep { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--input-b); }
   .kfstep:first-of-type { border-top: 0; }
   .kfstep h4 { margin: 0; font-size: .92rem; }
@@ -706,15 +711,11 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <p class="hint">Ausschuss / Klebestelle: Die Papierfläche jedes Rings zwischen „Von“ und „Bis“ ((Kern+2·Bis)² − (Kern+2·Von)²) wird zur benötigten Tambourfläche addiert.</p>
   </section>
 
-  <section data-sec="zugabe">
+  <section data-sec="rsm">
     <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
-    <h2>Zugabe Hülsenbreite</h2>
-    <div class="grid2">
-      <div><label for="hbreite">Hülsenbreite (cm)</label><input id="hbreite" type="number" inputmode="decimal" step="any" min="0"></div>
-      <div><label for="promille">Zugabe (‰)</label><input id="promille" type="number" inputmode="decimal" step="any" min="0"></div>
-    </div>
-    <table id="zugabe" style="margin-top:10px"></table>
-    <p class="hint">Zugabe = Hülsenbreite × Promille / 1000 (z. B. 140 cm × 2,0 ‰ = 2,8 mm → 140,28 cm).</p>
+    <h2>RSM Tools</h2>
+    <p class="hint" style="margin:0 0 10px">Werkzeuge für den Rollenschneider: Zugabe für die Hülsenbreite und für die Messereinstellung mit dem Maßband.</p>
+    <button class="btn primary" id="rsmBtn" type="button" style="width:100%">RSM Tools öffnen</button>
   </section>
   <section class="about" data-sec="about">
     <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
@@ -1019,6 +1020,43 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
 </div>
 <button type="button" id="stPill" class="stpill" hidden aria-label="Stangen-Timer"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/><circle id="stPillArc" cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="0 100" pathLength="100"/></svg><span><b id="stPillPct">0 %</b><small id="stPillTxt"></small></span></button>
 
+<div class="dlg" id="rsmDlg">
+  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="rsmTitle">
+    <div class="par-head">
+      <div class="abicon"><svg viewBox="0 0 36 36" fill="none" stroke="#eaf4ff" stroke-width="2"><rect x="4" y="13" width="28" height="12" rx="2"/><path d="M13 13v12M23 13v12"/><path d="M13 5v5M23 5v5M10.5 8h5M20.5 8h5"/><path d="M4 30h28M4 28v4M32 28v4"/></svg></div>
+      <div><div class="h2" role="heading" aria-level="2" id="rsmTitle">RSM Tools</div><p>Zugaben am Rollenschneider</p></div>
+    </div>
+    <div class="seg" id="rsmTab" role="tablist">
+      <button type="button" data-tab="1" role="tab">Messereinstellung</button>
+      <button type="button" data-tab="2" role="tab">Hülsenbreite</button>
+    </div>
+    <div id="rsmPane1" style="margin-top:12px">
+    <p class="hint" style="margin:0 0 6px">Messer am Rollenschneider mit dem Maßband stellen: Auf jede Rollenbreite kommt eine Zugabe, damit die fertige Rolle die volle Breite hat.</p>
+    <div id="mzRows"></div>
+    <div id="mzOut"></div>
+    <details class="mztab" id="mzTabBox">
+      <summary>Zugabe-Tabelle anpassen</summary>
+      <div id="mzTabRows"></div>
+      <button class="btn" id="mzTabReset" type="button" style="width:100%;margin-top:8px">Standardwerte wiederherstellen</button>
+    </details>
+    <p class="hint">Zwischen zwei Tabellenwerten wird gerade verbunden (linear), z. B. 180 cm → 2,3 mm. Unter dem kleinsten bzw. über dem größten Tabellenwert gilt dessen Zugabe. Messermaß = Rollenbreite + Zugabe. Ab 1. Messer = Abstand jedes Messers vom ersten, wenn alles von einer Stelle aus gemessen wird.</p>
+  
+    </div>
+    <div id="rsmPane2" style="margin-top:12px" hidden>
+    <div class="grid2">
+      <div><label for="hbreite">Hülsenbreite (cm)</label><input id="hbreite" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="promille">Zugabe (‰)</label><input id="promille" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <table id="zugabe" style="margin-top:10px"></table>
+    <p class="hint">Zugabe = Hülsenbreite × Promille / 1000 (z. B. 140 cm × 2,0 ‰ = 2,8 mm → 140,28 cm).</p>
+  
+    </div>
+    <div class="dlg-actions">
+      <button class="btn primary" id="rsmClose" type="button">Schließen</button>
+    </div>
+  </div>
+</div>
+
 <div class="dlg" id="kbDlg">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="kbTitle">
     <div class="par-head">
@@ -1212,6 +1250,74 @@ function updateZugabe() {
     <tr><td><b>Hülsenbreite mit Zugabe</b></td><td>${fmt(b + zCm, 2)} cm</td></tr>`;
 }
 
+// ---------- Zugabe Messereinstellung: Zugabe (mm) je Rollenbreite aus Tabelle, linear dazwischen ----------
+const MZ_DEFAULT = [['35', '0.5'], ['45', '0.5'], ['63', '0.9'], ['70', '1'], ['105', '1.5'], ['126', '1.8'], ['140', '2'],
+  ['160', '2.1'], ['189', '2.4'], ['210', '2.5'], ['222', '2.6'], ['270', '2.7']].map(([w, z]) => ({ w, z }));
+const mzDefTab = () => MZ_DEFAULT.map(r => ({ ...r }));
+if (!Array.isArray(state.mz) || !state.mz.length) state.mz = [{ n: '', w: '' }];
+if (!Array.isArray(state.mzTab) || !state.mzTab.length) state.mzTab = mzDefTab();
+const mzPts = () => state.mzTab.map(r => ({ w: num(r.w), z: num(r.z) })).filter(p => p.w > 0 && p.z >= 0).sort((a, b) => a.w - b.w);
+function mzZugabe(w, P = mzPts()) {            // mm; out = außerhalb der Tabelle
+  if (!P.length) return null;
+  if (w <= P[0].w) return { z: P[0].z, out: w < P[0].w };
+  const last = P[P.length - 1];
+  if (w >= last.w) return { z: last.z, out: w > last.w };
+  const i = P.findIndex(p => p.w >= w), a = P[i - 1], b = P[i];
+  return { z: a.z + (b.z - a.z) * (w - a.w) / (b.w - a.w), out: false };
+}
+function mzRender(key, box, cells, make, focusLast) {
+  const list = state[key], el = $(box);
+  el.innerHTML = '';
+  list.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<div class="nr">${i + 1}</div>` + cells.map(([k, lbl, mode, ph]) =>
+      `<div><label>${lbl}</label><input data-k="${k}" type="number" inputmode="${mode}" step="any" min="0"${ph ? ` placeholder="${ph}"` : ''}></div>`).join('') +
+      (list.length > 1 ? `<button class="del" type="button" aria-label="${L('Zeile entfernen', 'Remove row')}">×</button>` : '<span></span>');
+    row.querySelectorAll('input').forEach(inp => {
+      inp.value = r[inp.dataset.k] ?? '';
+      inp.addEventListener('input', e => { r[e.target.dataset.k] = e.target.value; update(); });
+    });
+    const del = row.querySelector('.del');
+    if (del) del.addEventListener('click', () => { list.splice(i, 1); mzRender(key, box, cells, make); update(); });
+    el.appendChild(row);
+  });
+  const add = document.createElement('button');
+  add.type = 'button'; add.className = 'add';
+  add.textContent = key === 'mz' ? L('+ Rollenbreite hinzufügen', '+ Add roll width') : L('+ Tabellenwert hinzufügen', '+ Add table value');
+  add.addEventListener('click', () => { list.push(make()); mzRender(key, box, cells, make, true); update(); });
+  el.appendChild(add);
+  if (focusLast) { const inps = el.querySelectorAll('.row:last-of-type input'); if (inps[0]) inps[0].focus(); }
+}
+const mzRowsUi = f => mzRender('mz', 'mzRows', [['n', L('Anzahl Rollen', 'Number of rolls'), 'numeric', '1'], ['w', L('Rollenbreite (cm)', 'Roll width (cm)'), 'decimal']], () => ({ n: '', w: '' }), f);
+const mzTabUi = f => mzRender('mzTab', 'mzTabRows', [['w', L('Rollenbreite (cm)', 'Roll width (cm)'), 'decimal'], ['z', L('Zugabe (mm)', 'Allowance (mm)'), 'decimal']], () => ({ w: '', z: '' }), f);
+mzRowsUi(); mzTabUi();
+$('mzTabReset').addEventListener('click', () => { state.mzTab = mzDefTab(); mzTabUi(); update(); });
+function updateMesser() {
+  const el = $('mzOut'), P = mzPts();
+  const rows = state.mz.map(r => ({ n: String(r.n ?? '').trim() === '' ? 1 : Math.round(num(r.n)), w: num(r.w) })).filter(r => r.w > 0 && r.n > 0);
+  if (!rows.length) { el.innerHTML = ''; return; }
+  if (!P.length) { el.innerHTML = `<p class="hint warn">${L('Die Zugabe-Tabelle ist leer.', 'The allowance table is empty.')}</p>`; return; }
+  let out = false, html = `<table><tr><th>${L('Rolle', 'Roll')}</th><th>${L('Zugabe', 'Allowance')}</th><th>${L('Messermaß', 'Knife setting')}</th></tr>`;
+  const knives = [];
+  rows.forEach(r => {
+    const m = mzZugabe(r.w, P), z = Math.round(m.z * 10) / 10, set = r.w + z / 10;
+    out = out || m.out;
+    html += `<tr><td>${r.n > 1 ? r.n + ' × ' : ''}${fmt(r.w, r.w % 1 ? 1 : 0)} cm${m.out ? ' *' : ''}</td><td>+ ${fmt(z, 1)} mm</td><td><b>${fmt(set, 2)} cm</b></td></tr>`;
+    for (let k = 0; k < r.n && knives.length < 60; k++) knives.push(set);
+  });
+  const tot = knives.reduce((a, x) => a + x, 0), net = rows.reduce((a, r) => a + r.n * r.w, 0);
+  if (knives.length > 1) html += `<tr><td><b>${L('Kombi', 'Combination')}</b></td><td>+ ${fmt((tot - net) * 10, 1)} mm</td><td><b>${fmt(tot, 2)} cm</b></td></tr>`;
+  html += '</table>';
+  if (knives.length > 1) {
+    let pos = 0;
+    html += `<div class="abh">${L('Ab 1. Messer (cm)', 'From 1st knife (cm)')}</div><div class="mzpos"><span>M1: 0</span>` +
+      knives.map((x, i) => { pos += x; return `<span>M${i + 2}: <b>${fmt(pos, 2)}</b></span>`; }).join('') + '</div>';
+  }
+  if (out) html += `<p class="hint warn">* ${L('Außerhalb der Zugabe-Tabelle – es gilt der nächste Tabellenwert.', 'Outside the allowance table – the nearest table value is used.')}</p>`;
+  el.innerHTML = html;
+}
+
 let lastTotal = NaN;
 const r1 = x => Math.round(x * 10) / 10;
 function setTotal(x) { $('totalBig').textContent = Number.isFinite(x) ? `${fmt(x)} ${state.einheit || ''}` : '–'; }
@@ -1245,6 +1351,7 @@ function solveDelta(rows, Aneed, H) {
 function update() {
   localStorage.setItem(KEY, JSON.stringify(state));
   updateZugabe();
+  updateMesser();
   const u = state.einheit || '';
   document.querySelectorAll('.u').forEach(s => s.textContent = u ? `(${u})` : '');
 
@@ -1536,6 +1643,14 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.55', d: '2026-12-14', de: [
+      'Neuer Button <b>RSM Tools</b>: Zugabe Messereinstellung und Zugabe Hülsenbreite liegen jetzt zusammen in einem Fenster mit zwei Tabs – die Hauptseite wird übersichtlicher.'],
+    en: [
+      'New <b>Winder tools</b> button: knife setting allowance and core width allowance are now together in one window with two tabs – the main page is tidier.'] },
+  { v: '3.54', d: '2026-12-14', de: [
+      '<b>Zugabe Messereinstellung</b> (neuer Bereich): Rollenbreiten eingeben – zeigt die Zugabe in mm und das Messermaß zum Stellen mit dem Maßband (z. B. 126 cm → + 1,8 mm → 126,18 cm), bei mehreren Rollen auch die Messerpositionen ab dem 1. Messer. Zwischenwerte werden aus der Zugabe-Tabelle gerade verbunden; die Tabelle lässt sich anpassen.'],
+    en: [
+      '<b>Knife setting allowance</b> (new section): enter roll widths – shows the allowance in mm and the knife setting for the tape measure (e.g. 126 cm → + 1.8 mm → 126.18 cm), with several rolls also the knife positions from the 1st knife. Values in between are interpolated linearly from the allowance table, which can be adjusted.'] },
   { v: '3.52', d: '2026-12-09', de: [
       '<b>Klebestellen-Bot</b>: schlägt jetzt immer den Plan mit den <b>wenigsten Klebestellen</b> vor – eine Klebestelle ist schlimmer als etwas mehr Ausschuss. Pläne mit mehr Klebestellen und weniger Ausschuss stehen weiter als Vorschläge zum Antippen da. Das Feld „Klebestelle lohnt ab“ entfällt.'],
     en: [
@@ -2786,6 +2901,18 @@ const kbHide = () => { kbDlg.classList.remove('on'); if (document.activeElement)
 [['kbMin', 'min'], ['kbMax', 'max'], ['kbRmax', 'rmax'], ['kbNopt', 'nopt']].forEach(([id, k]) => $(id).addEventListener('input', e => { kbState()[k] = e.target.value; kbSave(); kbSoon(); }));
 $('kbEach').addEventListener('click', e => { const b = e.target.closest('[data-each]'); if (b) { kbState().each = b.dataset.each; kbSave(); kbCalc(); } });
 $('kbBtn').addEventListener('click', kbOpen);
+// ---------- RSM Tools: Zugabe Messereinstellung + Zugabe Hülsenbreite in einem Dialog ----------
+const rsmDlg = $('rsmDlg');
+function rsmTab(t) {
+  state.rsmTab = t; localStorage.setItem(KEY, JSON.stringify(state));
+  $('rsmTab').querySelectorAll('button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('rsmPane1').hidden = t === '2'; $('rsmPane2').hidden = t !== '2';
+}
+$('rsmTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) rsmTab(b.dataset.tab); });
+$('rsmBtn').addEventListener('click', () => { rsmDlg.classList.add('on'); rsmTab(state.rsmTab === '2' ? '2' : '1'); });
+const rsmHide = () => { rsmDlg.classList.remove('on'); if (document.activeElement) document.activeElement.blur(); };
+$('rsmClose').addEventListener('click', rsmHide);
+rsmDlg.addEventListener('click', e => { if (e.target === rsmDlg) rsmHide(); });
 $('kbClose').addEventListener('click', kbHide);
 kbDlg.addEventListener('click', e => { if (e.target === kbDlg) kbHide(); });
 
@@ -3200,6 +3327,7 @@ const DOC_PAGES = {
   kbDlg: ['kombibreite-rechner', 'combination-width-calculator', 'Kombibreite-Rechner', 'Combination width calculator'],
   kf: ['formatstellungen-tonnen', 'cutting-patterns-tonnes', 'Formatstellungen in Tonnen', 'Patterns in tonnes'],
   stDlg: ['stangen-timer', 'set-timer', 'Stangen-Timer', 'Set timer'],
+  rsmDlg: ['rsm-tools-zugabe-messer-huelse', 'winder-tools-knife-core-allowance', 'RSM Tools', 'Winder tools'],
 };
 function docLink(el, key) {
   const d = DOC_PAGES[key], en = EN(), slug = en ? d[1] : d[0];
@@ -3513,6 +3641,17 @@ const I18N = {
 "Zugabe = Hülsenbreite × Promille / 1000 (z. B. 140 cm × 2,0 ‰ = 2,8 mm → 140,28 cm).": "Allowance = core width × per mille / 1000 (e.g. 140 cm × 2.0 ‰ = 2.8 mm → 140.28 cm).",
 "Zugabe": "Allowance",
 "Hülsenbreite mit Zugabe": "Core width incl. allowance",
+"Zugabe Messereinstellung": "Knife setting allowance",
+"RSM Tools": "Winder tools",
+"Werkzeuge für den Rollenschneider: Zugabe für die Hülsenbreite und für die Messereinstellung mit dem Maßband.": "Tools for the winder: allowance for the core width and for setting the knives with a tape measure.",
+"RSM Tools öffnen": "Open winder tools",
+"Zugaben am Rollenschneider": "Allowances on the winder",
+"Messereinstellung": "Knife setting",
+"Hülsenbreite": "Core width",
+"Messer am Rollenschneider mit dem Maßband stellen: Auf jede Rollenbreite kommt eine Zugabe, damit die fertige Rolle die volle Breite hat.": "Setting the winder knives with a tape measure: an allowance is added to each roll width so the finished roll reaches its full width.",
+"Zugabe-Tabelle anpassen": "Adjust allowance table",
+"Standardwerte wiederherstellen": "Restore default values",
+"Zwischen zwei Tabellenwerten wird gerade verbunden (linear), z. B. 180 cm → 2,3 mm. Unter dem kleinsten bzw. über dem größten Tabellenwert gilt dessen Zugabe. Messermaß = Rollenbreite + Zugabe. Ab 1. Messer = Abstand jedes Messers vom ersten, wenn alles von einer Stelle aus gemessen wird.": "Between two table values the allowance is interpolated linearly, e.g. 180 cm → 2.3 mm. Below the smallest or above the largest table value, its allowance applies. Knife setting = roll width + allowance. From 1st knife = distance of each knife from the first, if everything is measured from one point.",
 "Maschinen- und Rechenwerte": "Machine and calculation values",
 "Hülsendurchmesser": "Core diameter",
 "Eisendurchmesser": "Spool diameter",

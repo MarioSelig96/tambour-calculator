@@ -493,6 +493,25 @@ Eine Stange am Rollenschneider ohne fliegenden Wechsel virtuell mitwickeln: Fort
 ### Beispiel
 2.500 m/min, Rampen je 115 s, 29.003 m: 4.792 m in den Rampen, 9:41 min volle Geschwindigkeit, gesamt 13:31 min.
 
+## 5g. RSM Tools: Zugabe Messereinstellung und Hülsenbreite (`mzZugabe`, `updateMesser`, `updateZugabe`)
+
+### Wofür
+Am Rollenschneider (RSM) werden die Messer von Hand mit dem Maßband gestellt. Schneidet man genau auf die Rollenbreite, wird die fertige Rolle etwas zu schmal. Deshalb kommt auf jede Rollenbreite eine kleine Zugabe in Millimetern. Der Button **RSM Tools** öffnet ein Fenster mit zwei Tabs: **Messereinstellung** und **Hülsenbreite**.
+
+### Rechenweg Messereinstellung
+- Die Zugabe kommt aus einer Tabelle Rollenbreite → Zugabe. Standardwerte: 35 und 45 cm → 0,5 mm, 63 cm → 0,9 mm, 70 cm → 1 mm, 105 cm → 1,5 mm, 126 cm → 1,8 mm, 140 cm → 2 mm, 160 cm → 2,1 mm, 189 cm → 2,4 mm, 210 cm → 2,5 mm, 222 cm → 2,6 mm, 270 cm → 2,7 mm. Bis 140 cm entspricht das genau 1 mm je 70 cm Breite, darüber flacht die Kurve ab.
+- Zwischen zwei Tabellenpunkten `(b₁, z₁)` und `(b₂, z₂)` wird linear interpoliert: `z = z₁ + (z₂ − z₁) · (b − b₁) / (b₂ − b₁)`.
+- Unter dem kleinsten bzw. über dem größten Tabellenwert gilt dessen Zugabe; die Zeile bekommt einen Hinweis (*).
+- Die Zugabe wird auf 0,1 mm gerundet. Messermaß = Rollenbreite + Zugabe (in cm mit zwei Nachkommastellen).
+- Mehrere Rollen: Kombi mit Zugabe = Summe aller Messermaße. **Ab 1. Messer** zeigt die Position jedes Messers als laufende Summe der Messermaße, wenn alles von einer Stelle aus gemessen wird.
+- Die Tabelle lässt sich im Fenster anpassen (Werte ändern, hinzufügen, löschen) und wird auf dem Gerät gespeichert; „Standardwerte wiederherstellen“ setzt sie zurück.
+
+### Rechenweg Hülsenbreite
+Zugabe = Hülsenbreite × Promille / 1000, z. B. 140 cm × 2,0 ‰ = 2,8 mm → 140,28 cm.
+
+### Beispiel
+2 × 126 cm + 95 cm: 126 cm → 1,8 mm → 126,18 cm. 95 cm liegt zwischen 70 cm (1 mm) und 105 cm (1,5 mm): 1 + 0,5 · 25 / 35 = 1,36 → 1,4 mm → 95,14 cm. Kombi 347,50 cm (5,0 mm Zugabe). Messer ab dem ersten: 0 – 126,18 – 252,36 – 347,50 cm. 180 cm liegt zwischen 160 cm (2,1 mm) und 189 cm (2,4 mm): 2,1 + 0,3 · 20 / 29 = 2,31 → 2,3 mm → 180,23 cm.
+
 ## 6. Rundung und Toleranzen
 
 - Alle Ergebnisse werden auf eine Nachkommastelle angezeigt. Intern rechnet die App ungerundet weiter, damit sich Rundungsfehler nicht aufsummieren.

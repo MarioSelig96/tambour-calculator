@@ -43,7 +43,7 @@ The app is a single HTML file with no dependencies, no build step and no framewo
 | **Different diameters** | Several target diameters from one reel (up to 6, each with automatic min/max like the Splice Bot, optional fixed count). Tries all count combinations and shows the 3 options with the least waste, with exact diameters; one tap puts an option into the main calculator. |
 | **Combination width calculator** | Roll widths (cm) with a count per row, max. rolls per combination (knives) (these rolls are always included, more are allowed if that saves waste – e.g. re-running reject rolls at a grade change), narrowest and maximum combination width: shows the 3 combinations with the least waste (maximum width − combination). If none fits, it shows how many cm the closest one is below or above. |
 | **Running metres calculator** | From known sets (number, Ø, running metres), the running metres for other sets and diameters. For a defect (e.g. a hole) at a known running metre, it suggests the reel change size at which the defect lands within the tolerance range of a set – ideally in the middle – so the set is ended there instead of splicing. |
-| **Core width allowance** | Width × per mille / 1000. |
+| **Winder tools** (RSM Tools) | One button, two tabs: **Knife setting allowance** – enter roll widths, shows the allowance (mm) and the knife setting for the tape measure plus the knife positions from the 1st knife; allowance interpolated linearly from an adjustable table (e.g. 126 cm → 1.8 mm → 126.18 cm). **Core width allowance** – width × per mille / 1000. |
 | **Parameters** | Core Ø, spool Ø, correction factor, max. reel Ø, unit, language. Submenu **Design**: font size (4 steps), 13 colour designs (Slate Steel, Deep Ocean, Midnight, Aurora, Sunset, Daylight, Neon HUD, Glass, Control panel, Paper, Black & Gold, Brutal and Graphite – Daylight, Paper and Brutal are light), layout and "Add to home screen". |
 | **Layout** | Every section (waste and splice separately) can be moved by the ⠿ handle at its top right (or with the arrow keys). Tap the handle to make a section half width (two side by side), compact (no hints) or collapsed – so e.g. the build-up result fits on screen without scrolling. Everything is saved on the device; *Design → Restore default order* resets it. |
 | **What’s new** | Button in the header (✦) with all new features and updates in German and English; a red dot marks news you have not seen yet. |
@@ -179,6 +179,7 @@ The most important functions in `index.html`:
 | `kbCalc()` | Combination width calculator (roll widths between narrowest and maximum width, least waste) |
 | `kfCalc()` | Patterns in tonnes (textbook rule, least edge waste) |
 | `stProfile()` | Set timer (trapezoid/triangle profile with ramps) |
+| `mzZugabe()` | Knife setting allowance (linear interpolation in the allowance table) |
 | `histRecord()`, `histRender()` | History (local only, `localStorage` key `fuzzypro-history`) |
 | `schwForPaper(c, P, L)` | Paper area → build-up on a reel with loss ring L |
 | `L(de, en)`, `I18N` | Language: texts with numbers via `L()`, fixed texts via the `I18N` table |
