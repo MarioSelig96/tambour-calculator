@@ -2619,11 +2619,13 @@ function xSelFill() {                            // Sorten-Auswahl in Laufmeter-
 function xRowRes(r, el) {
   const H = num(state.huelse) || 0, u = state.einheit || '', e = xEntry(r, 0);
   el.innerHTML = !e ? '' : L(`→ <b>${fmt(e.per, 0)} m</b> je Stange`, `→ <b>${fmt(e.per, 0)} m</b> per set`)
-    + (e.g > 0 ? [-4, 4].filter(dg => e.g + dg > 0).map(dg => ` · ${gf(e.g + dg)} g/m²: ${fmt(e.per * e.g / (e.g + dg), 0)} m`).join('') : '')
+    + (e.g > 0 ? [...new Set(state.xlms.map(x => num(x.g)).filter(g => g > 0 && g !== e.g))].sort((a, b) => a - b)   // alle angelegten Flächengewichte
+      .map(g => ` · ${gf(g)} g/m²: ${fmt(e.per * e.g / g, 0)} m`).join('') : '')
     + (e.d > 0 && !(e.d > H) ? L(' · Ø muss größer als die Hülse sein', ' · Ø must be larger than the core') : '');
 }
 function xRender(focusLast) {
-  const box = $('xRows'), list = state.xlms, u = state.einheit ? `(${state.einheit})` : '';
+  const box = $('xRows'), list = state.xlms, u = state.einheit ? `(${state.einheit})` : '', outs = [];
+  const resAll = () => outs.forEach(([r, el]) => xRowRes(r, el));
   box.innerHTML = '';
   list.forEach((r, i) => {
     const row = document.createElement('div'); row.className = 'xrow';
@@ -2638,11 +2640,11 @@ function xRender(focusLast) {
     const res = row.querySelector('.xres');
     row.querySelectorAll('input').forEach(inp => {
       inp.value = r[inp.dataset.k] ?? '';
-      inp.addEventListener('input', e => { r[e.target.dataset.k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); xRowRes(r, res); });
+      inp.addEventListener('input', e => { r[e.target.dataset.k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); resAll(); });
     });
     const del = row.querySelector('.del');
     if (del) del.addEventListener('click', () => { list.splice(i, 1); if (String(state.xSel) === String(i)) delete state.xSel; else if (+state.xSel > i) state.xSel = +state.xSel - 1; localStorage.setItem(KEY, JSON.stringify(state)); xRender(); });
-    xRowRes(r, res);
+    outs.push([r, res]); xRowRes(r, res);
     box.appendChild(row);
   });
   const add = document.createElement('button');
