@@ -319,6 +319,18 @@ Laufmeter(n, d) = p · n · (d² − H²)
 
 `H` kommt aus den Parametern. Faustregel: bei 125 cm und H = 10,6 macht 1 cm Ø etwa 1,6 % der Stangenlänge aus.
 
+### Laufmeter-Referenz aus den Extraeinstellungen (`xRef`, `xMeters`)
+
+In Parameter → Extraeinstellungen lässt sich eine feste Referenz hinterlegen: Laufmeter `M`, Flächengewicht `g₀`, Anzahl Stangen `n` und optional Ø `d₀`. Wählt man im Laufmeter-Rechner („Bekannt“) oder im Stangen-Timer „Extraeinstellungen“, wird sie automatisch umgerechnet:
+
+```
+m₁ = M / n                                  Laufmeter je Stange
+m  = m₁ · g₀ / g                            anderes Flächengewicht g (gleiche Dichte: Länge ∝ 1 / g)
+m  = m · (d² − H²) / (d₀² − H²)             anderer Ø d (nur wenn d₀ angegeben)
+```
+
+Beispiel: 79.324 m, 52 g/m², 4 Stangen, Ø 125 cm, H = 15 cm → 19.831 m je Stange; bei 48 g/m² 21.484 m; bei 48 g/m² und Ø 120 cm 19.775 m. Der Laufmeter-Rechner braucht dafür den Ø der Referenz; der Stangen-Timer kommt auch ohne Ø aus (dann gelten die Laufmeter je Stange für jeden Ø).
+
 ### Fehlerstelle → Wechselgröße
 
 Die Fehlerstelle wird in Laufmetern **ab Tambourbeginn (am Eisen)** angegeben, wie an der PM gezählt: `X`. Wird der Tambour bei `T` Laufmetern gewechselt, liegt der Fehler beim Abwickeln (von außen) `T − X` Meter vom Anfang entfernt. Nur deshalb verschiebt die Wechselgröße die Lage des Fehlers.

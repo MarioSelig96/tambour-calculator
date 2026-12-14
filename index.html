@@ -577,7 +577,8 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     padding: 12px 12px calc(env(safe-area-inset-bottom) + 12px); background: rgba(10,14,19,.72); }
   .dlg.on { display: flex; }
   .dlg.setup { background: var(--bg); align-items: center; }
-  .dlg.setup #parClose { display: none; }
+  .grid2[hidden], .seg[hidden] { display: none; }
+  .dlg.setup #parClose { display: none; } .dlg.setup #parTab { display: none; }
   .par-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .par-head img { width: 56px; height: 56px; border-radius: 14px; box-shadow: none; }
   .par-head h2, .par-head .h2 { margin: 0 0 2px; }
@@ -728,6 +729,11 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><div class="h2" role="heading" aria-level="2" id="parTitle">Parameter</div><p id="parSub">Maschinen- und Rechenwerte</p></div>
     </div>
     <p class="hint" id="moveHint" hidden style="margin:0 0 14px"><a href="https://fuzzypro.app/umzug" style="color:var(--accent)">Schon auf fuzzypro.app benutzt? Gespeicherte Werte übernehmen</a></p>
+    <div class="seg" id="parTab" role="tablist" style="margin:0 0 14px">
+      <button type="button" data-tab="1" role="tab">Grundeinstellungen</button>
+      <button type="button" data-tab="2" role="tab">Extraeinstellungen</button>
+    </div>
+    <div id="parPane1">
     <div class="grid2">
       <div><label for="huelse">Hülsendurchmesser <span class="unit u"></span></label><input id="huelse" type="number" inputmode="decimal" step="any"></div>
       <div><label for="kern">Eisendurchmesser <span class="unit u"></span></label><input id="kern" type="number" inputmode="decimal" step="any"></div>
@@ -737,6 +743,18 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="lang">Sprache / Language</label><select id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
     </div>
     <button class="subbtn" id="setBtn" type="button"><img src="settings.png?v=1" alt="Design" aria-hidden="true"><span>Design<small>Schriftgröße, Farbdesign, Anordnung, Startbildschirm</small></span><b>›</b></button>
+    </div>
+    <div id="parPane2" hidden>
+      <div class="abh" style="margin-top:0">Laufmeter-Referenz</div>
+      <div class="grid2">
+        <div><label for="xM">Laufmeter (m)</label><input id="xM" type="number" inputmode="decimal" step="any" min="0" placeholder="z. B. 79324"></div>
+        <div><label for="xG">Flächengewicht (g/m²)</label><input id="xG" type="number" inputmode="decimal" step="any" min="0" placeholder="z. B. 52"></div>
+        <div><label for="xN">Anzahl Stangen</label><input id="xN" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
+        <div><label for="xD">bei Ø <span class="unit u"></span> (optional)</label><input id="xD" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <table id="xOut" style="margin-top:10px"></table>
+      <p class="hint">Nutzbar im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) – dort „Extraeinstellungen“ wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × Referenz-g/m² ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø Referenz² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.</p>
+    </div>
     <p class="hint" id="parHint">Alle Werte bleiben auf dem Handy gespeichert.</p>
     <div class="dlg-actions">
       <button class="btn" id="parClose" type="button">Schließen</button>
@@ -949,10 +967,18 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><div class="h2" role="heading" aria-level="2" id="lmTitle">Laufmeter-Rechner</div><p>Laufmeter ↔ Stangen-Ø</p></div>
     </div>
     <div class="abh">Bekannt</div>
-    <div class="grid2">
+    <div class="seg" id="lmSrc" style="margin:0 0 10px">
+      <button type="button" data-src="own">Eingeben</button>
+      <button type="button" data-src="x">Extraeinstellungen</button>
+    </div>
+    <div class="grid2" id="lmOwn">
       <div><label for="lmRefN">Stangen</label><input id="lmRefN" type="number" inputmode="numeric" step="1" min="1"></div>
       <div><label for="lmRefD">Ø <span class="unit u"></span></label><input id="lmRefD" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="lmRefM">Laufmeter gesamt (m)</label><input id="lmRefM" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <div id="lmX" hidden>
+      <div class="grid2"><div><label for="lmG">Flächengewicht jetzt (g/m²)</label><input id="lmG" type="number" inputmode="decimal" step="any" min="0"></div></div>
+      <p class="hint" id="lmXInfo" style="margin-bottom:0"></p>
     </div>
     <div class="abh">Gesucht</div>
     <div class="grid2">
@@ -1007,6 +1033,8 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="stD">Soll-Ø <span class="unit u"></span></label><input id="stD" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="stTu">Hochrampe (s)</label><input id="stTu" type="number" inputmode="decimal" step="any" min="0" placeholder="115"></div>
       <div><label for="stTd">Abrampe (s)</label><input id="stTd" type="number" inputmode="decimal" step="any" min="0" placeholder="115"></div>
+      <div style="grid-column:1/-1"><label>Laufmeter automatisch aus</label><div class="seg" id="stLmSrc" style="margin:0"><button type="button" data-src="own">Laufmeter-Rechner</button><button type="button" data-src="x">Extraeinstellungen</button></div></div>
+      <div id="stGBox"><label for="stG">Flächengewicht jetzt (g/m²)</label><input id="stG" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="stL">Laufmeter (m)</label><input id="stL" type="number" inputmode="decimal" step="any" min="0" placeholder="automatisch"></div>
       <div><label for="stDone">Schon gewickelt (m)</label><input id="stDone" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div>
       <div><label for="stDn">Läuft schon bei Ø <span class="unit u"></span></label><input id="stDn" type="number" inputmode="decimal" step="any" min="0" placeholder="–"></div>
@@ -1424,7 +1452,7 @@ function checkParams() {
     : 'Bitte mindestens Hülsen- und Eisendurchmesser eingeben.';
 }
 function openParams(setup) {
-  parDlg.classList.add('on');
+  parDlg.classList.add('on'); parTab('1');
   parDlg.classList.toggle('setup', !!setup);
   $('parSub').textContent = setup ? 'Willkommen! Bitte zuerst die Grundwerte eingeben.' : 'Maschinen- und Rechenwerte';
   parSave.textContent = setup ? 'Weiter zum Rechner' : 'Fertig';
@@ -1640,6 +1668,12 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.62', d: '2026-12-14', de: [
+      '<b>Parameter → Extraeinstellungen</b> (neuer Tab): <b>Laufmeter-Referenz</b> mit Laufmeter, Flächengewicht, Anzahl Stangen und optional Ø eintragen, z. B. 79.324 m bei 52 g/m² für 4 Stangen.',
+      'Im <b>Laufmeter-Rechner</b> („Bekannt“) und im <b>Stangen-Timer</b> (Laufmeter automatisch) lässt sich „Extraeinstellungen“ wählen. Umgerechnet wird automatisch auf 1 Stange, auf das aktuelle Flächengewicht und – mit Ø – auf den gesuchten Ø.'],
+    en: [
+      '<b>Parameters → Extra settings</b> (new tab): enter a <b>running metres reference</b> with running metres, basis weight, number of sets and optionally Ø, e.g. 79,324 m at 52 g/m² for 4 sets.',
+      'In the <b>running metres calculator</b> (“Known”) and the <b>set timer</b> (automatic running metres) you can choose “Extra settings”. It is converted automatically to 1 set, to the current basis weight and – with Ø – to the wanted Ø.'] },
   { v: '3.60', d: '2026-12-14', de: [
       '<b>Stangen-Timer</b>: neue Felder <b>Anzahl Stangen</b> und <b>Wechselzeit je Stange</b> – rechnet die Zeit für alle Stangen hoch und zeigt, wann sie fertig sind. Der Vergleich mit einer anderen Geschwindigkeit gilt dann für alle Stangen.'],
     en: [
@@ -1845,8 +1879,11 @@ applyLook();
 $('parClose').addEventListener('click', closeParams);
 parSave.addEventListener('click', closeParams);
 parDlg.addEventListener('click', e => { if (e.target === parDlg && !parDlg.classList.contains('setup')) closeParams(); });
-parDlg.querySelectorAll('input').forEach((inp, i, all) => inp.addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); all[i + 1] ? all[i + 1].focus() : closeParams(); }
+parDlg.querySelectorAll('input').forEach(inp => inp.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const vis = [...parDlg.querySelectorAll('input')].filter(x => x.offsetParent), i = vis.indexOf(inp);
+  vis[i + 1] ? vis[i + 1].focus() : closeParams();
 }));
 if (!state.setupDone) openParams(true);
 
@@ -2535,16 +2572,73 @@ $('abClose').addEventListener('click', abHide);
 abDlg.addEventListener('click', e => { if (e.target === abDlg) abHide(); });
 $('abClear').addEventListener('click', () => { state.ab = [emptyAb()]; renderList('ab'); update(); abCalc(); });
 
+// ---------- Extraeinstellungen: Laufmeter-Referenz (Laufmeter, g/m², Stangen, opt. Ø) ----------
+const xIn = () => state.xlm = state.xlm || {};
+function xRef() {
+  const x = xIn(), M = num(x.m), g = num(x.g), n = Math.max(1, Math.round(num(x.n) || 1)), d = num(x.d);
+  return M > 0 ? { M, n, g: g > 0 ? g : NaN, d: d > 0 ? d : NaN, per: M / n } : null;
+}
+// Laufmeter für 1 Stange beim aktuellen Flächengewicht gNow und Ø D (beides optional)
+function xMeters(gNow, D) {
+  const r = xRef(), H = num(state.huelse) || 0; if (!r) return null;
+  let m = r.per, gU = r.g, dU = NaN;
+  if (r.g > 0 && gNow > 0) { m *= r.g / gNow; gU = gNow; }
+  if (r.d > H && D > H && Math.abs(D - r.d) > 1e-9) { m *= (D * D - H * H) / (r.d * r.d - H * H); dU = D; }
+  return { m, g: gU, d: dU, r };
+}
+const xG = () => num(state.xgNow);
+function xDesc(x) {                              // kurze Beschreibung für die Rechner
+  const r = x.r, u = state.einheit || '', mf = v => `${fmt(v, 0)} m`;
+  let t = L(`Referenz: ${mf(r.M)} / ${r.n} ${r.n === 1 ? 'Stange' : 'Stangen'}`, `Reference: ${mf(r.M)} / ${r.n} ${r.n === 1 ? 'set' : 'sets'}`)
+    + (r.g > 0 ? ` · ${fmt(r.g, r.g % 1 ? 1 : 0)} g/m²` : '') + (r.d > 0 ? ` · Ø ${fmt(r.d)} ${u}` : '')
+    + L(` → ${mf(r.per)} je Stange`, ` → ${mf(r.per)} per set`);
+  if (x.g !== r.g && x.g > 0) t += L(`; bei ${fmt(x.g, x.g % 1 ? 1 : 0)} g/m²`, `; at ${fmt(x.g, x.g % 1 ? 1 : 0)} g/m²`) + (x.d > 0 ? '' : `: ${mf(x.m)}`);
+  if (x.d > 0) t += L(`; bei Ø ${fmt(x.d)} ${u}: ${mf(x.m)}`, `; at Ø ${fmt(x.d)} ${u}: ${mf(x.m)}`);
+  return t + '.';
+}
+function xRender() {
+  const r = xRef(), out = $('xOut'), H = num(state.huelse) || 0, u = state.einheit || '', mf = v => `${fmt(v, 0)} m`;
+  if (!r) { out.innerHTML = ''; return; }
+  const rows = [[L('Laufmeter je Stange', 'Running metres per set'), `<b>${mf(r.per)}</b>`, (r.g > 0 ? `${fmt(r.g, r.g % 1 ? 1 : 0)} g/m²` : '') + (r.d > 0 ? ` · Ø ${fmt(r.d)} ${u}` : '')]];
+  if (r.g > 0) [-4, 4].forEach(dg => { const g = r.g + dg; if (g > 0) rows.push([L(`bei ${fmt(g, g % 1 ? 1 : 0)} g/m²`, `at ${fmt(g, g % 1 ? 1 : 0)} g/m²`), mf(r.per * r.g / g), L('je Stange', 'per set')]); });
+  if (r.d > 0 && !(r.d > H)) rows.push([L('Ø prüfen', 'Check Ø'), '–', L('Ø muss größer als die Hülse sein', 'Ø must be larger than the core')]);
+  out.innerHTML = rows.map(x => `<tr><td>${x[0]}</td><td>${x[1]}${x[2] ? `<span class="sm">${x[2]}</span>` : ''}</td></tr>`).join('');
+}
+[['xM', 'm'], ['xG', 'g'], ['xN', 'n'], ['xD', 'd']].forEach(([id, k]) => {
+  $(id).value = xIn()[k] ?? '';
+  $(id).addEventListener('input', e => { xIn()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); xRender(); });
+});
+function parTab(t) {
+  $('parTab').querySelectorAll('button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('parPane1').hidden = t === '2'; $('parPane2').hidden = t !== '2';
+  if (t === '2') { document.querySelectorAll('.u').forEach(x => x.textContent = state.einheit ? `(${state.einheit})` : ''); xRender(); }
+}
+$('parTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) parTab(b.dataset.tab); });
+parTab('1');
+
 // ---------- Laufmeter-Rechner ----------
 // Laufmeter von n Stangen ∝ n · (Ø² − Hülse²), bei gleichem Papier; Hülse aus den Parametern
 const lmDlg = $('lmDlg'), lmIds = ['lmRefN', 'lmRefD', 'lmRefM', 'lmN', 'lmD', 'lmErr', 'lmSoll'];
+const lmSrc = () => (state.lm || {}).src === 'x' ? 'x' : 'own';
+function lmSrcUi() {
+  const x = lmSrc() === 'x';
+  $('lmSrc').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === lmSrc()));
+  $('lmOwn').hidden = x; $('lmX').hidden = !x;
+  $('lmG').value = state.xgNow ?? ''; const r = xRef(); $('lmG').placeholder = r && r.g > 0 ? fmt(r.g, r.g % 1 ? 1 : 0) : '';
+}
 function lmCalc() {
-  const [rN, rD, rM, n0, d] = lmIds.map(id => num($(id).value));
+  let [rN, rD, rM, n0, d] = lmIds.map(id => num($(id).value));
   const H = num(state.huelse), res = $('lmRes'), info = $('lmInfo'), u = state.einheit || '';
+  if (lmSrc() === 'x') {                         // Referenz aus den Extraeinstellungen, auf 1 Stange und das aktuelle g/m² umgerechnet
+    const r = xRef(), x = r && xMeters(xG(), NaN);
+    $('lmXInfo').textContent = !r ? L('In Parameter → Extraeinstellungen die Laufmeter-Referenz eintragen.', 'Enter the running metres reference in Parameters → Extra settings.')
+      : !(r.d > 0) ? L('Für den Laufmeter-Rechner in den Extraeinstellungen auch den Ø der Referenz eintragen.', 'For the running metres calculator also enter the Ø of the reference in the extra settings.') : xDesc(x);
+    if (r && r.d > 0) { rN = 1; rD = r.d; rM = x.m; } else { rN = NaN; }
+  }
   const n = n0 >= 1 ? Math.floor(n0) : 1;
   res.innerHTML = ''; info.textContent = ''; $('lmErrRes').innerHTML = ''; $('lmErrInfo').textContent = '';
   if (!(H > 0)) { info.textContent = L('Hülsen-Ø in den Parametern eintragen.', 'Enter the core Ø in the parameters.'); return; }
-  if (!(rN >= 1) || !(rD > H) || !(rM > 0)) { info.textContent = L(`Stangen, Ø und Laufmeter eingeben (Hülse ${fmt(H)} ${u}).`, `Enter sets, Ø and running metres (core ${fmt(H)} ${u}).`); return; }
+  if (!(rN >= 1) || !(rD > H) || !(rM > 0)) { if (lmSrc() === 'x' && !(rN >= 1)) { res.innerHTML = ''; return; } info.textContent = L(`Stangen, Ø und Laufmeter eingeben (Hülse ${fmt(H)} ${u}).`, `Enter sets, Ø and running metres (core ${fmt(H)} ${u}).`); return; }
   const per = rM / (Math.floor(rN) * (rD * rD - H * H));   // Meter je Stange und Flächeneinheit
   const meters = (k, x) => per * k * (x * x - H * H);
   const mf = x => `${fmt(x, 0)} m`, sets = k => `${k} ${L(k === 1 ? 'Stange' : 'Stangen', k === 1 ? 'set' : 'sets')}`;
@@ -2589,14 +2683,16 @@ $('lmBtn').addEventListener('click', () => {
   const st = state.lm || {};
   for (const id of lmIds) $(id).value = st[id] ?? (id === 'lmRefN' || id === 'lmN' ? '1' : id === 'lmSoll' ? (state.abSoll || state.oSoll || state.sSoll || '') : '');
   document.querySelectorAll('.u').forEach(s => s.textContent = state.einheit ? `(${state.einheit})` : '');
-  lmDlg.classList.add('on');
+  lmDlg.classList.add('on'); lmSrcUi();
   lmCalc();
-  if (!$('lmRefD').value) $('lmRefD').focus();
+  if (lmSrc() === 'own' && !$('lmRefD').value) $('lmRefD').focus();
 });
 for (const id of lmIds) $(id).addEventListener('input', () => {
   state.lm = state.lm || {}; state.lm[id] = $(id).value;
   localStorage.setItem(KEY, JSON.stringify(state)); lmCalc();
 });
+$('lmSrc').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; state.lm = state.lm || {}; state.lm.src = b.dataset.src; localStorage.setItem(KEY, JSON.stringify(state)); lmSrcUi(); lmCalc(); });
+$('lmG').addEventListener('input', e => { state.xgNow = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); lmCalc(); });
 const lmHide = () => { lmDlg.classList.remove('on'); if (document.activeElement) document.activeElement.blur(); };
 $('lmClose').addEventListener('click', lmHide);
 lmDlg.addEventListener('click', e => { if (e.target === lmDlg) lmHide(); });
@@ -3132,6 +3228,7 @@ const stNum = (k, def) => { const x = num(stIn()[k]); return String(stIn()[k] ??
 function stLen(D) {
   const own = num(stIn().l), H = num(state.huelse) || 0;
   if (own > 0) return { L: own, src: 'own' };
+  if (stIn().src === 'x') { const x = xMeters(xG(), D); return x ? { L: x.m, src: 'x', x } : null; }
   const r = state.lm || {}, rN = Math.floor(num(r.lmRefN) || 1), rD = num(r.lmRefD), rM = num(r.lmRefM);
   if (H > 0 && rD > H && rM > 0 && D > H) return { L: rM / (rN * (rD * rD - H * H)) * (D * D - H * H), src: 'ref', rN, rD, rM };
   return null;
@@ -3166,6 +3263,7 @@ function stCfg() {
   if (H && D <= H) return { err: L('Soll-Ø muss größer als die Hülse sein.', 'Target Ø must be larger than the core.') };
   if (!(tu >= 0) || !(td >= 0)) return { err: L('Rampenzeiten prüfen.', 'Check the ramp times.') };
   const len = stLen(D);
+  if (!len && stIn().src === 'x') return { err: L('Laufmeter eingeben – oder in Parameter → Extraeinstellungen die Laufmeter-Referenz eintragen.', 'Enter the running metres – or enter the running metres reference in Parameters → Extra settings.') };
   if (!len) return { err: L('Laufmeter eingeben – oder im Laufmeter-Rechner eine Referenzstange (Stangen, Ø, Laufmeter) und in den Parametern die Hülse eintragen, dann rechnet der Timer die Laufmeter selbst.', 'Enter the running metres – or enter a reference set (sets, Ø, metres) in the running metres calculator and the core in the parameters, then the timer calculates the metres itself.') };
   const dn = stNum('dn', 0) || 0;
   if (dn) {   // Stange läuft schon mit voller Geschwindigkeit: Meter bis zu diesem Ø
@@ -3233,8 +3331,8 @@ function stRender() {
   const run = state.stRun, u = state.einheit || '', mf = m => `${fmt(m, 0)} m`;
   const live = run ? run.cfg : stCfg();
   if (!run) {
-    $('stSrc').textContent = live.err || (live.full ? L(`Läuft schon bei Ø ${fmt(live.dn)} ${u}: bereits ${fmt(live.m0, 0)} m von ${fmt(live.L, 0)} m gewickelt – Start mit voller Geschwindigkeit. `, `Already running at Ø ${fmt(live.dn)} ${u}: ${fmt(live.m0, 0)} m of ${fmt(live.L, 0)} m already wound – start at full speed. `) : '') + (live.len.src === 'ref' ? L(`Laufmeter aus Referenz im Laufmeter-Rechner: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m für Ø ${fmt(live.D)} ${u}.`, `Running metres from the reference in the metres calculator: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m for Ø ${fmt(live.D)} ${u}.`) : '');
-    $('stL').placeholder = !live.err && live.len.src === 'ref' ? `${L('auto', 'auto')}: ${fmt(live.L, 0)}` : L('automatisch', 'automatic');
+    $('stSrc').textContent = live.err || (live.full ? L(`Läuft schon bei Ø ${fmt(live.dn)} ${u}: bereits ${fmt(live.m0, 0)} m von ${fmt(live.L, 0)} m gewickelt – Start mit voller Geschwindigkeit. `, `Already running at Ø ${fmt(live.dn)} ${u}: ${fmt(live.m0, 0)} m of ${fmt(live.L, 0)} m already wound – start at full speed. `) : '') + (live.len.src === 'x' ? L('Laufmeter aus den Extraeinstellungen. ', 'Running metres from the extra settings. ') + xDesc(live.len.x) : live.len.src === 'ref' ? L(`Laufmeter aus Referenz im Laufmeter-Rechner: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m für Ø ${fmt(live.D)} ${u}.`, `Running metres from the reference in the metres calculator: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m for Ø ${fmt(live.D)} ${u}.`) : '');
+    $('stL').placeholder = !live.err && live.len.src !== 'own' ? `${L('auto', 'auto')}: ${fmt(live.L, 0)}` : L('automatisch', 'automatic');
   } else $('stSrc').textContent = L('Timer läuft mit den Werten vom Start. Änderungen oben gelten ab dem nächsten Start.', 'The timer runs with the values from the start. Changes above apply from the next start.');
   const c = live, ok = run || !c.err;
   const x = run ? stNow(run) : null;
@@ -3290,7 +3388,15 @@ $('stStop').addEventListener('click', () => {
   if (!stStopArm && state.stRun && !stNow(state.stRun).done) { b.textContent = L('Wirklich?', 'Sure?'); stStopArm = setTimeout(() => { stStopArm = 0; stRender(); }, 2500); return; }
   clearTimeout(stStopArm); stStopArm = 0; delete state.stRun; kbSave(); stRender(); stPillRender();
 });
+function stSrcUi() {
+  const x = stIn().src === 'x';
+  $('stLmSrc').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === (x ? 'x' : 'own')));
+  $('stGBox').hidden = !x; $('stG').value = state.xgNow ?? ''; const r = xRef(); $('stG').placeholder = r && r.g > 0 ? fmt(r.g, r.g % 1 ? 1 : 0) : '';
+}
+$('stLmSrc').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; stIn().src = b.dataset.src; kbSave(); stSrcUi(); stRender(); });
+$('stG').addEventListener('input', e => { state.xgNow = e.target.value; kbSave(); stRender(); });
 function stPrep() {                            // Tab 3 der RSM Tools zeigen: Eingaben füllen
+  stSrcUi();
   const d = stIn();
   for (const [id, k] of stIds) $(id).value = d[k] ?? '';
   if (!$('stD').value && (state.abSoll || state.oSoll || state.sSoll)) { $('stD').value = state.abSoll || state.oSoll || state.sSoll; d.d = $('stD').value; }
@@ -3680,6 +3786,18 @@ const I18N = {
 "Zugaben und Stangen-Timer am Rollenschneider": "Allowances and set timer on the winder",
 "Messer": "Knives",
 "Vergleich": "Comparison",
+"Grundeinstellungen": "Basic settings",
+"Laufmeter automatisch aus": "Running metres automatically from",
+"Extraeinstellungen": "Extra settings",
+"Laufmeter-Referenz": "Running metres reference",
+"Flächengewicht (g/m²)": "Basis weight (g/m²)",
+"Flächengewicht jetzt (g/m²)": "Basis weight now (g/m²)",
+"bei Ø": "at Ø",
+"(optional)": "(optional)",
+"z. B. 79324": "e.g. 79324",
+"z. B. 52": "e.g. 52",
+"Eingeben": "Enter",
+"Nutzbar im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) – dort „Extraeinstellungen“ wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × Referenz-g/m² ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø Referenz² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.": "Usable in the running metres calculator (“Known”) and in the set timer (automatic running metres) – choose “Extra settings” there. Converted automatically: running metres ÷ sets = running metres per set. Other basis weight: × reference g/m² ÷ current g/m² (same density). Other Ø: × (Ø² − core²) ÷ (reference Ø² − core²). Without Ø the metres per set apply to any Ø.",
 "Hochrechnung & Vergleich": "Extrapolation & comparison",
 "Wechselzeit je Stange (min)": "Change time per set (min)",
 "Andere Geschwindigkeit (m/min)": "Other speed (m/min)",
