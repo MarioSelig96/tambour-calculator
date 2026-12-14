@@ -26,6 +26,7 @@ Die App ist eine einzelne HTML-Datei ohne Abhängigkeiten, ohne Build-Schritt un
 - [Android-App (APK)](#android-app-apk)
 - [Projektaufbau](#projektaufbau)
 - [Was nicht in diesem Repository ist](#was-nicht-in-diesem-repository-ist)
+- [Betrieb](#betrieb)
 - [Lizenz](#lizenz)
 
 ---
@@ -188,6 +189,10 @@ Die wichtigsten Funktionen in `index.html`:
 Impressum und Datenschutzerklärung der Website: [reelcalc.app/impressum](https://reelcalc.app/impressum/) · [reelcalc.app/datenschutz](https://reelcalc.app/datenschutz/) (dort gibt es auch ein Kontaktformular).
 
 Die App enthält kein Tracking, keine Analyse und keine Cookies. Gerechnet wird ausschließlich auf dem Gerät, Eingaben und History bleiben im Speicher des Browsers bzw. der App (localStorage). Die App sendet keine Daten an einen Server. Die frühere optionale Claude-Hilfe (KI) im Klebestellen-Bot wurde mit Version 3.43 entfernt; Einschränkungen werden seitdem von Hand eingetragen.
+
+## Betrieb
+
+Das komplette Projekt läuft auf einem eigenen Server mit **Ubuntu Server 26.04 LTS**: Web-App mit nginx und TLS (SSL Labs A+), Rechenweg-Seiten, Control Panel und der Build der Android-App. Die App selbst rechnet vollständig auf dem Gerät und sendet keine Daten.
 
 ## Lizenz
 

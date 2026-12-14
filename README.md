@@ -26,6 +26,7 @@ The app is a single HTML file with no dependencies, no build step and no framewo
 - [Android app (APK)](#android-app-apk)
 - [Project layout](#project-layout)
 - [What is not in this repository](#what-is-not-in-this-repository)
+- [Hosting](#hosting)
 - [License](#license)
 
 ---
@@ -189,6 +190,10 @@ The most important functions in `index.html`:
 Legal notice and privacy policy of the website: [reelcalc.app/en/legal-notice](https://reelcalc.app/en/legal-notice/) · [reelcalc.app/en/privacy](https://reelcalc.app/en/privacy/) (with a contact form).
 
 The app contains no tracking, no analytics and no cookies. All calculations run on the device; inputs and history stay in the browser's or app's storage (localStorage). The app sends no data to a server. The former optional Claude assistant (AI) in the Splice Bot was removed in version 3.43; constraints are entered by hand since then.
+
+## Hosting
+
+The whole project runs on a dedicated server with **Ubuntu Server 26.04 LTS**: the web app with nginx and TLS (SSL Labs A+), the calculation pages, the control panel and the Android app build. The app itself calculates entirely on the device and sends no data.
 
 ## License
 
