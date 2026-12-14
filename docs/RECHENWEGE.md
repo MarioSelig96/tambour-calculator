@@ -331,6 +331,14 @@ m  = m · (d² − H²) / (d₀² − H²)             anderer Ø d (nur wenn d�
 
 Beispiel (ausgedachte Werte): Sorte A, 60.000 m, 80 g/m², 3 Stangen, Ø 100 cm, H = 15 cm → 20.000 m je Stange; bei 70 g/m² 22.857 m; bei 70 g/m² und Ø 95 cm 20.577 m. Der Laufmeter-Rechner braucht dafür den Ø der Sorte; der Stangen-Timer kommt auch ohne Ø aus (dann gelten die Laufmeter je Stange für jeden Ø).
 
+**Tab „Flächengewicht“ im Laufmeter-Rechner:** Sorte wählen (oder Flächengewicht `g₀`, Laufmeter `M`, Stangen `n₀` und Ø `d₀` von Hand eingeben), dann gesucht: Anzahl Stangen `n`, Ø `d` und Flächengewicht `g` (leer = `g₀`):
+
+```
+Laufmeter = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
+```
+
+Beispiel (ausgedachte Werte): Sorte A (80 g/m², 60.000 m, 3 Stangen, Ø 100 cm, H = 15 cm), gesucht 4 Stangen à Ø 95 cm bei 70 g/m² → 82.309 m (20.577 m je Stange). „Als Sorte speichern“ legt die Werte unter einem Namen in den Extraeinstellungen ab; ein vorhandener Name wird überschrieben.
+
 ### Fehlerstelle → Wechselgröße
 
 Die Fehlerstelle wird in Laufmetern **ab Tambourbeginn (am Eisen)** angegeben, wie an der PM gezählt: `X`. Wird der Tambour bei `T` Laufmetern gewechselt, liegt der Fehler beim Abwickeln (von außen) `T − X` Meter vom Anfang entfernt. Nur deshalb verschiebt die Wechselgröße die Lage des Fehlers.

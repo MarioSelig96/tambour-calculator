@@ -334,6 +334,14 @@ m  = m · (d² − H²) / (d₀² − H²)             other Ø d (only if d₀ 
 
 Example (made-up values): grade A, 60,000 m, 80 g/m², 3 sets, Ø 100 cm, H = 15 cm → 20,000 m per set; at 70 g/m² 22,857 m; at 70 g/m² and Ø 95 cm 20,577 m. The running metres calculator needs the Ø of the grade for this; the set timer also works without Ø (then the metres per set apply to any Ø).
 
+**Tab “Basis weight” in the running metres calculator:** choose a grade (or enter basis weight `g₀`, running metres `M`, sets `n₀` and Ø `d₀` by hand), then wanted: number of sets `n`, Ø `d` and basis weight `g` (empty = `g₀`):
+
+```
+running metres = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
+```
+
+Example (made-up values): grade A (80 g/m², 60,000 m, 3 sets, Ø 100 cm, H = 15 cm), wanted 4 sets at Ø 95 cm at 70 g/m² → 82,309 m (20,577 m per set). “Save as grade” stores the values under a name in the extra settings; an existing name is overwritten.
+
 ### Defect → change size
 
 The defect is entered in running metres **from the start of the reel (at the spool)**, as counted at the PM: `X`. If the reel is changed at `T` running metres, the defect is `T − X` metres from the start when unwinding (from the outside). That is the only reason the change size moves the defect.
