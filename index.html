@@ -1024,6 +1024,10 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <button class="btn" id="stPause" type="button">Pause</button>
       <button class="btn" id="stStop" type="button">Stopp</button>
     </div>
+    <div class="abh">Vergleich</div>
+    <div class="grid2">
+      <div><label for="stCv">Andere Geschwindigkeit (m/min)</label><input id="stCv" type="number" inputmode="decimal" step="any" min="0" placeholder="z. B. 2300"></div>
+    </div>
     <div id="stCmp"></div>
     <p class="hint">Start drücken, wenn die Stange anfährt. Der Timer rechnet mit linearen Rampen: Hochrampe = Zeit von 0 auf die Geschwindigkeit, Abrampe = von der Geschwindigkeit auf 0. Ist die Stange zu kurz für die volle Geschwindigkeit, wird früher abgebremst. Laufmeter leer = aus der Referenzstange im Laufmeter-Rechner (Hülse aus den Parametern). Schon gewickelt = wenn du den Timer erst später startest (Meter vom Leitstand). Läuft schon bei Ø = die Stange ist schon auf voller Geschwindigkeit: Ø eingeben, der Timer rechnet die schon gewickelten Laufmeter aus und startet direkt mit voller Geschwindigkeit. Die kleine Anzeige auf der Startseite lässt sich verschieben und öffnet den Timer beim Antippen.</p>
     </div>
@@ -1634,10 +1638,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
-  { v: '3.58', d: '2026-12-14', de: [
-      '<b>Stangen-Timer</b>: Unten steht jetzt, wie viele Minuten die Stange <span style="color:var(--ok)">schneller</span> oder <span style="color:var(--warn)">langsamer</span> fertig ist als die letzten 3 fertigen Stangen (Laufzeit ab Stillstand, ohne Pausen).'],
+  { v: '3.59', d: '2026-12-14', de: [
+      '<b>Stangen-Timer</b>: Unten ein Feld <b>Andere Geschwindigkeit</b> – zeigt, wie viele Minuten dieselbe Stange damit <span style="color:var(--ok)">schneller</span> oder <span style="color:var(--warn)">langsamer</span> fertig wäre (ersetzt den Vergleich mit den letzten 3 Stangen).'],
     en: [
-      '<b>Set timer</b>: at the bottom it now shows how many minutes <span style="color:var(--ok)">faster</span> or <span style="color:var(--warn)">slower</span> the set is done than the last 3 finished sets (run time from standstill, without pauses).'] },
+      '<b>Set timer</b>: a field <b>Other speed</b> at the bottom – shows how many minutes <span style="color:var(--ok)">faster</span> or <span style="color:var(--warn)">slower</span> the same set would be done (replaces the comparison with the last 3 sets).'] },
   { v: '3.56', d: '2026-12-14', de: [
       '<b>RSM Tools</b> jetzt mit drei Tabs: Messer, Hülse und <b>Stangen-Timer</b>. Der eigene Stangen-Timer-Bereich entfällt, die Mini-Anzeige öffnet den Timer direkt in den RSM Tools. Der Button steht unter den anderen Rechner-Buttons.',
       'Der Bereich <b>Formel</b> entfällt – die Formel steht jetzt unter „Über den Tambour Rechner“ und ausführlich in den Rechenwegen.'],
@@ -3114,8 +3118,9 @@ function kfHowRender() {
 function kfFill() { const d = kfState(); $('kfW').value = d.w ?? ''; $('kfR').value = d.r ?? ''; $('kfRmax').value = d.rmax ?? ''; $('kfNopt').value = d.nopt ?? ''; kfRenderRows(); kfHowRender(); }
 
 // ---------- Stangen-Timer: Stange virtuell mitwickeln (lineare Hoch-/Abrampe, Start-Zeitpunkt in state.stRun) ----------
-const stShown = () => rsmDlg.classList.contains('on') && state.rsmTab === '3', stIds = [['stV', 'v'], ['stD', 'd'], ['stTu', 'tu'], ['stTd', 'td'], ['stL', 'l'], ['stDone', 'done'], ['stDn', 'dn']];
+const stShown = () => rsmDlg.classList.contains('on') && state.rsmTab === '3', stIds = [['stV', 'v'], ['stD', 'd'], ['stTu', 'tu'], ['stTd', 'td'], ['stL', 'l'], ['stDone', 'done'], ['stDn', 'dn'], ['stCv', 'cv']];
 const stIn = () => state.st = state.st || {};
+delete state.stHist;                             // Verlauf aus v3.58 wird nicht mehr gebraucht
 const stNum = (k, def) => { const x = num(stIn()[k]); return String(stIn()[k] ?? '').trim() === '' ? def : x; };
 // Laufmeter für den Soll-Ø: Eingabe oder Referenzstange aus dem Laufmeter-Rechner
 function stLen(D) {
@@ -3198,21 +3203,14 @@ function stDrawProf(c, x) {
   if (x) { const tt = x.t, seg = [[0, 0]]; for (const [t, v] of [[P.t1, P.vp], [P.t2, P.vp], [P.T, 0]]) { if (t < tt) seg.push([t, v]); } seg.push([tt, P.sp(tt)]); fill = `<polygon points="${seg.map(([t, v]) => `${sx(t)},${sy(v)}`).join(' ')} ${sx(tt)},${sy(0)}" fill="color-mix(in srgb, var(--accent) 30%, transparent)"/><line x1="${sx(tt)}" y1="0" x2="${sx(tt)}" y2="${H}" stroke="var(--accent)" stroke-width="1.5"/>`; }
   $('stProf').innerHTML = `${fill}<polyline points="${pts}" fill="none" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
 }
-// Vergleich mit den letzten 3 fertigen Stangen: Laufzeit aus dem vollen Profil (ab Stillstand, ohne Pausen)
-const stDur = c => stProfile(c).T;
-function stLog(run) {                            // fertige Stange einmal in state.stHist merken (neueste zuerst)
-  if (run.logged) return; run.logged = 1;
-  state.stHist = [{ T: stDur(run.cfg), t: Date.now(), D: run.cfg.D, v: run.cfg.v, L: Math.round(run.cfg.L) }].concat(state.stHist || []).slice(0, 10);
-}
-function stCmpRender(c, run) {
-  const el = $('stCmp'), H = (state.stHist || []).slice(run && run.logged ? 1 : 0, (run && run.logged ? 1 : 0) + 3);
-  if (!c || c.err || !H.length) { el.innerHTML = ''; return; }
-  const T = stDur(c), u = state.einheit || '';
-  el.innerHTML = `<div class="abh">${H.length === 1 ? L('Vergleich mit der letzten Stange', 'Compared with the last set') : L(`Vergleich mit den letzten ${H.length} Stangen`, `Compared with the last ${H.length} sets`)}</div><table>` + H.map(h => {
-    const d = T - h.T, a = Math.abs(d) / 60, mins = `${fmt(a, 1)} min`;
-    const txt = Math.abs(d) < 3 ? L('gleich schnell', 'same time') : d < 0 ? L(`${mins} schneller`, `${mins} faster`) : L(`${mins} langsamer`, `${mins} slower`);
-    return `<tr><td>${stTime(h.t)} · Ø ${fmt(h.D)} ${u}<span class="sm">${stClock(h.T)} · ${fmt(h.v, 0)} m/min</span></td><td class="${Math.abs(d) < 3 ? '' : d < 0 ? 'stfast' : 'stslow'}">${txt}</td></tr>`;
-  }).join('') + '</table>';
+// Vergleich: dieselbe Stange (Laufmeter, Rampen) mit einer anderen Geschwindigkeit – Laufzeit ab Stillstand
+function stCmpRender(c) {
+  const el = $('stCmp'), cv = stNum('cv', NaN);
+  if (!c || c.err || !(cv > 0)) { el.innerHTML = ''; return; }
+  const T = stProfile(c).T, T2 = stProfile({ ...c, v: cv }).T, d = T2 - T, mins = `${fmt(Math.abs(d) / 60, 1)} min`;
+  const same = Math.abs(d) < 3, cls = same ? '' : d < 0 ? 'stfast' : 'stslow';
+  const txt = same ? L('gleich schnell', 'same time') : d < 0 ? L(`${mins} schneller`, `${mins} faster`) : L(`${mins} langsamer`, `${mins} slower`);
+  el.innerHTML = `<table><tr><td>${L(`Bei ${fmt(cv, 0)} m/min`, `At ${fmt(cv, 0)} m/min`)}<span class="sm">${L(`${stClock(T2)} statt ${stClock(T)} (${fmt(c.v, 0)} m/min)`, `${stClock(T2)} instead of ${stClock(T)} (${fmt(c.v, 0)} m/min)`)}</span></td><td class="${cls}">${txt}</td></tr></table>`;
 }
 let stStopArm = 0;
 function stRender() {
@@ -3238,7 +3236,7 @@ function stRender() {
     rows.push([L('Laufzeit gesamt', 'Total run time'), stClock(P.T - (x ? x.tOff : M.tOff)), L(`Hochrampe ${stClock(P.t1)} · Abrampe ${stClock(P.T - P.t2)}`, `ramp up ${stClock(P.t1)} · ramp down ${stClock(P.T - P.t2)}`)],
       [L('Meter in den Rampen', 'Metres in the ramps'), mf(P.vp * P.t1 / 2 + P.vp * (P.T - P.t2) / 2), P.vp < c.v / 60 - 1e-9 ? L(`Stange zu kurz: nur ${fmt(P.vp * 60, 0)} m/min erreicht`, `set too short: only ${fmt(P.vp * 60, 0)} m/min reached`) : L(`volle ${fmt(c.v, 0)} m/min für ${stClock(P.t2 - P.t1)}`, `full ${fmt(c.v, 0)} m/min for ${stClock(P.t2 - P.t1)}`)]);
   }
-  stCmpRender(c, run);
+  stCmpRender(ok ? c : null);
   $('stRes').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}${r[2] ? `<span class="sm">${r[2]}</span>` : ''}</td></tr>`).join('');
   const go = $('stGo'), pa = $('stPause'), sp = $('stStop');
   go.textContent = !run ? L('Start', 'Start') : run.pausedAt ? L('Weiter', 'Resume') : x.done ? L('Neue Stange', 'New set') : L('Läuft …', 'Running …');
@@ -3258,7 +3256,7 @@ function stPillRender() {
 }
 function stTick() {
   const run = state.stRun;
-  if (run && !run.buzzed && stNow(run).done) { run.buzzed = 1; stLog(run); kbSave(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch {} }
+  if (run && !run.buzzed && stNow(run).done) { run.buzzed = 1; kbSave(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch {} }
   if (stShown()) stRender();
   stPillRender();
 }
@@ -3267,14 +3265,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) stTi
 $('stGo').addEventListener('click', () => {
   const run = state.stRun;
   if (run && run.pausedAt) { run.paused = (run.paused || 0) + Date.now() - run.pausedAt; run.pausedAt = 0; }
-  else { if (run && stNow(run).done) stLog(run); const c = stCfg(); if (c.err) return stRender(); state.stRun = { t0: Date.now(), paused: 0, pausedAt: 0, cfg: c }; }
+  else { const c = stCfg(); if (c.err) return stRender(); state.stRun = { t0: Date.now(), paused: 0, pausedAt: 0, cfg: c }; }
   kbSave(); stRender();
 });
 $('stPause').addEventListener('click', () => { const run = state.stRun; if (run && !run.pausedAt) { run.pausedAt = Date.now(); kbSave(); stRender(); } });
 $('stStop').addEventListener('click', () => {
   const b = $('stStop');
   if (!stStopArm && state.stRun && !stNow(state.stRun).done) { b.textContent = L('Wirklich?', 'Sure?'); stStopArm = setTimeout(() => { stStopArm = 0; stRender(); }, 2500); return; }
-  clearTimeout(stStopArm); stStopArm = 0; if (state.stRun && stNow(state.stRun).done) stLog(state.stRun); delete state.stRun; kbSave(); stRender(); stPillRender();
+  clearTimeout(stStopArm); stStopArm = 0; delete state.stRun; kbSave(); stRender(); stPillRender();
 });
 function stPrep() {                            // Tab 3 der RSM Tools zeigen: Eingaben füllen
   const d = stIn();
@@ -3665,6 +3663,9 @@ const I18N = {
 "Werkzeuge für den Rollenschneider: Zugabe für die Messereinstellung mit dem Maßband, Zugabe für die Hülsenbreite und der Stangen-Timer.": "Tools for the winder: allowance for setting the knives with a tape measure, allowance for the core width and the set timer.",
 "Zugaben und Stangen-Timer am Rollenschneider": "Allowances and set timer on the winder",
 "Messer": "Knives",
+"Vergleich": "Comparison",
+"Andere Geschwindigkeit (m/min)": "Other speed (m/min)",
+"z. B. 2300": "e.g. 2300",
 "Hülse": "Core",
 "Formel:": "Formula:",
 "Werkzeuge für den Rollenschneider: Zugabe für die Hülsenbreite und für die Messereinstellung mit dem Maßband.": "Tools for the winder: allowance for the core width and for setting the knives with a tape measure.",
