@@ -308,7 +308,7 @@ Inputs outside this range are clamped and the app shows a note. At least one row
 
 ---
 
-## 5b. Running metres calculator (`lmCalc`, `fwCalc`, `feCalc`, `tsCalc`)
+## 5b. Running metres calculator (`lmCalc`, `fwCalc`, `feCalc`, `tsCalc`, `wvCalc`)
 
 ### Running metres ↔ diameter
 
@@ -342,6 +342,19 @@ running metres = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 
 Example (made-up values): grade A (80 g/m², 60,000 m, 3 sets, Ø 100 cm, H = 15 cm), wanted 4 sets at Ø 95 cm at 70 g/m² → 82,309 m (20,577 m per set). “Save as grade” stores the values under a name in the extra settings; an existing name is overwritten.
 
+### Reel change calculator (`wvCalc`, main page)
+
+Reel change at the reel-up, all values as build-up as on the display. After pressing, the PM keeps running during the change sequence and `E = v · t / 60` metres are wound (`v` m/min, `t` s). `p` comes from the grade (as above); build-up ↔ metres: `m(s) = p · paperFor(s)`, `s(m) = schwForPaper(m / p)`.
+
+```
+target m_Z = m(target build-up)  |  n · p · (d² − H²)
+press at   = s(m_Z − E) − δ
+```
+
+**Correction:** with the pressed display build-up `P` and the actually reached build-up `A` of the last change, the expected value is `A' = s(m(P) + E)`; the deviation `δ = A − A'` counts as an offset of the display and is subtracted next time. Without `v`/`t`, `E = m(A) − m(P)` is used instead.
+
+**Run time calculator (tab 2):** the run time of one reel `T` (hours, minutes, optional seconds) and its size (running metres `M_T` or build-up → `m(s)`) give `v = M_T / T`. With it: run time for `n` sets at `d` = `n · p · (d² − H²) / v`, for `L` running metres = `L / v`, for `k` reels = `k · T`. Without a size, `v` from the “change point” tab is used.
+
 ### Running metres ↔ reel build-up (`tsCalc`, tab “Running metres ↔ Ø”, bottom)
 
 From the grade (as for the defect) comes `p = M / n₀ · g₀ / g / (d₀² − H²)` metres per unit of paper area. Running metres `T` → build-up `s = schwForPaper(T / p)` (from the spool, with winding factor, without waste/splices), reel Ø `K + 2·s`; the other way round `T = p · paperFor(s)`; from `n` sets at `d`: `T = n · p · (d² − H²)`. “Split into sets” `k`: each set `T / k` metres, Ø `√(T / (k · p) + H²)`. Plus `T / (p · (d₀² − H²))` sets at `d₀`.
@@ -365,8 +378,6 @@ What remains after the defect (`X` metres) does not depend on `T`. As above, the
 **Sets on the reel:** if a number `N` is given, for each k the number of sets after the defect `m = N − k` is fixed and scored (as above: within tolerance, at max. with rest in the core, or below min.); counts for which the paper after the defect is not enough are dropped. In the mode “Reel already wound” only ways of running with exactly `N` sets are shown.
 
 **Target of the defect set:** under “Additional settings” a Ø `Dz` can be entered at which the set with the defect should end; empty = middle `Dm`. The formulas above then use `Dz` instead of `Dm`. If `Dz` is below `Dmin` or above `Dmax`, it is still used, but a warning is shown. `Dmin` and `Dmax` can also be entered there (empty = target − 5 cm and target + 5 mm); the middle, the scoring and all checks then follow them.
-
-**Manual change:** with PM speed `v` (m/min) and change duration `t1 … t2` (s, default 30–60), another `v · t1 / 60` to `v · t2 / 60` metres are wound after the change is started. It is started at `T_ideal − v · (t1 + t2) / 120`; the defect set then lies between the Ø for `T_ideal ∓ v · (t2 − t1) / 120`. If that does not fit the tolerance (or exceeds the max. reel Ø), a note says so. “Change immediately” shows how deep below the surface the defect then lies (`v · t1 / 60` to `v · t2 / 60` metres, as build-up).
 
 ### Defect in a wound reel: way of running (`feCalc`, tab “Defect”)
 
@@ -590,3 +601,101 @@ Allowance = core width × per mille / 1000, e.g. 140 cm × 2.0 ‰ = 2.8 mm → 
 - The model assumes uniform paper thickness and winding density. The correction factor F absorbs deviations globally, not per layer.
 - Sets with different cores in one calculation are not supported.
 - The Splice Bot handles up to 12 partial reels at once. Beyond that, the exact optimisation would be too slow.
+
+---
+
+## 8. How the app is built: HTML, script and technology
+
+This chapter explains everything that has nothing to do with paper and build-up: how the file is structured, how it stores data, translates, runs offline and how the website, the offline file and the Android app are made from it.
+
+### One single file
+
+The whole app lives in **one file `index.html`** – no framework, no build step, no external libraries. It has three parts in a fixed order:
+
+1. **`<head>`** with meta data (title, description, Open Graph for link previews), the link to `manifest.json` and two small scripts that run *before* drawing: one takes over saved values after a move from an old address (`#import=` in the link), the other sets the design and font size right away so nothing flickers while loading.
+2. **`<style>`** with all the CSS. Colours use CSS variables (`--bg`, `--card`, `--text`, `--accent` …). Every design is just a block `html[data-theme="…"] { … }` that overrides these variables, plus a few special rules.
+3. **`<body>`** with the HTML: header, the areas of the main page as `<section data-sec="…">` and all calculators as dialogs `<div class="dlg" id="…Dlg">`. At the end there is **a single `<script>`** with all the JavaScript.
+
+Images (icons, design previews, buttons) are in the folder `img/`. Everything else – including the calculators – is text in `index.html`.
+
+### Main page and dialogs
+
+The main page is a list of areas (`section`). Each has a handle at the top right (`.mv`) to move it; the order is stored in `state.secOrder`. If an update adds a new area, it is placed behind its predecessor in the default order, so your own arrangement is kept.
+
+Every calculator is a dialog: a full-screen backdrop `.dlg` with a card `.dlg-card`. It opens by setting the class `on`; a click on the backdrop or “Close” removes it. Calculators with several parts have tabs (`.seg` with `data-tab`) that only show and hide areas (`hidden`). Below every calculator dialog a link “How it is calculated” to the matching page of these docs is added automatically.
+
+### Data: everything on the device
+
+There is **no server storage and no account**. All inputs are in one object `state`, which is written as JSON to the browser's `localStorage` on every change (key `tambourcalc-v1`) and read again at start. The history (calculated results) is stored separately under `fuzzypro-history`.
+
+The pattern is the same everywhere:
+
+- An input field has an entry in a list like `[['feX', 'x'], …]` (field id → key in the state).
+- An `input` event writes the value into the state, saves and calls the calculation function (`…Calc`).
+- A `…Fill` function writes the saved values back into the fields when opening.
+
+If the format changes, small migrations in the code (e.g. an old single grade becomes the list `state.xlms`) keep saved values across updates.
+
+### Numbers
+
+Inputs are read with `num()`: comma or point, empty fields give `NaN`, so “not filled in” stays different from “0”. Outputs are formatted with `fmt(x, digits)` for the language (German: `1.234,5`, English: `1234.5`). The unit (cm, mm, inch …) comes from the parameters and is applied to tolerances and grids via `unitScale()`.
+
+### German and English
+
+The app is written in German. English works in two ways:
+
+- **Fixed texts** in the HTML are translated through a table `I18N = { "German text": "English text", … }`. When switching, a function walks over all text nodes and attributes (`placeholder`, `title`, `aria-label`, `alt`) and replaces exact matches. An observer (`MutationObserver`) also translates everything added to the DOM later.
+- **Calculated texts** in the script are written in both languages directly: `L('german', 'english')` returns one or the other depending on the language setting.
+
+So every new text needs either an entry in `I18N` or an `L(…)`.
+
+### Designs, font and layout
+
+The designs (e.g. Slate, Ocean, Midnight, Daylight, Neon, Glass …) are just sets of CSS variables, chosen via `data-theme` on `<html>`. The font size sets a factor on the base font. Both are saved and already applied in the `<head>`.
+
+### What's new
+
+The list `NEWS` in the script holds date and points in German and English for every version, newest first. If the top version is newer than the last one seen, a dot appears on the “New” button.
+
+### Graphics
+
+The reel graphic for the defect is **SVG** built as text: concentric circles with `stroke-width` as ring thickness, colours from the CSS variables so they fit every design. There is no image library.
+
+### Offline: PWA with service worker
+
+`manifest.json` makes the page installable (name, icons, colours). `sw.js` is a **service worker**:
+
+- On install it puts `index.html`, the manifest and all images into a cache with a version name (`CACHE = 'fuzzycalc-vNNN'`).
+- For every request it tries the network first (so updates arrive right away) and falls back to the cache without a connection.
+- For a new version the name is counted up; on activation it deletes old caches.
+
+That is why the app also works without a connection after the first visit.
+
+### Offline file
+
+For computers that cannot reach the website there is a **single HTML file**: a small script embeds all images from `img/` as Base64 (`data:` URLs) directly into `index.html` and removes the manifest link. The file runs with a double click in the browser, without a server.
+
+### Android app
+
+The APK is a thin shell around the same `index.html`:
+
+- `MainActivity.java` opens a **WebView** with JavaScript and DOM storage (for `localStorage`) and loads `index.html` from the app assets. External links (e.g. the calculations) open the normal browser.
+- `android/build.sh` builds without Gradle, directly with the Android tools: `aapt2` (resources and manifest), `javac` + `d8` (Java → dex), `zipalign` and `apksigner` (signature with its own key). Version code and name are passed in when calling it.
+
+### Calculation pages
+
+`build-docs.py` creates the pages under `/rechenwege/` and `/calculations/` from this document (and the German version): Markdown is converted to HTML, the `##` chapters are grouped into pages, plus navigation, language switch, `sitemap.xml` and the chapter links in the “About” area. Imprint and privacy policy come from a separate script.
+
+### Deploy
+
+`deploy-web.sh` runs `build-docs.py` and copies `index.html`, `sw.js`, manifest, images and the generated pages to the web server (nginx with TLS). Then search engines are told about changed pages via IndexNow. For every version:
+
+1. Entry in `NEWS`, count up the cache name in `sw.js`.
+2. Build the calculation pages, build the offline file.
+3. Deploy the web version, build the APK.
+4. Push the changes to the GitHub repository and create a release with the APK.
+
+### Privacy in the code
+
+The app calculates entirely on the device. There are no analytics scripts, no cookies, no fonts or libraries from other servers. Saved values do not leave the device.
+

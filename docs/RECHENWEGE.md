@@ -306,7 +306,7 @@ Eingaben außerhalb dieses Bereichs werden begrenzt, und die App zeigt einen Hin
 
 ---
 
-## 5b. Laufmeter-Rechner (`lmCalc`, `fwCalc`, `feCalc`, `tsCalc`)
+## 5b. Laufmeter-Rechner (`lmCalc`, `fwCalc`, `feCalc`, `tsCalc`, `wvCalc`)
 
 ### Laufmeter ↔ Durchmesser
 
@@ -339,6 +339,19 @@ Laufmeter = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 
 Beispiel (ausgedachte Werte): Sorte A (80 g/m², 60.000 m, 3 Stangen, Ø 100 cm, H = 15 cm), gesucht 4 Stangen à Ø 95 cm bei 70 g/m² → 82.309 m (20.577 m je Stange). „Als Sorte speichern“ legt die Werte unter einem Namen in den Extraeinstellungen ab; ein vorhandener Name wird überschrieben.
 
+### Wechselvorgang errechnen (`wvCalc`, Hauptseite)
+
+Tambourwechsel an der Aufrollung, alle Werte als Schwarte wie am Display. Nach dem Drücken läuft die PM während der Wechselsequenz weiter, es kommen `E = v · t / 60` Meter auf (`v` m/min, `t` s). Aus der Sorte kommt `p` (wie oben); Schwarte ↔ Meter: `m(s) = p · paperFor(s)`, `s(m) = schwForPaper(m / p)`.
+
+```
+Ziel m_Z  = m(Soll-Schwarte)  |  n · p · (d² − H²)
+drücken   = s(m_Z − E) − δ
+```
+
+**Korrektur:** Mit gedrückter Display-Schwarte `P` und tatsächlich erreichter Schwarte `A` vom letzten Wechsel wird erwartet `A' = s(m(P) + E)`; die Abweichung `δ = A − A'` gilt als Versatz des Displays und wird beim nächsten Drücken abgezogen. Ohne `v`/`t` wird stattdessen `E = m(A) − m(P)` genommen.
+
+**Laufzeit-Rechner (Tab 2):** Laufzeit eines Tambours `T` (Stunden, Minuten, optional Sekunden) und seine Größe (Laufmeter `M_T` oder Schwarte → `m(s)`) ergeben `v = M_T / T`. Damit: Laufzeit für `n` Stangen à `d` = `n · p · (d² − H²) / v`, für `L` Laufmeter = `L / v`, für `k` Tamboure = `k · T`. Ohne Größe wird `v` aus dem Tab „Wechselpunkt“ genommen.
+
 ### Laufmeter ↔ Tambourschwarte (`tsCalc`, Tab „Laufmeter ↔ Ø“, unten)
 
 Aus der Sorte (wie bei der Fehlerstelle) kommt `p = M / n₀ · g₀ / g / (d₀² − H²)` Meter je Einheit Papierfläche. Laufmeter `T` → Schwarte `s = schwForPaper(T / p)` (ab Eisen, mit Wickelfaktor, ohne Ausschuss/Klebestellen), Tambour-Ø `K + 2·s`; umgekehrt `T = p · paperFor(s)`; aus Stangen `n` à `d`: `T = n · p · (d² − H²)`. „Aufteilen auf Stangen“ `k`: jede Stange `T / k` Meter, Ø `√(T / (k · p) + H²)`. Dazu `T / (p · (d₀² − H²))` Stangen à `d₀`.
@@ -362,8 +375,6 @@ Was nach dem Fehler bleibt (`X` Meter), hängt nicht von `T` ab. Die App prüft 
 **Stangen auf dem Tambour:** Ist eine Anzahl `N` vorgegeben, wird für jedes k die Zahl der Stangen nach dem Fehler `m = N − k` fest genommen und bewertet (wie oben: in Toleranz, auf Max mit Rest im Kern oder unter Min); Anzahlen, für die das Papier nach dem Fehler nicht reicht, fallen weg. Im Modus „Tambour gewickelt“ werden nur Fahrweisen mit genau `N` Stangen gezeigt.
 
 **Ziel der Fehler-Stange:** Unter „Zusatz-Einstellungen“ kann ein Ø `Dz` eingegeben werden, bei dem die Stange mit dem Fehler enden soll; leer = Mitte `Dm`. In den Formeln oben steht dann `Dz` statt `Dm`. Liegt `Dz` unter `Dmin` oder über `Dmax`, wird trotzdem damit gerechnet, aber eine Warnung angezeigt. Ebenfalls dort lassen sich `Dmin` und `Dmax` selbst eintragen (leer = Soll − 5 cm bzw. Soll + 5 mm); Mitte, Bewertung und alle Prüfungen richten sich dann danach.
-
-**Manueller Wechsel:** Mit PM-Geschwindigkeit `v` (m/min) und Wechseldauer `t1 … t2` (s, Standard 30–60) laufen nach dem Einleiten noch `v · t1 / 60` bis `v · t2 / 60` Meter auf. Eingeleitet wird bei `T_ideal − v · (t1 + t2) / 120`; die Fehler-Stange liegt dann zwischen den Ø für `T_ideal ∓ v · (t2 − t1) / 120`. Passt das nicht in die Toleranz (oder über den max. Tambour-Ø), steht ein Hinweis dabei. „Sofort wechseln“ zeigt, wie tief der Fehler dann unter der Oberfläche liegt (`v · t1 / 60` bis `v · t2 / 60` Meter, als Schwarte).
 
 ### Fehlerstelle im gewickelten Tambour: Fahrweise (`feCalc`, Tab „Fehlerstelle“)
 
@@ -586,3 +597,101 @@ Zugabe = Hülsenbreite × Promille / 1000, z. B. 140 cm × 2,0 ‰ = 2,8 mm → 
 - Das Modell setzt eine gleichmäßige Papierdicke und Wickeldichte voraus. Abweichungen fängt der Korrekturfaktor F global ab, nicht je Lage.
 - Stangen mit unterschiedlicher Hülse in einer Rechnung sind nicht vorgesehen.
 - Der Klebestellen-Bot rechnet mit bis zu 12 Abriss-Tambouren gleichzeitig. Darüber wäre die exakte Optimierung zu langsam.
+
+---
+
+## 8. Aufbau der App: HTML, Script und Technik
+
+Dieses Kapitel erklärt alles, was nichts mit Papier und Schwarte zu tun hat: wie die Datei aufgebaut ist, wie sie Daten speichert, übersetzt, offline läuft und wie daraus Webseite, Offline-Datei und Android-App werden.
+
+### Eine einzige Datei
+
+Die ganze App steckt in **einer Datei `index.html`** – ohne Framework, ohne Build-Schritt, ohne externe Bibliotheken. Sie besteht aus drei Teilen in fester Reihenfolge:
+
+1. **`<head>`** mit Meta-Angaben (Titel, Beschreibung, Open Graph für Vorschaubilder), dem Link auf `manifest.json` und zwei kleinen Skripten, die *vor* dem Zeichnen laufen: eines übernimmt beim Umzug von einer alten Adresse gespeicherte Werte (`#import=` im Link), das andere setzt Design und Schriftgröße sofort, damit beim Laden nichts aufflackert.
+2. **`<style>`** mit dem gesamten CSS. Farben laufen über CSS-Variablen (`--bg`, `--card`, `--text`, `--accent` …). Jedes Design ist nur ein Block `html[data-theme="…"] { … }`, der diese Variablen überschreibt, plus ein paar Sonderregeln.
+3. **`<body>`** mit dem HTML: Kopfzeile, die Bereiche der Hauptseite als `<section data-sec="…">` und alle Rechner als Dialoge `<div class="dlg" id="…Dlg">`. Am Ende steht **ein einziges `<script>`** mit dem ganzen JavaScript.
+
+Bilder (Icons, Design-Vorschauen, Buttons) liegen im Ordner `img/`. Alles andere – auch die Rechner – ist Text in `index.html`.
+
+### Hauptseite und Dialoge
+
+Die Hauptseite ist eine Liste von Bereichen (`section`). Jeder hat oben rechts einen Griff (`.mv`), mit dem man ihn verschieben kann; die Reihenfolge landet in `state.secOrder`. Kommt mit einem Update ein neuer Bereich dazu, wird er hinter seinen Vorgänger aus der Standard-Reihenfolge gesetzt, damit eigene Anordnungen erhalten bleiben.
+
+Jeder Rechner ist ein Dialog: ein Vollbild-Hintergrund `.dlg` mit einer Karte `.dlg-card`. Geöffnet wird er, indem die Klasse `on` gesetzt wird; ein Klick auf den Hintergrund oder „Schließen“ nimmt sie wieder weg. Rechner mit mehreren Teilen haben Tabs (`.seg` mit `data-tab`), die nur Bereiche ein- und ausblenden (`hidden`). Unter jedem Rechner-Dialog wird automatisch ein Link „Rechenweg“ auf die passende Seite dieser Doku eingefügt.
+
+### Daten: alles im Gerät
+
+Es gibt **keinen Server-Speicher und kein Konto**. Alle Eingaben stehen in einem Objekt `state`, das bei jeder Änderung als JSON in den `localStorage` des Browsers geschrieben wird (Schlüssel `tambourcalc-v1`). Beim Start wird es wieder gelesen. Die History (errechnete Ergebnisse) liegt getrennt unter `fuzzypro-history`.
+
+Das Muster ist überall gleich:
+
+- Ein Eingabefeld hat einen Eintrag in einer Liste wie `[['feX', 'x'], …]` (Feld-ID → Schlüssel im Zustand).
+- Ein `input`-Ereignis schreibt den Wert in den Zustand, speichert und ruft die Rechenfunktion (`…Calc`) auf.
+- Eine `…Fill`-Funktion schreibt beim Öffnen die gespeicherten Werte zurück in die Felder.
+
+Ändert sich das Format, gibt es kleine Übergänge im Code (z. B. eine alte einzelne Sorte wird zur Liste `state.xlms`). So bleiben gespeicherte Werte über Updates hinweg erhalten.
+
+### Zahlen
+
+Eingaben werden mit `num()` gelesen: Komma oder Punkt, leere Felder ergeben `NaN`, sodass „nicht ausgefüllt“ von „0“ unterscheidbar bleibt. Ausgaben formatiert `fmt(x, Stellen)` passend zur Sprache (Deutsch: `1.234,5`, Englisch: `1234.5`). Die Einheit (cm, mm, Zoll …) kommt aus den Parametern und wird über `unitScale()` auf Toleranzen und Raster umgerechnet.
+
+### Deutsch und Englisch
+
+Die App ist auf Deutsch geschrieben. Für Englisch gibt es zwei Wege:
+
+- **Feste Texte** im HTML werden über eine Tabelle `I18N = { "Deutscher Text": "English text", … }` übersetzt. Eine Funktion läuft beim Umschalten über alle Textknoten und Attribute (`placeholder`, `title`, `aria-label`, `alt`) und ersetzt exakte Treffer. Ein Beobachter (`MutationObserver`) übersetzt auch alles, was später ins DOM kommt.
+- **Berechnete Texte** im Script werden direkt zweisprachig geschrieben: `L('deutsch', 'english')` gibt je nach eingestellter Sprache den einen oder anderen Text zurück.
+
+Darum braucht jeder neue Text entweder einen Eintrag in `I18N` oder ein `L(…)`.
+
+### Designs, Schrift und Layout
+
+Die Designs (z. B. Slate, Ocean, Midnight, Daylight, Neon, Glass …) sind reine CSS-Variablen-Sätze, gewählt über `data-theme` am `<html>`. Die Schriftgröße setzt einen Faktor auf die Grundschrift. Beides wird gespeichert und schon im `<head>` gesetzt.
+
+### Neuigkeiten
+
+Die Liste `NEWS` im Script enthält für jede Version Datum und Punkte auf Deutsch und Englisch, die neueste zuerst. Ist die oberste Version neuer als die zuletzt gesehene, erscheint ein Punkt am Knopf „Neu“.
+
+### Grafiken
+
+Die Tambour-Grafik bei der Fehlerstelle ist **SVG**, das als Text zusammengesetzt wird: konzentrische Kreise mit `stroke-width` als Ringdicke, Farben aus den CSS-Variablen, damit sie zu jedem Design passen. Es gibt keine Bildbibliothek.
+
+### Offline: PWA mit Service Worker
+
+`manifest.json` macht die Seite installierbar (Name, Icons, Farben). `sw.js` ist ein **Service Worker**:
+
+- Beim Installieren legt er `index.html`, das Manifest und alle Bilder in einen Cache mit Versionsnamen (`CACHE = 'fuzzycalc-vNNN'`).
+- Bei jeder Anfrage versucht er zuerst das Netz (damit Updates sofort ankommen) und fällt ohne Netz auf den Cache zurück.
+- Bei einer neuen Version wird der Name hochgezählt; beim Aktivieren löscht er alte Caches.
+
+Nach dem ersten Öffnen funktioniert die App deshalb auch ohne Verbindung.
+
+### Offline-Datei
+
+Für Rechner, die die Webseite nicht erreichen können, gibt es eine **einzelne HTML-Datei**: Ein kleines Skript bettet alle Bilder aus `img/` als Base64 (`data:`-URLs) direkt in `index.html` ein und entfernt den Manifest-Link. Die Datei läuft per Doppelklick im Browser, ohne Server.
+
+### Android-App
+
+Die APK ist eine schlanke Hülle um dieselbe `index.html`:
+
+- `MainActivity.java` öffnet ein **WebView** mit JavaScript und DOM-Speicher (für `localStorage`) und lädt `index.html` aus den App-Assets. Externe Links (z. B. Rechenwege) öffnen den normalen Browser.
+- `android/build.sh` baut ohne Gradle direkt mit den Android-Werkzeugen: `aapt2` (Ressourcen und Manifest), `javac` + `d8` (Java → Dex), `zipalign` und `apksigner` (Signatur mit eigenem Schlüssel). Versionsnummer und -name werden beim Aufruf übergeben.
+
+### Rechenweg-Seiten
+
+`build-docs.py` erzeugt aus diesem Dokument (und der englischen Fassung) die Seiten unter `/rechenwege/` und `/calculations/`: Markdown wird nach HTML umgewandelt, die `##`-Kapitel werden zu Seiten zusammengefasst, dazu Navigation, Sprachumschalter, `sitemap.xml` und die Kapitel-Links im Bereich „Über den Tambour Rechner“. Impressum und Datenschutz kommen aus einem eigenen Skript.
+
+### Deploy
+
+`deploy-web.sh` ruft `build-docs.py` auf und kopiert `index.html`, `sw.js`, Manifest, Bilder und die erzeugten Seiten auf den Webserver (nginx mit TLS). Danach werden Suchmaschinen per IndexNow über geänderte Seiten informiert. Für jede Version:
+
+1. Eintrag in `NEWS`, Cache-Name in `sw.js` hochzählen.
+2. Rechenweg-Seiten bauen, Offline-Datei bauen.
+3. Web deployen, APK bauen.
+4. Änderungen ins GitHub-Repository und ein Release mit der APK.
+
+### Datenschutz im Code
+
+Die App rechnet vollständig im Gerät. Es gibt keine Analyse-Skripte, keine Cookies, keine Schriften oder Bibliotheken von fremden Servern. Gespeicherte Werte verlassen das Gerät nicht.
+

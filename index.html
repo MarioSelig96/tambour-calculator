@@ -701,6 +701,13 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <button class="btn primary" id="lmBtn" type="button" style="width:100%">Laufmeter-Rechner öffnen</button>
   </section>
 
+  <section data-sec="wv">
+    <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
+    <h2>Wechselvorgang errechnen</h2>
+    <p class="hint" style="margin:0 0 10px">Bei welcher Schwarte am Display der Tambourwechsel an der Aufrollung gestartet werden muss, damit der Tambour das Soll erreicht – mit Korrektur aus dem letzten Wechsel. Dazu ein Laufzeit-Rechner.</p>
+    <button class="btn primary" id="wvBtn" type="button" style="width:100%">Wechselvorgang öffnen</button>
+  </section>
+
   <section data-sec="kb">
     <button class="mv" type="button" aria-label="Bereich verschieben" title="Ziehen zum Verschieben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>
     <h2>Kombibreite-Rechner</h2>
@@ -1007,9 +1014,6 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
         <div><label for="feSoll">Soll-Ø Stangen <span class="unit u"></span></label><input id="feSoll" type="number" inputmode="decimal" step="any" min="0"></div>
         <div><label for="feNset">Stangen auf dem Tambour</label><input id="feNset" type="number" inputmode="numeric" step="1" min="1" placeholder="beliebig"></div>
         <div><label for="feAlts">Angezeigte Fahrweisen</label><input id="feAlts" type="number" inputmode="numeric" step="1" min="1" max="20" placeholder="3"></div>
-        <div class="fePmOnly"><label for="feV">PM-Geschwindigkeit (m/min)</label><input id="feV" type="number" inputmode="decimal" step="any" min="0"></div>
-        <div class="fePmOnly"><label for="feT1">Wechsel dauert von (s)</label><input id="feT1" type="number" inputmode="decimal" step="any" min="0" placeholder="30"></div>
-        <div class="fePmOnly"><label for="feT2">bis (s)</label><input id="feT2" type="number" inputmode="decimal" step="any" min="0" placeholder="60"></div>
       </div>
       <details class="adv" id="feAdv">
         <summary>Zusatz-Einstellungen</summary>
@@ -1105,6 +1109,76 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   </div>
 </div>
 
+<div class="dlg" id="wvDlg">
+  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="wvTitle">
+    <div class="par-head">
+      <div class="abicon"><svg viewBox="0 0 36 36" fill="none" stroke="#eaf4ff" stroke-width="2"><circle cx="13" cy="18" r="9"/><circle cx="13" cy="18" r="3"/><path d="M26 8a12 12 0 0 1 4 10"/><path d="M30 18l-3-2M30 18l2-3"/><path d="M24 30h8"/></svg></div>
+      <div><div class="h2" role="heading" aria-level="2" id="wvTitle">Wechselvorgang errechnen</div><p>Tambourwechsel an der Aufrollung</p></div>
+    </div>
+    <div class="seg" id="wvTab" role="tablist" style="margin:0 0 4px">
+      <button type="button" data-tab="1" role="tab">Wechselpunkt</button>
+      <button type="button" data-tab="2" role="tab">Laufzeit-Rechner</button>
+    </div>
+    <div class="abh">Sorte</div>
+    <div><label for="wvSel">Sorte</label><select id="wvSel"></select></div>
+    <details class="adv xdet" id="wvSDet"><summary>Werte der Sorte <span class="xsum" id="wvSSum"></span></summary>
+      <div class="grid2">
+        <div><label for="wvG0">Flächengewicht (g/m²)</label><input id="wvG0" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="wvM">Laufmeter (m)</label><input id="wvM" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="wvN0">Anzahl Stangen</label><input id="wvN0" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
+        <div><label for="wvD0">bei Ø <span class="unit u"></span></label><input id="wvD0" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="wvG">Flächengewicht jetzt (g/m²)</label><input id="wvG" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <button class="btn" id="wvSave" type="button" style="width:100%;margin-top:10px">Als Sorte speichern</button>
+      <p class="hint" id="wvSaveInfo" style="margin:6px 0 0"></p>
+    </details>
+    <div id="wvPane1">
+    <div class="abh">Aufrollung</div>
+    <div class="grid2">
+      <div><label for="wvV">PM-Geschwindigkeit Aufrollung (m/min)</label><input id="wvV" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="wvT">Dauer Wechselsequenz Start bis Ende (s)</label><input id="wvT" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <div class="abh">Ziel</div>
+    <div class="grid2">
+      <div><label for="wvZs">Soll-Schwarte <span class="unit u"></span></label><input id="wvZs" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div></div>
+      <div><label for="wvZn">oder Stangen</label><input id="wvZn" type="number" inputmode="numeric" step="1" min="1"></div>
+      <div><label for="wvZnd">à Ø <span class="unit u"></span></label><input id="wvZnd" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <div class="abh">Letzter Wechsel (Korrektur)</div>
+    <div class="grid2">
+      <div><label for="wvP">Gedrückt bei Display-Schwarte <span class="unit u"></span></label><input id="wvP" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="wvA">Tatsächlich erreichte Schwarte <span class="unit u"></span></label><input id="wvA" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <div id="wvOut" style="margin-top:12px"></div>
+    <p class="hint" style="margin-bottom:0">Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern.</p>
+    </div>
+    <div id="wvPane2" hidden>
+    <div class="abh">Ein Tambour läuft</div>
+    <div class="grid3">
+      <div><label for="wvRh">Stunden</label><input id="wvRh" type="number" inputmode="numeric" step="1" min="0"></div>
+      <div><label for="wvRmin">Minuten</label><input id="wvRmin" type="number" inputmode="numeric" step="1" min="0"></div>
+      <div><label for="wvRsec">Sekunden</label><input id="wvRsec" type="number" inputmode="numeric" step="1" min="0" placeholder="optional"></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label for="wvRs">bei Schwarte <span class="unit u"></span></label><input id="wvRs" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="wvRm">oder Laufmeter (m)</label><input id="wvRm" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <div class="abh">Laufzeit für</div>
+    <div class="grid2">
+      <div><label for="wvLn">Stangen</label><input id="wvLn" type="number" inputmode="numeric" step="1" min="1"></div>
+      <div><label for="wvLnd">à Ø <span class="unit u"></span></label><input id="wvLnd" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="wvLm">Laufmeter (m)</label><input id="wvLm" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="wvLk">Tamboure</label><input id="wvLk" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <div id="wvOut2" style="margin-top:12px"></div>
+    <p class="hint" style="margin-bottom:0">Aus Laufzeit und Größe eines Tambours (Schwarte oder Laufmeter) ergibt sich die PM-Geschwindigkeit; damit wird die Zeit für Stangen, Laufmeter oder mehrere Tamboure gerechnet. Ohne Größe wird die PM-Geschwindigkeit aus „Wechselpunkt“ genommen. Für Schwarte und Stangen wird die Sorte gebraucht.</p>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn primary" id="wvClose" type="button">Schließen</button>
+    </div>
+  </div>
+</div>
 <div class="dlg" id="nameDlg" style="z-index:30">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="nameTitle" style="max-width:360px">
     <div class="h2" role="heading" aria-level="2" id="nameTitle">Sorte speichern</div>
@@ -1795,11 +1869,22 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.70', d: '2026-12-15', de: [
+      'Neu auf der Hauptseite: <b>Wechselvorgang errechnen</b> – PM-Geschwindigkeit an der Aufrollung und Dauer der Wechselsequenz eingeben, Ziel als Schwarte oder Stangen × Ø: die App sagt, bei welcher <b>Schwarte am Display</b> gedrückt werden muss.',
+      'Mit Korrektur: gedrückte und tatsächlich erreichte Schwarte vom letzten Wechsel eintragen, die Abweichung wird beim nächsten Mal eingerechnet. Sorte wählbar, neue speicherbar.',
+      'Zweiter Tab <b>Laufzeit-Rechner</b>: wie lange ein Tambour läuft (Stunden, Minuten, optional Sekunden) und wie groß er ist → Laufzeit für Stangen, Laufmeter oder mehrere Tamboure.',
+      'Fehlerstelle: PM-Geschwindigkeit und Wechselzeit dort entfernt (jetzt im Wechselvorgang).',
+      'Rechenwege: neue Seite <b>Aufbau der App</b> – wie HTML, Script, Speicher, Übersetzung, Offline-Betrieb, Android-App und Deploy funktionieren.'],
+    en: [
+      'New on the main page: <b>Reel change calculator</b> – enter the PM speed at the reel-up and the duration of the change sequence, target as build-up or sets × Ø: the app tells you at which <b>build-up on the display</b> to press.',
+      'With correction: enter the pressed and the actually reached build-up of the last change, the deviation is taken into account next time. Grade selectable, new ones can be saved.',
+      'Second tab <b>run time calculator</b>: how long one reel runs (hours, minutes, optional seconds) and how big it is → run time for sets, running metres or several reels.',
+      'Defect: PM speed and change time removed there (now in the reel change calculator).',
+      'Calculations: new page <b>How the app is built</b> – how HTML, script, storage, translation, offline mode, Android app and deploy work.'] },
   { v: '3.69', d: '2026-12-15', de: [
       '<b>Laufmeter-Rechner → Fehlerstelle</b>: neuer Modus <b>Tambour noch an der PM</b> – Fehler bei Laufmeter und Soll-Ø eingeben, die App zeigt, bei welchen Laufmetern und welcher Schwarte gewechselt wird, damit der Fehler am Rollenschneider im Stangenwechsel liegt (mit Spielraum und bis zum max. Tambour-Ø).',
       'Dazu, ob es nach dem Fehler ohne Reststange aufgeht – und wenn nicht, wie viel mehr im Kern bleiben müsste. Antippen übernimmt die Wechselgröße in den Plan mit Nachrechnen.',
-      'Neu in beiden Modi: <b>Stangen auf dem Tambour</b> vorgeben vorgeben; unter <b>Zusatz-Einstellungen</b> lässt sich der Ø eingeben, bei dem der Fehler landen soll (leer = Mitte der Toleranz, Warnung außerhalb von Min/Max). – dort auch eigene <b>Min/Max-Ø</b> (Standard Soll − 5 cm / + 5 mm).',
-      'Manueller Wechsel: mit <b>PM-Geschwindigkeit</b> und Wechseldauer (Standard 30–60 s) zeigt die App, wann der Wechsel <b>eingeleitet</b> werden muss und wo der Fehler dann landet – und wie tief er beim sofortigen Wechsel unter der Oberfläche liegt.',
+      'Neu in beiden Modi: <b>Stangen auf dem Tambour</b> vorgeben; unter <b>Zusatz-Einstellungen</b> lässt sich der Ø eingeben, bei dem der Fehler landen soll (leer = Mitte der Toleranz, Warnung außerhalb von Min/Max) – dort auch eigene <b>Min/Max-Ø</b> (Standard Soll − 5 cm / + 5 mm).',
       'Tambour gewickelt: Feld „Max. Rest im Kern“ entfällt – alle Fahrweisen werden gezeigt, was im Kern übrig bleibt, steht <b>rot</b> dabei.',
       '<b>Flächengewicht jetzt</b> übernimmt beim Wählen einer Sorte immer deren Flächengewicht (Laufmeter-Rechner, Fehlerstelle, Stangen-Timer).',
       'Überall, wo eine Sorte gewählt wird, sind ihre Werte jetzt <b>ausklappbar</b> („Werte der Sorte“); zugeklappt steht eine Kurzfassung dabei.',
@@ -1809,8 +1894,7 @@ const NEWS = [
     en: [
       '<b>Running metres calculator → Defect</b>: new mode <b>Reel still at the PM</b> – enter the defect position and target Ø, the app shows at which running metres and build-up to change so the defect lands at a set change at the winder (with margin and up to the max. reel Ø).',
       'Plus whether it works out after the defect without a remainder set – and if not, how much more would have to stay in the core. A tap takes the change size into the plan with recalculation.',
-      'New in both modes: set the <b>number of sets on the reel</b>; under <b>Additional settings</b> enter the Ø at which the defect should land (empty = middle of the tolerance, warning outside min./max.). – there also your own <b>min./max. Ø</b> (default target − 5 cm / + 5 mm).',
-      'Manual change: with the <b>PM speed</b> and change duration (default 30–60 s) the app shows when to <b>start</b> the change and where the defect then lands – and how deep below the surface it lies when changing immediately.',
+      'New in both modes: set the <b>number of sets on the reel</b>; under <b>Additional settings</b> enter the Ø at which the defect should land (empty = middle of the tolerance, warning outside min./max.) – there also your own <b>min./max. Ø</b> (default target − 5 cm / + 5 mm).',
       'Reel already wound: the field “max. rest in the core” is gone – all ways of running are shown, what stays in the core is shown in <b>red</b>.',
       '<b>Basis weight now</b> always takes the basis weight of the chosen grade (running metres calculator, defect, set timer).',
       'Wherever a grade is chosen, its values can now be <b>expanded</b> (“Grade values”); collapsed, a short summary is shown.',
@@ -2935,7 +3019,7 @@ for (const [id, k] of fwIds) $(id).addEventListener('input', e => {
 // Fehler bei X m ab Eisen; abgewickelt wird von außen: vor dem Fehler liegen T − X m, danach X m.
 // Stangen vor dem Fehler: alle bis auf die letzte gleich groß, die letzte endet am Fehler (Ziel: Mitte Min…Max).
 // Stangen danach: alle bis auf die letzte gleich groß, die letzte möglichst auf Soll.
-const feIds = [['feG0', 'g0'], ['feM', 'm'], ['feN0', 'n0'], ['feD0', 'd0'], ['feG', 'g'], ['feTm', 'tm'], ['feTs', 'ts'], ['feX', 'x'], ['feSoll', 'soll'], ['feAlts', 'alts'], ['feRk', 'rk'], ['feNset', 'nset'], ['feV', 'v'], ['feT1', 't1'], ['feT2', 't2'], ['feTd', 'td'], ['feMin', 'tmin'], ['feMax', 'tmax']];
+const feIds = [['feG0', 'g0'], ['feM', 'm'], ['feN0', 'n0'], ['feD0', 'd0'], ['feG', 'g'], ['feTm', 'tm'], ['feTs', 'ts'], ['feX', 'x'], ['feSoll', 'soll'], ['feAlts', 'alts'], ['feRk', 'rk'], ['feNset', 'nset'], ['feTd', 'td'], ['feMin', 'tmin'], ['feMax', 'tmax']];
 // ---------- Laufmeter ↔ Tambourschwarte (Tab 1, unten) ----------
 const tsSt = () => { state.lm = state.lm || {}; return state.lm.ts = state.lm.ts || {}; };
 const tsIds = [['tsG0', 'g0'], ['tsM', 'm'], ['tsN0', 'n0'], ['tsD0', 'd0'], ['tsG', 'g']];
@@ -2995,6 +3079,124 @@ $('tsS').addEventListener('input', e => { const d = tsSt(); d.s = e.target.value
 ['tsN', 'tsD'].forEach(id => $(id).addEventListener('input', () => { const d = tsSt(); d.n = $('tsN').value; d.d = $('tsD').value; d.src = 'n'; $('tsL').value = $('tsS').value = ''; localStorage.setItem(KEY, JSON.stringify(state)); tsCalc();  }));
 $('tsK').addEventListener('input', e => { tsSt().k = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); tsCalc(); });
 $('tsSave').addEventListener('click', () => xSaveFrom(tsSt, 'tsSaveInfo', tsFill, tsCalc));
+// ---------- Wechselvorgang errechnen (Tambourwechsel an der Aufrollung; alles als Schwarte wie am Display) + Laufzeit-Rechner ----------
+const wvDlg = $('wvDlg');
+const wvSt = () => state.wv = state.wv || {};
+const wvGIds = [['wvG0', 'g0'], ['wvM', 'm'], ['wvN0', 'n0'], ['wvD0', 'd0'], ['wvG', 'g']];
+const wvIds = [['wvV', 'v'], ['wvT', 't'], ['wvP', 'p'], ['wvA', 'a'], ['wvRh', 'rh'], ['wvRmin', 'rmin'], ['wvRsec', 'rsec'], ['wvLn', 'ln'], ['wvLnd', 'lnd'], ['wvLm', 'lm'], ['wvLk', 'lk']];
+const wvZ = [['wvZs', 'zs', 's'], ['wvZn', 'zn', 'n'], ['wvZnd', 'znd', 'n']], wvR = [['wvRs', 'rs', 's'], ['wvRm', 'rm', 'm']];
+function wvTab(t) {
+  const d = wvSt(); d.tab = t; localStorage.setItem(KEY, JSON.stringify(state));
+  $('wvTab').querySelectorAll('button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('wvPane1').hidden = t !== '1'; $('wvPane2').hidden = t !== '2';
+  wvCalc();
+}
+function wvFill() {
+  const d = wvSt(), all = xList();
+  if (d.sel === undefined) { const r = xRef(), o = r && state.xlms[r.i]; if (o) { d.sel = String(r.i); d.g0 = o.g ?? ''; d.g = o.g ?? ''; d.m = o.m ?? ''; d.n0 = o.n ?? ''; d.d0 = o.d ?? ''; } else d.sel = ''; }
+  $('wvSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
+  $('wvSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
+  for (const [id, k] of wvGIds.concat(wvIds)) $(id).value = d[k] ?? '';
+  if (String(d.g ?? '').trim() === '') $('wvG').value = d.g0 ?? '';
+  $('wvG').placeholder = d.g0 ?? '';
+  for (const [id, k, sc] of wvZ) $(id).value = sc === (d.src === 'n' ? 'n' : 's') ? d[k] ?? '' : '';
+  for (const [id, k, sc] of wvR) $(id).value = sc === (d.rsrc === 'm' ? 'm' : 's') ? d[k] ?? '' : '';
+  $('wvSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('wvG').value); if (!$('wvSel').value) $('wvSDet').open = true;
+}
+function wvPick(i) {
+  const d = wvSt(); d.sel = i; const r = state.xlms[+i];
+  if (i !== '' && r) { d.g0 = r.g ?? ''; d.g = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
+  localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc();
+}
+function wvBase() {                                // Sorte + Parameter → Umrechnung Schwarte ↔ Meter
+  const d = wvSt(), H = num(state.huelse), K = num(state.kern), F = Number.isFinite(num(state.faktor)) ? num(state.faktor) : 1, c = { K, F, L: 0 };
+  const g0 = num(d.g0), M = num(d.m), n0 = Math.max(1, Math.round(num(d.n0) || 1)), d0 = num(d.d0), g = num(d.g) > 0 ? num(d.g) : g0;
+  const ok = K > 0 && H > 0 && g0 > 0 && M > 0 && d0 > H, p = ok ? M / n0 * g0 / g / (d0 * d0 - H * H) : NaN;
+  return { d, H, K, ok, p, mOfS: sw => sw > 0 ? p * paperFor(c, sw) : 0, sOfM: m => schwForPaper(c, Math.max(0, m) / p, 0) };
+}
+const wvNeed = () => L('Eisen-Ø und Hülsen-Ø in den Parametern eintragen und eine Sorte wählen (oder Flächengewicht, Laufmeter, Anzahl Stangen und Ø von Hand).', 'Enter the spool Ø and the core Ø in the parameters and choose a grade (or basis weight, running metres, number of sets and Ø by hand).');
+function wvCalc() { if ((wvSt().tab || '1') === '2') wvCalc2(); else wvCalc1(); }
+function wvCalc1() {
+  const { d, H, ok, p, mOfS, sOfM } = wvBase(), out = $('wvOut'), u = state.einheit || '';
+  const msg = t => { out.innerHTML = `<p class="hint">${t}</p>`; };
+  if (!ok) return msg(wvNeed());
+  const mf = x => `${fmt(x, 0)} m`, df = x => `${fmt(x)} ${u}`;
+  let mZ = NaN;
+  if (d.src === 'n') { const n = Math.max(1, Math.round(num(d.zn) || 1)), dd = num(d.znd); mZ = dd > H ? n * p * (dd * dd - H * H) : NaN; }
+  else mZ = num(d.zs) > 0 ? mOfS(num(d.zs)) : NaN;
+  const v = num(d.v), t = num(d.t), run = v > 0 && t > 0 ? v * t / 60 : NaN;
+  const P = num(d.p), A = num(d.a), hasC = P > 0 && A > P;
+  // Korrektur: mit v·t → Abweichung als Versatz der Display-Schwarte; ohne v·t → tatsächlich aufgelaufene Meter
+  const Apred = hasC && Number.isFinite(run) ? sOfM(mOfS(P) + run) : NaN, delta = Number.isFinite(Apred) ? A - Apred : 0;
+  const E = Number.isFinite(run) ? run : hasC ? mOfS(A) - mOfS(P) : NaN;
+  if (!(mZ > 0)) return msg(L('Ziel eingeben: Soll-Schwarte oder Stangen × Ø.', 'Enter the target: target build-up or sets × Ø.'));
+  if (!Number.isFinite(E)) return msg(L('PM-Geschwindigkeit und Dauer der Wechselsequenz eingeben (oder den letzten Wechsel: gedrückt bei / tatsächlich erreicht).', 'Enter the PM speed and the duration of the change sequence (or the last change: pressed at / actually reached).'));
+  const sZ = sOfM(mZ), mP = mZ - E;
+  let html = `<table><tr><td>${L('Ziel', 'Target')}</td><td><b>${L('Schwarte', 'Build-up')} ${df(sZ)}</b><span class="sm">${mf(mZ)}</span></td></tr>`;
+  if (!(mP > 0)) {
+    out.innerHTML = html + '</table>' + `<p class="hint"><b class="febad">${L(`Das Ziel ist kleiner als das, was während der Wechselsequenz aufläuft (${mf(E)}) – der Wechsel müsste schon vor dem Start gedrückt werden.`, `The target is smaller than what is wound during the change sequence (${mf(E)}) – the change would have to be pressed before the start.`)}</b></p>`;
+    return;
+  }
+  const sTrue = sOfM(mP), sP = sTrue - delta;
+  html += `<tr><td><b>${L('Drücken bei Display-Schwarte', 'Press at display build-up')}</b></td><td><b style="font-size:1.25rem;color:var(--accent)">${df(sP)}</b><span class="sm">${delta ? L(`ohne Korrektur ${df(sTrue)}`, `without correction ${df(sTrue)}`) : mf(mP)}</span></td></tr>`
+    + `<tr><td>${L('Läuft während der Sequenz auf', 'Wound during the sequence')}</td><td>${mf(E)}<span class="sm">${L(`+ ${df(sZ - sTrue)} Schwarte`, `+ ${df(sZ - sTrue)} build-up`)}${Number.isFinite(run) ? ` · ${fmt(v, 0)} m/min × ${fmt(t, 0)} s` : L(' · aus dem letzten Wechsel', ' · from the last change')}</span></td></tr></table>`;
+  if (hasC) {
+    html += `<p class="hint">${Number.isFinite(run)
+      ? L(`Letzter Wechsel: gedrückt bei ${df(P)}, erwartet ${df(Apred)}, erreicht ${df(A)} → ${Math.abs(delta) < 0.05 ? 'passt, keine Korrektur.' : `Korrektur: ${df(Math.abs(delta))} ${delta > 0 ? 'früher' : 'später'} drücken.`}`,
+          `Last change: pressed at ${df(P)}, expected ${df(Apred)}, reached ${df(A)} → ${Math.abs(delta) < 0.05 ? 'fits, no correction.' : `correction: press ${df(Math.abs(delta))} ${delta > 0 ? 'earlier' : 'later'}.`}`)
+      : L(`Letzter Wechsel: gedrückt bei ${df(P)}, erreicht ${df(A)} → ${mf(E)} aufgelaufen; damit wird gerechnet.`, `Last change: pressed at ${df(P)}, reached ${df(A)} → ${mf(E)} wound; this is used.`)}</p>`
+      + `<button class="btn" id="wvReset" type="button" style="width:100%">${L('Korrektur löschen', 'Clear correction')}</button>`;
+  } else if (P > 0 || A > 0) html += `<p class="hint">${L('Für die Korrektur beide Werte eintragen; „Tatsächlich erreicht“ muss größer als „Gedrückt bei“ sein.', 'For the correction enter both values; “actually reached” must be larger than “pressed at”.')}</p>`;
+  out.innerHTML = html;
+  const rb = $('wvReset'); if (rb) rb.addEventListener('click', () => { d.p = d.a = ''; $('wvP').value = $('wvA').value = ''; localStorage.setItem(KEY, JSON.stringify(state)); wvCalc(); });
+}
+const hms = sec => { sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return `${h} h ${String(m).padStart(2, '0')} min ${String(s).padStart(2, '0')} s`; };
+function wvCalc2() {
+  const { d, H, ok, p, mOfS } = wvBase(), out = $('wvOut2'), u = state.einheit || '';
+  const msg = t => { out.innerHTML = `<p class="hint">${t}</p>`; };
+  const mf = x => `${fmt(x, 0)} m`, df = x => `${fmt(x)} ${u}`;
+  const secs = (num(d.rh) || 0) * 3600 + (num(d.rmin) || 0) * 60 + (num(d.rsec) || 0);
+  let mT = NaN, vSrc = '';
+  if (d.rsrc === 'm') mT = num(d.rm);
+  else if (num(d.rs) > 0) { if (!ok) return msg(wvNeed()); mT = mOfS(num(d.rs)); }
+  let v;                                           // m/min
+  if (secs > 0 && mT > 0) { v = mT / secs * 60; vSrc = L(`aus ${hms(secs)} für ${mf(mT)}${d.rsrc === 'm' ? '' : ` (Schwarte ${df(num(d.rs))})`}`, `from ${hms(secs)} for ${mf(mT)}${d.rsrc === 'm' ? '' : ` (build-up ${df(num(d.rs))})`}`); }
+  else if (num(d.v) > 0) { v = num(d.v); vSrc = L('aus „Wechselpunkt“', 'from “change point”'); if (secs > 0) mT = v * secs / 60; }
+  if (!(v > 0)) return msg(L('Laufzeit eines Tambours (Stunden/Minuten) und seine Schwarte oder Laufmeter eingeben.', 'Enter the run time of one reel (hours/minutes) and its build-up or running metres.'));
+  const rows = [[L('PM-Geschwindigkeit', 'PM speed'), `<b>${fmt(v, 0)} m/min</b>`, vSrc]];
+  const tm = m => m / v * 60;
+  const n = Math.round(num(d.ln)), dd = num(d.lnd);
+  if (n >= 1 && dd > 0) {
+    if (!ok) rows.push([L(`${n} Stangen à ${df(dd)}`, `${n} sets at ${df(dd)}`), '–', wvNeed()]);
+    else if (dd > H) { const m = n * p * (dd * dd - H * H); rows.push([L(`${n} ${n === 1 ? 'Stange' : 'Stangen'} à ${df(dd)}`, `${n} ${n === 1 ? 'set' : 'sets'} at ${df(dd)}`), `<b>${hms(tm(m))}</b>`, mf(m)]); }
+  }
+  if (num(d.lm) > 0) rows.push([mf(num(d.lm)), `<b>${hms(tm(num(d.lm)))}</b>`, '']);
+  if (num(d.lk) > 0) {
+    if (secs > 0) rows.push([L(`${fmt(num(d.lk), num(d.lk) % 1 ? 1 : 0)} Tamboure`, `${fmt(num(d.lk), num(d.lk) % 1 ? 1 : 0)} reels`), `<b>${hms(secs * num(d.lk))}</b>`, mT > 0 ? mf(mT * num(d.lk)) : '']);
+    else rows.push([L('Tamboure', 'Reels'), '–', L('Laufzeit eines Tambours eingeben.', 'Enter the run time of one reel.')]);
+  }
+  if (rows.length === 1) rows.push([L('Laufzeit für', 'Run time for'), '–', L('Stangen × Ø, Laufmeter oder Tamboure eingeben.', 'Enter sets × Ø, running metres or reels.')]);
+  out.innerHTML = '<table>' + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}${r[2] ? `<span class="sm">${r[2]}</span>` : ''}</td></tr>`).join('') + '</table>';
+}
+$('wvTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) wvTab(b.dataset.tab); });
+$('wvSel').addEventListener('change', e => wvPick(e.target.value));
+for (const [id, k] of wvGIds) $(id).addEventListener('input', e => {
+  const d = wvSt(); d[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  if (k === 'g0') $('wvG').placeholder = e.target.value;
+  $('wvSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('wvG').value); wvCalc();
+});
+for (const [id, k] of wvIds) $(id).addEventListener('input', e => { wvSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); wvCalc(); });
+for (const [grp, key] of [[wvZ, 'src'], [wvR, 'rsrc']]) for (const [id, k, sc] of grp) $(id).addEventListener('input', e => {
+  const d = wvSt(); d[k] = e.target.value; d[key] = sc;
+  for (const [id2, , sc2] of grp) if (sc2 !== sc) $(id2).value = '';
+  localStorage.setItem(KEY, JSON.stringify(state)); wvCalc();
+});
+$('wvSave').addEventListener('click', () => xSaveFrom(wvSt, 'wvSaveInfo', wvFill, wvCalc));
+$('wvBtn').addEventListener('click', () => { wvDlg.classList.add('on'); wvFill(); wvTab(wvSt().tab === '2' ? '2' : '1'); });
+const wvHide = () => { wvDlg.classList.remove('on'); if (document.activeElement) document.activeElement.blur(); };
+$('wvClose').addEventListener('click', wvHide);
+wvDlg.addEventListener('click', e => { if (e.target === wvDlg) wvHide(); });
+
 const feSt = () => { state.lm = state.lm || {}; const d = state.lm.fe = state.lm.fe || {}; if (!d.ist || typeof d.ist !== 'object') d.ist = {}; return d; };
 const feSrc = () => feSt().src === 's' ? 's' : 'm';
 const feMode = () => feSt().mode === 'wound' ? 'wound' : 'pm';
@@ -3106,8 +3308,6 @@ function feCalc() {
     const sTxt = m => K > 0 ? ` ≈ ${df(sOf(m))}` : '';
     const Tmax = num(state.tambMax), TmaxM = K > 0 && Tmax > K ? p * paperFor({ K, F, L: 0 }, (Tmax - K) / 2) : Infinity;
     const S = len(D), nShow = Math.max(1, Math.min(20, Math.floor(num(d.alts)) || 6)), lim = Number.isFinite(Mb);
-    const v = num(d.v), tA = String(d.t1 ?? '').trim() === '' ? 30 : num(d.t1), tB = String(d.t2 ?? '').trim() === '' ? 60 : num(d.t2);
-    const dl1 = v > 0 ? v * Math.min(tA, tB) / 60 : 0, dl2 = v > 0 ? v * Math.max(tA, tB) / 60 : 0, hs = (dl2 - dl1) / 2, dmn = (dl1 + dl2) / 2;
     // Nach dem Fehler mit m Stangen (fest vorgegeben)
     const afterFor = m => {
       if (m === 0) return { n: 0, cap: X, bad: X > Mb + 1e-6, sc: (X > Mb + 1e-6 ? 100 : 0) + 0.5 + 4 * X / S };
@@ -3126,7 +3326,6 @@ function feCalc() {
       if (o.lo > TmaxM) return null;
       if (o.id > TmaxM) { o.id = TmaxM; o.pen = 0.3; }             // Ziel über max. Tambour-Ø → so groß wie möglich
       o.dDef = dOf(o.id - base);
-      if (v > 0) { const a = dOf(Math.max(1e-9, o.id - hs - base)), b = dOf(o.id + hs - base); o.dBad = a < mn - 1e-6 || b > mx + 1e-6 || o.id + hs > TmaxM + 1e-6; if (o.dBad) o.pen = (o.pen || 0) + 0.5; }
       return o;
     };
     let opts = [];
@@ -3145,22 +3344,16 @@ function feCalc() {
     else after = `<b class="febad">${L('Nicht ohne Reststange möglich', 'Not possible without a remainder set')}</b>: `
       + L(`Für ${stg(mC)} auf Max müssten ${mf(need)}${sTxt(need)} im Kern bleiben – erlaubt sind ${df(rk)}${K > 0 ? `, also ${df(sOf(need) - rk)} mehr` : ''}. Für ${stg(mC + 1)} fehlen ${mf((mC + 1) * len(mn) - X)} (alle auf Min).${Bp[0] ? ` Sonst: ${stg(Bp[0].n)}, letzte ≈ ${df(Bp[0].dl)} (unter Min).` : ''}`,
           `For ${stg(mC)} at max., ${mf(need)}${sTxt(need)} would have to stay in the core – ${df(rk)} are allowed${K > 0 ? `, so ${df(sOf(need) - rk)} more` : ''}. For ${stg(mC + 1)}, ${mf((mC + 1) * len(mn) - X)} are missing (all at min.).${Bp[0] ? ` Otherwise: ${stg(Bp[0].n)}, last ≈ ${df(Bp[0].dl)} (below min.).` : ''}`);
-    const delayTxt = o => {                                       // manueller Wechsel: einleiten früher, Streuung ± hs
-      if (!(v > 0)) return '';
-      const st = o.id - dmn, a = dOf(Math.max(1e-9, o.id - hs - o.base)), b = dOf(o.id + hs - o.base), bad = o.dBad;
-      return `<span class="sm">${L(`Wechsel einleiten bei <strong>${mf(st)}</strong>${dt(st)} → Fehler-Stange Ø ${df(a)} – ${df(b)}`, `start the change at <strong>${mf(st)}</strong>${dt(st)} → defect set Ø ${df(a)} – ${df(b)}`)}${bad ? ` <span class="febad">${L('(Reaktionszeit passt nicht ganz in die Toleranz)', '(reaction time does not quite fit the tolerance)')}</span>` : ''}</span>`;
-    };
     if (!opts.length) html += `<p class="hint"><b class="febad">${Nset ? L(`Mit ${Nset} Stangen unter dem max. Tambour-Ø nicht möglich.`, `Not possible with ${Nset} sets below the max. reel Ø.`) : L('Kein Wechsel unter dem max. Tambour-Ø möglich.', 'No change possible below the max. reel Ø.')}</b></p>`;
     else html += `<div class="abh">${L('Wechseln bei', 'Change at')}${tgSet ? L(` · Fehler bei Ø ${df(tg)}`, ` · defect at Ø ${df(tg)}`) : ''}</div><div class="abopts alts">` + opts.map((o, i) =>
       `<button type="button" data-pmt="${Math.round(o.id)}"${Nset && i === 0 ? ' class="on"' : ''}><b>${mf(o.id)}${dt(o.id)}</b>`
       + L(`${o.k > 1 ? `${stg(o.k - 1)} auf Soll, dann ` : ''}Fehler in Stange ${o.k} bei Ø ≈ ${df(o.dDef)}`, `${o.k > 1 ? `${stg(o.k - 1)} at target, then ` : ''}defect in set ${o.k} at Ø ≈ ${df(o.dDef)}`)
       + (o.after ? `<span class="sm">${aTxt(o.after)}</span>` : '')
       + `<span class="sm">${L(`möglich ${mf(o.lo)} – ${mf(o.hi)}`, `possible ${mf(o.lo)} – ${mf(o.hi)}`)}${K > 0 ? L(` (Schwarte ${df(sOf(o.lo))} – ${df(sOf(o.hi))})`, ` (build-up ${df(sOf(o.lo))} – ${df(sOf(o.hi))})`) : ''}${o.hi > TmaxM ? L(` · max. Tambour-Ø erlaubt nur bis ${mf(TmaxM)}`, ` · max. reel Ø allows only up to ${mf(TmaxM)}`) : ''}</span>`
-      + delayTxt(o) + `</button>`).join('') + '</div>';
+      + `</button>`).join('') + '</div>';
     if (!Nset) html += `<div class="abh">${L('Nach dem Fehler', 'After the defect')} · ${mf(X)}${sTxt(X)}</div><p class="hint" style="margin-top:0">${after}</p>`;
-    if (v > 0) html += `<p class="hint">${L(`<b>Sofort wechseln</b> (beim Erkennen des Fehlers): In ${fmt(Math.min(tA, tB), 0)}–${fmt(Math.max(tA, tB), 0)} s laufen noch ${mf(dl1)} – ${mf(dl2)} auf${K > 0 ? ` (≈ ${df(sOf(X + dl1) - sOf(X))} – ${df(sOf(X + dl2) - sOf(X))} Schwarte)` : ''}. So tief liegt der Fehler dann unter der Oberfläche und muss am Rollenschneider oben als Ausschuss weg.`, `<b>Change immediately</b> (when the defect is detected): in ${fmt(Math.min(tA, tB), 0)}–${fmt(Math.max(tA, tB), 0)} s another ${mf(dl1)} – ${mf(dl2)} are wound${K > 0 ? ` (≈ ${df(sOf(X + dl1) - sOf(X))} – ${df(sOf(X + dl2) - sOf(X))} build-up)` : ''}. The defect then lies that deep below the surface and has to be removed at the top as waste at the winder.`)}</p>`;
     if (K > 0 && !(rk > 0 && X <= Mmax + 1e-6) && mC >= 1) html += `<p class="hint">${L(`Der Fehler liegt bei Schwarte ≈ ${df(sOf(X))}. Dürfte so viel im Kern bleiben, wird er gar nicht abgewickelt – dann ist die Wechselgröße egal.`, `The defect is at a build-up of ≈ ${df(sOf(X))}. If that much may stay in the core, it is not unwound at all – then the change size does not matter.`)}</p>`;
-    html += `<p class="hint">${L(`Toleranz je Stange Ø ${df(mn)} – ${df(mx)}, Fehler-Stange Ziel ${df(tg)}, Soll-Stange ${mf(S)}. ${K > 0 ? '' : 'Eisen-Ø in den Parametern eintragen, dann kommt auch die Schwarte. '}${v > 0 ? '' : 'PM-Geschwindigkeit eintragen, dann sagt die App, wann der Wechsel eingeleitet werden muss. '}Laufmeter ab Eisen, wie an der PM gezählt.`, `Tolerance per set Ø ${df(mn)} – ${df(mx)}, defect set target ${df(tg)}, target set ${mf(S)}. ${K > 0 ? '' : 'Enter the spool Ø in the parameters to also get the build-up. '}${v > 0 ? '' : 'Enter the PM speed and the app tells you when to start the change. '}Running metres from the spool, as counted at the PM.`)}</p>`;
+    html += `<p class="hint">${L(`Toleranz je Stange Ø ${df(mn)} – ${df(mx)}, Fehler-Stange Ziel ${df(tg)}, Soll-Stange ${mf(S)}. ${K > 0 ? '' : 'Eisen-Ø in den Parametern eintragen, dann kommt auch die Schwarte. '}Laufmeter ab Eisen, wie an der PM gezählt.`, `Tolerance per set Ø ${df(mn)} – ${df(mx)}, defect set target ${df(tg)}, target set ${mf(S)}. ${K > 0 ? '' : 'Enter the spool Ø in the parameters to also get the build-up. '}Running metres from the spool, as counted at the PM.`)}</p>`;
     if (K > 0 && opts.length) {                                   // Grafik zur ersten Wechselgröße
       const o = opts[0], rems = [];
       for (let j = 1; j < o.k; j++) rems.push(o.id - j * S);
@@ -4109,6 +4302,7 @@ const DOC_PAGES = {
   kbDlg: ['kombibreite-rechner', 'combination-width-calculator', 'Kombibreite-Rechner', 'Combination width calculator'],
   kf: ['formatstellungen-tonnen', 'cutting-patterns-tonnes', 'Formatstellungen in Tonnen', 'Patterns in tonnes'],
   stDlg: ['stangen-timer', 'set-timer', 'Stangen-Timer', 'Set timer'],
+  wvDlg: ['laufmeter-durchmesser-rundung', 'running-metres-diameters-rounding', 'Wechselvorgang', 'Reel change'],
   rsmDlg: ['rsm-tools-zugabe-messer-huelse', 'winder-tools-knife-core-allowance', 'RSM Tools', 'Winder tools'],
 };
 function docLink(el, key) {
@@ -4418,9 +4612,6 @@ const I18N = {
 "Tambour noch an der PM": "Reel still at the PM",
 "Tambour gewickelt": "Reel already wound",
 "Stangen auf dem Tambour": "Sets on the reel",
-"PM-Geschwindigkeit (m/min)": "PM speed (m/min)",
-"Wechsel dauert von (s)": "Change takes from (s)",
-"bis (s)": "to (s)",
 "Zusatz-Einstellungen": "Additional settings",
 "Werte der Sorte": "Grade values",
 "Neue Sorte speichern": "Save new grade",
@@ -4429,6 +4620,31 @@ const I18N = {
 "oder Stangen": "or sets",
 "à Ø": "at Ø",
 "Aufteilen auf Stangen": "Split into sets",
+"Wechselvorgang errechnen": "Reel change calculator",
+"Bei welcher Schwarte am Display der Tambourwechsel an der Aufrollung gestartet werden muss, damit der Tambour das Soll erreicht – mit Korrektur aus dem letzten Wechsel. Dazu ein Laufzeit-Rechner.": "At which build-up on the display the reel change at the reel-up has to be started so that the reel reaches the target – with correction from the last change. Plus a run time calculator.",
+"Wechselvorgang öffnen": "Open reel change",
+"Tambourwechsel an der Aufrollung": "Reel change at the reel-up",
+"Aufrollung": "Reel-up",
+"Ziel": "Target",
+"PM-Geschwindigkeit Aufrollung (m/min)": "PM speed at the reel-up (m/min)",
+"Dauer Wechselsequenz Start bis Ende (s)": "Duration of the change sequence, start to end (s)",
+"Letzter Wechsel (Korrektur)": "Last change (correction)",
+"Wechselpunkt": "Change point",
+"Laufzeit-Rechner": "Run time calculator",
+"Soll-Schwarte": "Target build-up",
+"Gedrückt bei Display-Schwarte": "Pressed at display build-up",
+"Tatsächlich erreichte Schwarte": "Actually reached build-up",
+"Ein Tambour läuft": "One reel runs",
+"Stunden": "Hours",
+"Minuten": "Minutes",
+"Sekunden": "Seconds",
+"optional": "optional",
+"bei Schwarte": "at build-up",
+"oder Laufmeter (m)": "or running metres (m)",
+"Laufzeit für": "Run time for",
+"Tamboure": "Reels",
+"Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern.": "All values as build-up, as on the display. The PM keeps running during the change sequence: speed × duration metres are still wound onto the reel after pressing. If a different build-up than wanted was reached at the last change, enter “pressed at” and “actually reached” – the deviation is taken into account next time as a correction of the display (without speed/duration: with the metres really wound). Spool Ø, core and winding factor from the parameters.",
+"Aus Laufzeit und Größe eines Tambours (Schwarte oder Laufmeter) ergibt sich die PM-Geschwindigkeit; damit wird die Zeit für Stangen, Laufmeter oder mehrere Tamboure gerechnet. Ohne Größe wird die PM-Geschwindigkeit aus „Wechselpunkt“ genommen. Für Schwarte und Stangen wird die Sorte gebraucht.": "The run time and size of one reel (build-up or running metres) give the PM speed; with it the time for sets, running metres or several reels is calculated. Without a size, the PM speed from “change point” is used. The grade is needed for build-up and sets.",
 "Laufmeter eingeben → Schwarte, Schwarte eingeben → Laufmeter, oder Stangen und Ø eingeben → beides. Schwarte ab Eisen (Eisen-Ø und Wickelfaktor aus den Parametern), ohne Ausschuss und Klebestellen.": "Enter running metres → build-up, build-up → running metres, or sets and Ø → both. Build-up from the spool (spool Ø and winding factor from the parameters), without waste and splices.",
 "Fehler-Stange endet bei Ø": "Defect set ends at Ø",
 "Leer = Mitte zwischen Min und Max. Liegt der Wert außerhalb, kommt eine Warnung. Min/Max leer = Soll − 5 cm und Soll + 5 mm.": "Empty = middle between min. and max. If the value is outside, a warning is shown. Min/max. empty = target − 5 cm and target + 5 mm.",
