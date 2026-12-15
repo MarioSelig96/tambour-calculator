@@ -213,7 +213,7 @@ The app contains no tracking, no analytics and no cookies. All calculations run 
 
 ## Hosting
 
-The whole project runs on a dedicated server with **Ubuntu Server 26.04 LTS**: the web app with nginx and TLS (SSL Labs A+), the calculation pages, the control panel and the Android app build. The app itself calculates entirely on the device and sends no data.
+The whole project runs on a dedicated server with **Ubuntu Server 26.04 LTS**: the web app with nginx and TLS (SSL Labs A+), the calculation pages, the control panel and the Android app build. This Tool was created with help from Claude Code. The app itself calculates entirely on the device and sends no data.
 
 ## License
 
