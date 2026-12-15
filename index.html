@@ -1146,17 +1146,26 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="wvZnd">à Ø <span class="unit u"></span></label><input id="wvZnd" type="number" inputmode="decimal" step="any" min="0"></div>
     </div>
     <div class="abh">Sortenwechsel (nächster Tambour)</div>
-    <div class="grid2">
-      <div><label for="wvNx">Neue Sorte</label><select id="wvNx"></select></div>
-      <div><label for="wvNxG">Flächengewicht neu (g/m²)</label><input id="wvNxG" type="number" inputmode="decimal" step="any" min="0"></div>
-    </div>
+    <div><label for="wvNx">Neue Sorte</label><select id="wvNx"></select></div>
+    <details class="adv xdet" id="wvNxDet"><summary>Werte der neuen Sorte <span class="xsum" id="wvNxSum"></span></summary>
+      <div class="grid2">
+        <div><label for="wvNxG0">Flächengewicht (g/m²)</label><input id="wvNxG0" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="wvNxM">Laufmeter (m)</label><input id="wvNxM" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="wvNxN0">Anzahl Stangen</label><input id="wvNxN0" type="number" inputmode="numeric" step="1" min="1"></div>
+        <div><label for="wvNxD0">bei Ø <span class="unit u"></span></label><input id="wvNxD0" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="wvNxG">Flächengewicht jetzt (g/m²)</label><input id="wvNxG" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Gleiches Flächengewicht, aber anderer Glättwerkdruck? Dann ändern sich die Laufmeter je Stange – dafür die Laufmeter der neuen Sorte eintragen. Leere Felder nehmen den Wert der bisherigen Sorte.</p>
+      <button class="btn" id="wvNxSave" type="button" style="width:100%;margin-top:10px">Als Sorte speichern</button>
+      <p class="hint" id="wvNxSaveInfo" style="margin:6px 0 0"></p>
+    </details>
     <div class="abh">Letzter Wechsel (Korrektur)</div>
     <div class="grid2">
       <div><label for="wvP">Gedrückt bei Display-Schwarte <span class="unit u"></span></label><input id="wvP" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="wvA">Tatsächlich erreichte Schwarte <span class="unit u"></span></label><input id="wvA" type="number" inputmode="decimal" step="any" min="0"></div>
     </div>
     <div id="wvOut" style="margin-top:12px"></div>
-    <p class="hint" style="margin-bottom:0">Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern. Das Flächengewicht geht überall mit ein: Bei schwererem Papier passen weniger Meter auf dieselbe Fläche, die Schwarte wächst also schneller – Stangen werden mit „Flächengewicht jetzt“ in Laufmeter und Laufmeter in Schwarte umgerechnet. Bei einem Sortenwechsel die neue Sorte wählen (oder nur das neue Flächengewicht eintragen): Die Korrektur aus dem letzten Wechsel wird mit der bisherigen Sorte gerechnet, der Drückpunkt mit der neuen.</p>
+    <p class="hint" style="margin-bottom:0">Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern. Das Flächengewicht geht überall mit ein: Bei schwererem Papier passen weniger Meter auf dieselbe Fläche, die Schwarte wächst also schneller – Stangen werden mit „Flächengewicht jetzt“ in Laufmeter und Laufmeter in Schwarte umgerechnet. Bei einem Sortenwechsel die neue Sorte wählen oder ihre Werte eintragen (auch bei gleichem Flächengewicht ändern sich durch anderen Glättwerkdruck die Laufmeter je Stange): Die Korrektur aus dem letzten Wechsel wird mit der bisherigen Sorte gerechnet, der Drückpunkt mit der neuen.</p>
     </div>
     <div id="wvPane2" hidden>
     <div class="abh">Ein Tambour läuft</div>
@@ -1874,6 +1883,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.74', d: '2026-12-15', de: [
+      '<b>Wechselvorgang</b>, Sortenwechsel: alle <b>Werte der neuen Sorte</b> (Flächengewicht, Laufmeter, Stangen, Ø) – auch bei gleichem Flächengewicht, wenn durch anderen Glättwerkdruck mehr oder weniger Laufmeter je Stange anfallen. Anzeige der Laufmeter je Stange neu/bisher; neue Sorte speicherbar.'],
+    en: [
+      '<b>Reel change</b>, grade change: all <b>values of the new grade</b> (basis weight, running metres, sets, Ø) – also at the same basis weight when a different calender pressure gives more or fewer running metres per set. Shows running metres per set new/so far; new grade can be saved.'] },
   { v: '3.73', d: '2026-12-15', de: [
       '<b>Wechselvorgang</b>: <b>Sortenwechsel</b> – neue Sorte oder neues Flächengewicht wählen, die App zeigt den Drückpunkt für den nächsten Tambour und wie viel früher oder später als bisher gedrückt werden muss. Die Korrektur aus dem letzten Wechsel bleibt erhalten.',
       'Erklärung zum Flächengewicht im Wechselvorgang und in den Rechenwegen.'],
@@ -3116,8 +3129,9 @@ function wvFill() {
   $('wvSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
   $('wvSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
   $('wvNx').innerHTML = `<option value="">${L('Kein Sortenwechsel', 'No grade change')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
-  $('wvNx').value = all.some(r => String(r.i) === String(d.nx)) ? String(d.nx) : '';
-  const nr = $('wvNx').value !== '' ? state.xlms[+$('wvNx').value] : null; $('wvNxG').value = d.nxg ?? ''; $('wvNxG').placeholder = nr ? nr.g ?? '' : '';
+  const n = wvNxSt(), nxv = wvNext(); $('wvNx').value = all.some(r => String(r.i) === String(n.sel)) ? String(n.sel) : '';
+  for (const [id, k] of wvNxIds) { $(id).value = n[k] ?? ''; $(id).placeholder = k === 'g' ? (n.g0 || d.g || d.g0 || '') : d[k] ?? ''; }
+  $('wvNxSum').textContent = nxv ? xSum(nxv.g0, nxv.m, nxv.n0, nxv.d0, nxv.g) : L('kein Sortenwechsel', 'no grade change');
   for (const [id, k] of wvGIds.concat(wvIds)) $(id).value = d[k] ?? '';
   if (String(d.g ?? '').trim() === '') $('wvG').value = d.g0 ?? '';
   $('wvG').placeholder = d.g0 ?? '';
@@ -3136,11 +3150,19 @@ function wvBase(o) {                               // Sorte + Parameter → Umre
   const ok = K > 0 && H > 0 && g0 > 0 && M > 0 && d0 > H, p = ok ? M / n0 * g0 / g / (d0 * d0 - H * H) : NaN;
   return { d, H, K, ok, p, g, mOfS: sw => sw > 0 ? p * paperFor(c, sw) : 0, sOfM: m => schwForPaper(c, Math.max(0, m) / p, 0) };
 }
-function wvNext() {                                 // Werte der nächsten Sorte (Sortenwechsel) oder null = keine Änderung
-  const d = wvSt(), r = d.nx !== undefined && d.nx !== '' ? state.xlms[+d.nx] : null, gn = num(d.nxg);
-  if (r) return { g0: r.g, m: r.m, n0: r.n, d0: r.d, g: gn > 0 ? gn : r.g, name: String(r.s || '').trim() || L(`Sorte ${+d.nx + 1}`, `Grade ${+d.nx + 1}`) };
-  if (gn > 0) return { g0: d.g0, m: d.m, n0: d.n0, d0: d.d0, g: gn, name: '' };
-  return null;
+const wvNxIds = [['wvNxG0', 'g0'], ['wvNxM', 'm'], ['wvNxN0', 'n0'], ['wvNxD0', 'd0'], ['wvNxG', 'g']];
+const wvNxSt = () => {                              // Werte der nächsten Sorte (Sortenwechsel); alte Felder nx/nxg übernehmen
+  const d = wvSt();
+  if (!d.nxs) { d.nxs = { sel: d.nx ?? '', g: d.nxg ?? '' }; const r = d.nxs.sel !== '' ? state.xlms[+d.nxs.sel] : null; if (r) Object.assign(d.nxs, { g0: r.g ?? '', m: r.m ?? '', n0: r.n ?? '', d0: r.d ?? '' }); delete d.nx; delete d.nxg; }
+  return d.nxs;
+};
+function wvNext() {                                 // null = kein Sortenwechsel; sonst Sortenwerte, leere Felder von der bisherigen Sorte
+  const d = wvSt(), n = wvNxSt(), has = k => String(n[k] ?? '').trim() !== '';
+  if (!(n.sel !== '' && state.xlms[+n.sel]) && !wvNxIds.some(([, k]) => has(k))) return null;
+  const pick = k => has(k) ? n[k] : d[k];
+  const g0 = pick('g0'), g = has('g') ? n.g : has('g0') ? n.g0 : (num(d.g) > 0 ? d.g : d.g0);
+  const r = n.sel !== '' ? state.xlms[+n.sel] : null;
+  return { g0, m: pick('m'), n0: pick('n0'), d0: pick('d0'), g, name: r ? String(r.s || '').trim() || L(`Sorte ${+n.sel + 1}`, `Grade ${+n.sel + 1}`) : '' };
 }
 const wvNeed = () => L('Eisen-Ø und Hülsen-Ø in den Parametern eintragen und eine Sorte wählen (oder Flächengewicht, Laufmeter, Anzahl Stangen und Ø von Hand).', 'Enter the spool Ø and the core Ø in the parameters and choose a grade (or basis weight, running metres, number of sets and Ø by hand).');
 function wvCalc() { if ((wvSt().tab || '1') === '2') wvCalc2(); else wvCalc1(); }
@@ -3172,7 +3194,8 @@ function wvCalc1() {
     + `<tr><td>${L('Läuft während der Sequenz auf', 'Wound during the sequence')}</td><td>${mf(E)}<span class="sm">${L(`+ ${df(sZ - sTrue)} Schwarte`, `+ ${df(sZ - sTrue)} build-up`)}${Number.isFinite(run) ? ` · ${fmt(v, 0)} m/min × ${fmt(t, 0)} s` : L(' · aus dem letzten Wechsel', ' · from the last change')}</span></td></tr></table>`;
   if (nxv) {                                         // Vergleich: gleicher Ziel/Sequenz mit der bisherigen Sorte
     const mZo = mZof(old), mPo = mZo - E, sPo = mPo > 0 ? sOfM(mPo) - delta : NaN, dd = sP - sPo;
-    html += `<p class="hint">${L(`Sortenwechsel auf ${nxv.name ? nxv.name.replace(/</g, '&lt;') + ', ' : ''}${gf(nb.g)} g/m² (bisher ${gf(old.g)} g/m²).`, `Grade change to ${nxv.name ? nxv.name.replace(/</g, '&lt;') + ', ' : ''}${gf(nb.g)} g/m² (so far ${gf(old.g)} g/m²).`)}`
+    const D0 = num(d.d0), perN = nb.p * (D0 * D0 - H * H), perO = old.p * (D0 * D0 - H * H), nm = nxv.name ? nxv.name.replace(/</g, '&lt;') + ': ' : '';
+    html += `<p class="hint">${L(`Sortenwechsel auf ${nm}${gf(nb.g)} g/m², ${fmt(perN, 0)} m je Stange à Ø ${df(D0)} (bisher ${gf(old.g)} g/m², ${fmt(perO, 0)} m).`, `Grade change to ${nm}${gf(nb.g)} g/m², ${fmt(perN, 0)} m per set at Ø ${df(D0)} (so far ${gf(old.g)} g/m², ${fmt(perO, 0)} m).`)}`
       + (Number.isFinite(sPo) ? ' ' + L(`Mit der bisherigen Sorte wäre es bei ${df(sPo)} → ${Math.abs(dd) < 0.05 ? 'gleich.' : `<b>${df(Math.abs(dd))} ${dd < 0 ? 'früher' : 'später'}</b> drücken.`}`,
           `With the current grade it would be at ${df(sPo)} → ${Math.abs(dd) < 0.05 ? 'the same.' : `press <b>${df(Math.abs(dd))} ${dd < 0 ? 'earlier' : 'later'}</b>.`}`) : '') + '</p>';
   }
@@ -3216,8 +3239,17 @@ function wvCalc2() {
 }
 $('wvTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) wvTab(b.dataset.tab); });
 $('wvSel').addEventListener('change', e => wvPick(e.target.value));
-$('wvNx').addEventListener('change', e => { const d = wvSt(); d.nx = e.target.value; d.nxg = ''; localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc(); });
-$('wvNxG').addEventListener('input', e => { wvSt().nxg = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); wvCalc(); });
+$('wvNx').addEventListener('change', e => {
+  const n = wvNxSt(), i = e.target.value, r = state.xlms[+i]; n.sel = i;
+  if (i !== '' && r) Object.assign(n, { g0: r.g ?? '', m: r.m ?? '', n0: r.n ?? '', d0: r.d ?? '', g: r.g ?? '' });
+  else Object.assign(n, { g0: '', m: '', n0: '', d0: '', g: '' });
+  localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc();
+});
+for (const [id, k] of wvNxIds) $(id).addEventListener('input', e => {
+  wvNxSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  const x = wvNext(); $('wvNxSum').textContent = x ? xSum(x.g0, x.m, x.n0, x.d0, x.g) : L('kein Sortenwechsel', 'no grade change'); wvCalc();
+});
+$('wvNxSave').addEventListener('click', () => xSaveFrom(wvNxSt, 'wvNxSaveInfo', wvFill, wvCalc));
 for (const [id, k] of wvGIds) $(id).addEventListener('input', e => {
   const d = wvSt(); d[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
   if (k === 'g0') $('wvG').placeholder = e.target.value;
@@ -4661,7 +4693,8 @@ const I18N = {
 "Aufteilen auf Stangen": "Split into sets",
 "Sortenwechsel (nächster Tambour)": "Grade change (next reel)",
 "Neue Sorte": "New grade",
-"Flächengewicht neu (g/m²)": "New basis weight (g/m²)",
+"Werte der neuen Sorte": "Values of the new grade",
+"Gleiches Flächengewicht, aber anderer Glättwerkdruck? Dann ändern sich die Laufmeter je Stange – dafür die Laufmeter der neuen Sorte eintragen. Leere Felder nehmen den Wert der bisherigen Sorte.": "Same basis weight but different calender pressure? Then the running metres per set change – enter the running metres of the new grade. Empty fields take the value of the current grade.",
 "Wechselvorgang errechnen": "Reel change calculator",
 "Bei welcher Schwarte am Display der Tambourwechsel an der Aufrollung gestartet werden muss, damit der Tambour das Soll erreicht – mit Korrektur aus dem letzten Wechsel. Dazu ein Laufzeit-Rechner.": "At which build-up on the display the reel change at the reel-up has to be started so that the reel reaches the target – with correction from the last change. Plus a run time calculator.",
 "Wechselvorgang öffnen": "Open reel change",
@@ -4685,7 +4718,7 @@ const I18N = {
 "oder Laufmeter (m)": "or running metres (m)",
 "Laufzeit für": "Run time for",
 "Tamboure": "Reels",
-"Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern. Das Flächengewicht geht überall mit ein: Bei schwererem Papier passen weniger Meter auf dieselbe Fläche, die Schwarte wächst also schneller – Stangen werden mit „Flächengewicht jetzt“ in Laufmeter und Laufmeter in Schwarte umgerechnet. Bei einem Sortenwechsel die neue Sorte wählen (oder nur das neue Flächengewicht eintragen): Die Korrektur aus dem letzten Wechsel wird mit der bisherigen Sorte gerechnet, der Drückpunkt mit der neuen.": "All values as build-up, as on the display. The PM keeps running during the change sequence: speed × duration metres are still wound onto the reel after pressing. If a different build-up than wanted was reached at the last change, enter “pressed at” and “actually reached” – the deviation is taken into account next time as a correction of the display (without speed/duration: with the metres really wound). Spool Ø, core and winding factor from the parameters. The basis weight is part of every step: heavier paper puts fewer metres on the same area, so the build-up grows faster – sets are converted to running metres and running metres to build-up with the “Basis weight now”. For a grade change choose the new grade (or just enter the new basis weight): the correction from the last change is calculated with the current grade, the press point with the new one.",
+"Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern. Das Flächengewicht geht überall mit ein: Bei schwererem Papier passen weniger Meter auf dieselbe Fläche, die Schwarte wächst also schneller – Stangen werden mit „Flächengewicht jetzt“ in Laufmeter und Laufmeter in Schwarte umgerechnet. Bei einem Sortenwechsel die neue Sorte wählen oder ihre Werte eintragen (auch bei gleichem Flächengewicht ändern sich durch anderen Glättwerkdruck die Laufmeter je Stange): Die Korrektur aus dem letzten Wechsel wird mit der bisherigen Sorte gerechnet, der Drückpunkt mit der neuen.": "All values as build-up, as on the display. The PM keeps running during the change sequence: speed × duration metres are still wound onto the reel after pressing. If a different build-up than wanted was reached at the last change, enter “pressed at” and “actually reached” – the deviation is taken into account next time as a correction of the display (without speed/duration: with the metres really wound). Spool Ø, core and winding factor from the parameters. The basis weight is part of every step: heavier paper puts fewer metres on the same area, so the build-up grows faster – sets are converted to running metres and running metres to build-up with the “Basis weight now”. For a grade change choose the new grade or enter its values (even at the same basis weight a different calender pressure changes the running metres per set): the correction from the last change is calculated with the current grade, the press point with the new one.",
 "Aus Laufzeit und Größe eines Tambours (Schwarte oder Laufmeter) ergibt sich die PM-Geschwindigkeit; damit wird die Zeit für Stangen, Laufmeter oder mehrere Tamboure gerechnet. Ohne Größe wird die PM-Geschwindigkeit aus „Wechselpunkt“ genommen. Für Schwarte und Stangen wird die Sorte gebraucht.": "The run time and size of one reel (build-up or running metres) give the PM speed; with it the time for sets, running metres or several reels is calculated. Without a size, the PM speed from “change point” is used. The grade is needed for build-up and sets.",
 "Laufmeter eingeben → Schwarte, Schwarte eingeben → Laufmeter, oder Stangen und Ø eingeben → beides. Schwarte ab Eisen (Eisen-Ø und Wickelfaktor aus den Parametern), ohne Ausschuss und Klebestellen.": "Enter running metres → build-up, build-up → running metres, or sets and Ø → both. Build-up from the spool (spool Ø and winding factor from the parameters), without waste and splices.",
 "Fehler-Stange endet bei Ø": "Defect set ends at Ø",
