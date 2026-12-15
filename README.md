@@ -18,6 +18,7 @@ The app is a single HTML file with no dependencies, no build step and no framewo
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Terms](#terms)
 - [The calculation in brief](#the-calculation-in-brief)
@@ -30,6 +31,24 @@ The app is a single HTML file with no dependencies, no build step and no framewo
 - [License](#license)
 
 ---
+
+## Screenshots
+
+Phone view with made-up example values (tap an image to enlarge).
+
+<table>
+<tr>
+<td align="center" valign="top"><a href="docs/screenshots/en/main.png"><img src="docs/screenshots/en/main.png" width="200" alt="Main calculator: sets, waste, splice, required build-up"></a><br><sub>Main calculator: sets, waste, splice, required build-up</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/en/bot.png"><img src="docs/screenshots/en/bot.png" width="200" alt="Splice Bot: fewest splices, alternatives"></a><br><sub>Splice Bot: fewest splices, alternatives</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/en/kombi.png"><img src="docs/screenshots/en/kombi.png" width="200" alt="Combination width calculator"></a><br><sub>Combination width calculator</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/en/laufmeter.png"><img src="docs/screenshots/en/laufmeter.png" width="200" alt="Running metres calculator: basis weight tab"></a><br><sub>Running metres calculator: basis weight tab</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="docs/screenshots/en/knife.png"><img src="docs/screenshots/en/knife.png" width="200" alt="Winder tools: knife setting allowance"></a><br><sub>Winder tools: knife setting allowance</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/en/timer.png"><img src="docs/screenshots/en/timer.png" width="200" alt="Winder tools: set timer with extrapolation"></a><br><sub>Winder tools: set timer with extrapolation</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/en/params.png"><img src="docs/screenshots/en/params.png" width="200" alt="Parameters"></a><br><sub>Parameters</sub></td>
+</tr>
+</table>
 
 ## Features
 
@@ -163,6 +182,7 @@ manifest.json         PWA manifest (name, icons, colours)
 *.png / *.jpg         Icons and button graphics
 docs/CALCULATIONS.md  Detailed derivation of all calculations (English)
 docs/RECHENWEGE.md    The same in German
+docs/screenshots/     App screenshots (de/ and en/)
 android/              Android wrapper (WebView): manifest, MainActivity.java, icons, build.sh
 ```
 

@@ -18,6 +18,7 @@ Die App ist eine einzelne HTML-Datei ohne Abhängigkeiten, ohne Build-Schritt un
 
 ## Inhalt
 
+- [Screenshots](#screenshots)
 - [Funktionen](#funktionen)
 - [Begriffe](#begriffe)
 - [Kurzfassung der Rechnung](#kurzfassung-der-rechnung)
@@ -30,6 +31,24 @@ Die App ist eine einzelne HTML-Datei ohne Abhängigkeiten, ohne Build-Schritt un
 - [Lizenz](#lizenz)
 
 ---
+
+## Screenshots
+
+Handyansicht mit ausgedachten Beispielwerten (Bild antippen zum Vergrößern).
+
+<table>
+<tr>
+<td align="center" valign="top"><a href="docs/screenshots/de/main.png"><img src="docs/screenshots/de/main.png" width="200" alt="Hauptrechner: Stangen, Ausschuss, Klebestelle, benötigte Schwarte"></a><br><sub>Hauptrechner: Stangen, Ausschuss, Klebestelle, benötigte Schwarte</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/de/bot.png"><img src="docs/screenshots/de/bot.png" width="200" alt="Klebestellen-Bot: wenigste Klebestellen, Alternativen"></a><br><sub>Klebestellen-Bot: wenigste Klebestellen, Alternativen</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/de/kombi.png"><img src="docs/screenshots/de/kombi.png" width="200" alt="Kombibreite-Rechner"></a><br><sub>Kombibreite-Rechner</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/de/laufmeter.png"><img src="docs/screenshots/de/laufmeter.png" width="200" alt="Laufmeter-Rechner: Tab Flächengewicht"></a><br><sub>Laufmeter-Rechner: Tab Flächengewicht</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="docs/screenshots/de/knife.png"><img src="docs/screenshots/de/knife.png" width="200" alt="RSM Tools: Zugabe für Messereinstellungen"></a><br><sub>RSM Tools: Zugabe für Messereinstellungen</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/de/timer.png"><img src="docs/screenshots/de/timer.png" width="200" alt="RSM Tools: Stangen-Timer mit Hochrechnung"></a><br><sub>RSM Tools: Stangen-Timer mit Hochrechnung</sub></td>
+<td align="center" valign="top"><a href="docs/screenshots/de/params.png"><img src="docs/screenshots/de/params.png" width="200" alt="Parameter"></a><br><sub>Parameter</sub></td>
+</tr>
+</table>
 
 ## Funktionen
 
@@ -162,6 +181,7 @@ manifest.json     PWA-Manifest (Name, Icons, Farben)
 *.png / *.jpg     Icons und Button-Grafiken
 docs/RECHENWEGE.md    Ausführliche Herleitung aller Rechnungen (Deutsch)
 docs/CALCULATIONS.md  Dasselbe auf Englisch
+docs/screenshots/     Screenshots der App (de/ und en/)
 android/          Android-Hülle (WebView): Manifest, MainActivity.java, Icons, build.sh
 ```
 
