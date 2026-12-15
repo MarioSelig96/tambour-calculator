@@ -401,7 +401,10 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   .stpill.done { color: var(--ok); }
   .stpill.paused small { color: var(--warn); }
   #kfRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
-  #rsmTab { grid-template-columns: 1fr 1fr 1fr; } #rsmTab button { font-size: .85rem; }
+  #rsmTab, #lmTab { grid-template-columns: 1fr 1fr 1fr; } #rsmTab button, #lmTab button { font-size: .85rem; }
+  #fePlan td { vertical-align: middle; } #fePlan input { width: 100px; padding: 6px 8px; font-size: .95rem; }
+  #fePlan tr.fedef td:first-child b { color: var(--warn); } #fePlan tr.fedone td { opacity: .7; }
+  #feOut .feok { color: var(--ok); } #feOut .febad { color: var(--warn); }
   #mzRows .row, #mzTabRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
   .mztab { margin-top: 12px; } .mztab > summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 4px 0; }
   #mzOut table { margin-top: 10px; } #mzOut td:not(:first-child), #mzOut th:not(:first-child) { text-align: right; white-space: nowrap; }
@@ -966,6 +969,33 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <div class="seg" id="lmTab" role="tablist" style="margin:0 0 4px">
       <button type="button" data-tab="1" role="tab">Laufmeter ↔ Ø</button>
       <button type="button" data-tab="2" role="tab">Flächengewicht</button>
+      <button type="button" data-tab="3" role="tab">Fehlerstelle</button>
+    </div>
+    <div id="lmPane3" hidden>
+      <div class="abh">Sorte</div>
+      <div class="grid2">
+        <div style="grid-column:1/-1"><label for="feSel">Sorte</label><select id="feSel"></select></div>
+        <div><label for="feG0">Flächengewicht (g/m²)</label><input id="feG0" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="feM">Laufmeter (m)</label><input id="feM" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="feN0">Anzahl Stangen</label><input id="feN0" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
+        <div><label for="feD0">bei Ø <span class="unit u"></span></label><input id="feD0" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="feG">Flächengewicht jetzt (g/m²)</label><input id="feG" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div class="abh">Tambour</div>
+      <div class="seg" id="feSrc" style="margin:0 0 10px">
+        <button type="button" data-src="m">Laufmeter</button>
+        <button type="button" data-src="s">Schwarte</button>
+      </div>
+      <div class="grid2">
+        <div id="feTmBox"><label for="feTm">Laufmeter Tambour (m)</label><input id="feTm" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div id="feTsBox" hidden><label for="feTs">Tambourschwarte <span class="unit u"></span></label><input id="feTs" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="feX">Fehler bei Laufmeter (m)</label><input id="feX" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="feRk">Max. Rest im Kern (Schwarte) <span class="unit u"></span></label><input id="feRk" type="number" inputmode="decimal" step="any" min="0" placeholder="beliebig"></div>
+        <div><label for="feSoll">Soll-Ø Stangen <span class="unit u"></span></label><input id="feSoll" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="feAlts">Angezeigte Fahrweisen</label><input id="feAlts" type="number" inputmode="numeric" step="1" min="1" max="10" placeholder="3"></div>
+      </div>
+      <div id="feOut"></div>
+      <p class="hint" style="margin-bottom:0">Der Tambour ist schon gewickelt, der Fehler (z. B. Loch) liegt bei bekannten Laufmetern ab dem Eisen. Gesucht ist, wie groß jede Stange gefahren wird, damit der Fehler genau in einen Stangenwechsel fällt – möglichst in der Mitte zwischen Min und Max (Soll −5 cm bis +5 mm), damit Schwankungen der Laufmeter nicht stören –, und die letzte Stange möglichst auf Soll landet. Die Stange mit dem Fehler wird beendet, wenn auf dem Tambour noch so viele Meter sind, wie der Fehler vom Eisen entfernt ist. Nach jeder fertigen Stange den Rest auf dem Tambour (m) eintragen: Die übrigen Stangen werden neu berechnet und es wird angezeigt, ob der Plan noch aufgeht.</p>
     </div>
     <div id="lmPane2" hidden>
       <div class="abh">Bekannt</div>
@@ -1009,14 +1039,6 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     </div>
     <table id="lmRes" style="margin-top:12px"></table>
     <p class="hint" id="lmInfo"></p>
-    <div class="abh">Fehlerstelle (z. B. Loch)</div>
-    <div class="grid2">
-      <div><label for="lmErr">Fehler bei Laufmeter (m)</label><input id="lmErr" type="number" inputmode="decimal" step="any" min="0"></div>
-      <div><label for="lmSoll">Soll-Ø Stangen <span class="unit u"></span></label><input id="lmSoll" type="number" inputmode="decimal" step="any" min="0"></div>
-    </div>
-    <table id="lmErrRes" style="margin-top:12px"></table>
-    <p class="hint" id="lmErrInfo"></p>
-    <p class="hint">Laufmeter des Fehlers ab Tambourbeginn (am Eisen), wie an der PM gezählt. Beim Abwickeln kommt der Tambour von außen: Der Fehler liegt so viele Meter vom Anfang entfernt, wie nach ihm noch aufgewickelt wird. Die Wechselgröße wird so gewählt, dass die Stange mit dem Fehler beim Erreichen der Fehlerstelle im Toleranzbereich (Soll −5 cm bis +5 mm) liegt – am liebsten in der Mitte. Dann wird die Stange dort beendet, statt zu kleben. Alle Stangen davor auf Soll.</p>
     <p class="hint" style="margin-bottom:0">Laufmeter = Stangen × (Ø² − Hülse²), Hülsen-Ø aus den Parametern. Gilt für dasselbe Papier (gleiche Dicke).</p>
     </div>
     <div class="dlg-actions">
@@ -1705,6 +1727,16 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.68', d: '2026-12-15', de: [
+      '<b>Laufmeter-Rechner</b>: neuer Tab <b>Fehlerstelle</b> für einen schon gewickelten Tambour – Sorte wählen (oder von Hand), Laufmeter oder Schwarte des Tambours, Fehler bei Laufmeter und Soll-Ø eingeben. Die App zeigt mehrere <b>Fahrweisen</b> (Anzahl einstellbar): wie groß jede Stange gefahren wird, damit der Fehler im Stangenwechsel liegt – möglichst in der Mitte zwischen Min und Max – und wie groß die letzte Stange ungefähr wird.',
+      'Nach jeder fertigen Stange den <b>Rest auf dem Tambour</b> eintragen: Die übrigen Stangen werden neu berechnet, die App zeigt den tatsächlichen Ø und ob der Plan noch aufgeht.',
+      'Reicht das Papier nach dem Fehler nicht für eine weitere Stange, laufen die Stangen danach so groß wie erlaubt (Max) und der Rest bleibt im Kern, statt eine kleine Reststange zu wickeln. Mit <b>Max. Rest im Kern</b> (Schwarte) legst du fest, wie viel höchstens auf dem Eisen bleiben darf – die App lässt so wenig wie möglich übrig. Liegt der Fehler innerhalb dieses Rests, darf er auch ganz im Kern bleiben.',
+      'Der alte Fehlerstellen-Rechner (Wechselgröße an der PM) unten im 1. Tab ist entfallen.'],
+    en: [
+      '<b>Running metres calculator</b>: new tab <b>Defect</b> for a reel that is already wound – choose a grade (or enter by hand), enter the reel running metres or build-up, the defect position and the target Ø. The app shows several <b>ways of running</b> (number adjustable): how large to run each set so that the defect lands at a set change – ideally in the middle between min. and max. – and roughly how large the last set will be.',
+      'After each finished set, enter the <b>metres left on the reel</b>: the remaining sets are recalculated, the app shows the actual Ø and whether the plan still works.',
+      'If the paper after the defect is not enough for another set, the sets after it run as large as allowed (max.) and the rest stays in the core instead of winding a small remainder set. With <b>Max. rest in the core</b> (build-up) you set how much may stay on the spool at most – the app leaves as little as possible. If the defect lies within this rest, it may also stay in the core.',
+      'The old defect calculator (change size at the PM) at the bottom of the 1st tab has been removed.'] },
   { v: '3.65', d: '2026-12-14', de: [
       '<b>Laufmeter-Rechner</b>: neuer Tab <b>Flächengewicht</b> – Sorte wählen (oder Werte von Hand eingeben) und ausrechnen, wie viele Meter eine beliebige Anzahl Stangen mit einem Ø braucht, auch bei einem anderen Flächengewicht. Mit <b>Als Sorte speichern</b> landen die Werte unter einem Namen in den Extraeinstellungen.'],
     en: [
@@ -2701,7 +2733,7 @@ parTab('1');
 
 // ---------- Laufmeter-Rechner ----------
 // Laufmeter von n Stangen ∝ n · (Ø² − Hülse²), bei gleichem Papier; Hülse aus den Parametern
-const lmDlg = $('lmDlg'), lmIds = ['lmRefN', 'lmRefD', 'lmRefM', 'lmN', 'lmD', 'lmErr', 'lmSoll'];
+const lmDlg = $('lmDlg'), lmIds = ['lmRefN', 'lmRefD', 'lmRefM', 'lmN', 'lmD'];
 const lmSrc = () => (state.lm || {}).src === 'x' ? 'x' : 'own';
 function lmSrcUi() {
   const x = lmSrc() === 'x';
@@ -2719,7 +2751,7 @@ function lmCalc() {
     if (r && r.d > 0) { rN = 1; rD = r.d; rM = x.m; } else { rN = NaN; }
   }
   const n = n0 >= 1 ? Math.floor(n0) : 1;
-  res.innerHTML = ''; info.textContent = ''; $('lmErrRes').innerHTML = ''; $('lmErrInfo').textContent = '';
+  res.innerHTML = ''; info.textContent = '';
   if (!(H > 0)) { info.textContent = L('Hülsen-Ø in den Parametern eintragen.', 'Enter the core Ø in the parameters.'); return; }
   if (!(rN >= 1) || !(rD > H) || !(rM > 0)) { if (lmSrc() === 'x' && !(rN >= 1)) { res.innerHTML = ''; return; } info.textContent = L(`Stangen, Ø und Laufmeter eingeben (Hülse ${fmt(H)} ${u}).`, `Enter sets, Ø and running metres (core ${fmt(H)} ${u}).`); return; }
   const per = rM / (Math.floor(rN) * (rD * rD - H * H));   // Meter je Stange und Flächeneinheit
@@ -2731,44 +2763,15 @@ function lmCalc() {
   const st = unitScale(), cm = (meters(1, rD + st) - meters(1, rD - st)) / 2;   // ±1 cm in der eingestellten Einheit
   rows.push([L(`± 1 cm Ø je Stange bei ${fmt(rD)} ${u}`, `± 1 cm Ø per set at ${fmt(rD)} ${u}`), `≈ ${mf(cm)}`, `1 mm ≈ ${mf(cm / 10)}`]);
   res.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}${r[2] ? `<span class="sm">${r[2]}</span>` : ''}</td></tr>`).join('');
-  lmErrCalc(per, H, u);
   if (d > H && typeof histQueue === 'function') histQueue('lm');
-}
-// Fehlerstelle: Wechselgröße so wählen, dass der Fehler in einer Stange zwischen Min und Max liegt (möglichst Mitte)
-function lmErrCalc(per, H, u) {
-  const X = num($('lmErr').value), D = num($('lmSoll').value), out = $('lmErrRes'), info = $('lmErrInfo');
-  const k = unitScale();
-  if (!(X > 0) || !(D > H)) { if ($('lmErr').value) info.textContent = L('Soll-Ø der Stangen eingeben.', 'Enter the target Ø of the sets.'); return; }
-  const mn = Math.max(D - tolerance(), H + 1e-6), mx = D + 0.5 * k;   // Toleranz wie überall: Soll −5 cm … +5 mm
-  const mid = (mn + mx) / 2, len = x => per * (x * x - H * H);
-  const S = len(D), oMin = len(mn), oMax = len(mx), oMid = len(mid);
-  const K = num(state.kern), F = Number.isFinite(num(state.faktor)) ? num(state.faktor) : 1, hasK = K > 0;
-  const schw = T => schwForPaper({ K, F }, T / per, 0);           // Laufmeter → Tambourschwarte (Papierfläche T/per)
-  const Tmax = num(state.tambMax), sMax = hasK && Tmax > 0 ? (Tmax - K) / 2 : Infinity;
-  const opts = [];
-  for (let j = 0; j < 12; j++) {
-    const o = { j, lo: X + j * S + oMin, id: X + j * S + oMid, hi: X + j * S + oMax };
-    if (hasK && schw(o.lo) > sMax) break;
-    opts.push(o);
-  }
-  if (!opts.length) { info.textContent = L('Kein Wechsel unter dem max. Tambour-Ø möglich.', 'No change possible below the max. reel Ø.'); return; }
-  const mf = x => `${fmt(x, 0)} m`, sf = T => hasK ? `${fmt(schw(T))} ${u}` : mf(T);
-  out.innerHTML = opts.slice(0, 6).map(o => {
-    const where = L(`Fehler in Stange ${o.j + 1} bei Ø ≈ ${fmt(mid)} ${u}`, `defect in set ${o.j + 1} at Ø ≈ ${fmt(mid)} ${u}`);
-    const range = hasK ? L(`möglich ${sf(o.lo)} – ${sf(o.hi)} · ${mf(o.id)}`, `possible ${sf(o.lo)} – ${sf(o.hi)} · ${mf(o.id)}`) : L(`möglich ${mf(o.lo)} – ${mf(o.hi)}`, `possible ${mf(o.lo)} – ${mf(o.hi)}`);
-    return `<tr><td>${L('Wechseln bei', 'Change at')} <b>${sf(o.id)}</b><span class="sm">${where}</span></td><td>${o.j} ${L(o.j === 1 ? 'Stange' : 'Stangen', o.j === 1 ? 'set' : 'sets')} ${L('davor', 'before')}<span class="sm">${range}</span></td></tr>`;
-  }).join('');
-  const spiel = len(mx) - len(mn);
-  info.textContent = (hasK ? '' : L('Eisen-Ø in den Parametern eintragen, dann kommt die Wechselgröße als Schwarte. ', 'Enter the spool Ø in the parameters to get the change size as build-up. '))
-    + L(`Spielraum je Möglichkeit: ${mf(spiel)} (Ø ${fmt(mn)} – ${fmt(mx)} ${u}).`, `Margin per option: ${mf(spiel)} (Ø ${fmt(mn)} – ${fmt(mx)} ${u}).`);
 }
 $('lmBtn').addEventListener('click', () => {
   const st = state.lm || {};
-  for (const id of lmIds) $(id).value = st[id] ?? (id === 'lmRefN' || id === 'lmN' ? '1' : id === 'lmSoll' ? (state.abSoll || state.oSoll || state.sSoll || '') : '');
+  for (const id of lmIds) $(id).value = st[id] ?? (id === 'lmRefN' || id === 'lmN' ? '1' : '');
   document.querySelectorAll('.u').forEach(s => s.textContent = state.einheit ? `(${state.einheit})` : '');
   lmDlg.classList.add('on'); lmSrcUi();
-  lmTab((state.lm || {}).tab === '2' ? '2' : '1');
-  if ((state.lm || {}).tab !== '2' && lmSrc() === 'own' && !$('lmRefD').value) $('lmRefD').focus();
+  lmTab(['2', '3'].includes((state.lm || {}).tab) ? state.lm.tab : '1');
+  if (!['2', '3'].includes((state.lm || {}).tab) && lmSrc() === 'own' && !$('lmRefD').value) $('lmRefD').focus();
 });
 for (const id of lmIds) $(id).addEventListener('input', () => {
   state.lm = state.lm || {}; state.lm[id] = $(id).value;
@@ -2782,8 +2785,8 @@ const fwSt = () => { state.lm = state.lm || {}; return state.lm.fw = state.lm.fw
 function lmTab(t) {
   state.lm = state.lm || {}; state.lm.tab = t; localStorage.setItem(KEY, JSON.stringify(state));
   $('lmTab').querySelectorAll('button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  $('lmPane1').hidden = t === '2'; $('lmPane2').hidden = t !== '2';
-  if (t === '2') { fwFill(); fwCalc(); } else lmCalc();
+  $('lmPane1').hidden = t !== '1'; $('lmPane2').hidden = t !== '2'; $('lmPane3').hidden = t !== '3';
+  if (t === '2') { fwFill(); fwCalc(); } else if (t === '3') { feFill(); feCalc(); } else lmCalc();
 }
 function fwFill() {                              // Sorten-Auswahl + Felder aus dem Speicher
   const d = fwSt(), all = xList();
@@ -2822,6 +2825,188 @@ for (const [id, k] of fwIds) $(id).addEventListener('input', e => {
   fwSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
   if (k === 'g0') $('fwG').placeholder = e.target.value;
   fwCalc();
+});
+// ---------- Laufmeter-Rechner Tab 3: Fehlerstelle – Fahrweise für einen gewickelten Tambour ----------
+// Fehler bei X m ab Eisen; abgewickelt wird von außen: vor dem Fehler liegen T − X m, danach X m.
+// Stangen vor dem Fehler: alle bis auf die letzte gleich groß, die letzte endet am Fehler (Ziel: Mitte Min…Max).
+// Stangen danach: alle bis auf die letzte gleich groß, die letzte möglichst auf Soll.
+const feIds = [['feG0', 'g0'], ['feM', 'm'], ['feN0', 'n0'], ['feD0', 'd0'], ['feG', 'g'], ['feTm', 'tm'], ['feTs', 'ts'], ['feX', 'x'], ['feSoll', 'soll'], ['feAlts', 'alts'], ['feRk', 'rk']];
+const feSt = () => { state.lm = state.lm || {}; const d = state.lm.fe = state.lm.fe || {}; if (!d.ist || typeof d.ist !== 'object') d.ist = {}; return d; };
+const feSrc = () => feSt().src === 's' ? 's' : 'm';
+function feFill() {
+  const d = feSt(), all = xList();
+  if (d.sel === undefined) { const r = all.find(x => num(x.d) > 0), o = r && state.xlms[r.i]; if (o) { d.sel = String(r.i); d.g0 = o.g ?? ''; d.m = o.m ?? ''; d.n0 = o.n ?? ''; d.d0 = o.d ?? ''; } else d.sel = ''; }
+  if (d.soll === undefined) d.soll = (state.lm || {}).lmSoll || state.abSoll || state.oSoll || '';
+  $('feSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
+  $('feSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
+  for (const [id, k] of feIds) $(id).value = d[k] ?? '';
+  $('feG').placeholder = $('feG0').value || '';
+  $('feSrc').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.src === feSrc()));
+  $('feTmBox').hidden = feSrc() === 's'; $('feTsBox').hidden = feSrc() !== 's';
+}
+function fePick(i) {
+  const d = feSt(); d.sel = i;
+  const r = state.xlms[+i];
+  if (i !== '' && r) { d.g0 = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
+  localStorage.setItem(KEY, JSON.stringify(state)); feFill(); feCalc();
+}
+function feCalc() {
+  const d = feSt(), out = $('feOut'), u = state.einheit || '', k = unitScale();
+  const H = num(state.huelse), K = num(state.kern), F = Number.isFinite(num(state.faktor)) ? num(state.faktor) : 1;
+  const msg = t => { out.innerHTML = `<p class="hint">${t}</p>`; };
+  if (!(H > 0)) return msg(L('Hülsen-Ø in den Parametern eintragen.', 'Enter the core Ø in the parameters.'));
+  const g0 = num(d.g0), M = num(d.m), n0 = Math.max(1, Math.round(num(d.n0) || 1)), d0 = num(d.d0), g = num(d.g) > 0 ? num(d.g) : g0;
+  if (!(g0 > 0) || !(M > 0) || !(d0 > H)) return msg(L(`Sorte wählen oder Flächengewicht, Laufmeter, Anzahl Stangen und Ø von Hand eingeben (Ø größer als die Hülse ${fmt(H)} ${u}).`, `Choose a grade or enter basis weight, running metres, number of sets and Ø by hand (Ø larger than the core ${fmt(H)} ${u}).`));
+  const p = M / n0 * g0 / g / (d0 * d0 - H * H);                 // Meter je Stange und Einheit (Ø² − Hülse²)
+  const len = x => p * (x * x - H * H), dOf = m => Math.sqrt(m / p + H * H);
+  let T;
+  if (feSrc() === 's') {
+    if (!(K > 0)) return msg(L('Eisen-Ø in den Parametern eintragen.', 'Enter the spool Ø in the parameters.'));
+    T = num(d.ts) > 0 ? p * paperFor({ K, F, L: 0 }, num(d.ts)) : NaN;
+  } else T = num(d.tm);
+  const X = num(d.x), D = num(d.soll);
+  if (!(T > 0) || !(X > 0) || !(D > 0)) return msg(L(`${feSrc() === 's' ? 'Tambourschwarte' : 'Laufmeter des Tambours'}, Fehler bei Laufmeter und Soll-Ø eingeben.`, `Enter the reel ${feSrc() === 's' ? 'build-up' : 'running metres'}, the defect position and the target Ø.`));
+  if (X >= T) return msg(L(`Der Fehler (${fmt(X, 0)} m) liegt nicht im Tambour (${fmt(T, 0)} m).`, `The defect (${fmt(X, 0)} m) is not within the reel (${fmt(T, 0)} m).`));
+  const rk = Math.max(0, num(d.rk) || 0);
+  if (rk > 0 && !(K > 0)) return msg(L('Für „Max. Rest im Kern“ den Eisen-Ø in den Parametern eintragen.', 'For “max. rest in the core” enter the spool Ø in the parameters.'));
+  const Mmax = rk > 0 ? Math.min(T, p * paperFor({ K, F, L: 0 }, rk)) : Infinity;   // so viel darf höchstens im Kern bleiben (leer = beliebig)
+  const coreOk = rk > 0 && X <= Mmax + 1e-6;                                // Fehler darf im Kern bleiben
+  const mn = Math.max(D - tolerance(), H + 1e-6), mx = D + 0.5 * k, mid = (mn + mx) / 2, half = (mx - mn) / 2, dn = Math.max(D - mn, 1e-9);
+  if (!(D > H)) return msg(L('Soll-Ø ist zu klein für die Hülse.', 'Target Ø is too small for the core.'));
+  const rs = 0.1 * k, lo = Math.ceil(mn / rs - 1e-9) * rs, hi = Math.floor(mx / rs + 1e-9) * rs;
+  const roundIn = x => Math.min(hi, Math.max(lo, Math.round(x / rs) * rs));
+  const inTol = x => x >= mn - 1e-6 && x <= mx + 1e-6;
+  const seg = (Mt, n, tgt) => {                                   // n Stangen auf Mt Metern, die letzte nimmt den Rest (Ziel tgt)
+    if (n === 1) return { n, dp: null, last: Mt, dl: dOf(Mt) };
+    const rest = Mt - len(tgt), dp = roundIn(rest > 0 ? dOf(rest / (n - 1)) : mn), last = Mt - (n - 1) * len(dp);
+    return { n, dp, last, dl: last > 0 ? dOf(last) : NaN };
+  };
+  const eqSeg = (Mt, n) => { const x = dOf(Mt / n); return { n, dp: n > 1 ? x : null, last: Mt / n, dl: x }; };   // alle gleich groß
+  const nMax = Mt => Math.min(80, Math.floor(Mt / len(mn)) + 1);
+  const candA = Rb => { const r = []; for (let n = 1; n <= nMax(Rb); n++) { const s = seg(Rb, n, mid); if (inTol(s.dl)) { s.sc = Math.abs(s.dl - mid) / half + (s.dp ? 0.5 * Math.abs(s.dp - D) / dn : 0); r.push(s); } } return r.sort((a, b) => a.sc - b.sc); };
+  const bSeg = (Mt, n, budget = Infinity) => {
+    const s = seg(Mt, n, D);
+    if (!(s.dl > mx + 1e-6)) return s;
+    const cap = Mt - n * len(hi);                                 // alle auf Max: so wenig Rest im Kern wie möglich
+    return cap >= 0 && cap <= budget + 1e-6 ? { n, dp: n > 1 ? hi : null, last: len(hi), dl: hi, cap } : null;
+  };
+  const candB = (Xr, budget = Mmax) => { const r = []; for (let n = 1; n <= nMax(Xr); n++) { const s = bSeg(Xr, n, budget); if (!s || !(s.last > 0)) continue;
+    if (s.cap !== undefined) { s.sc = 0.5 + 4 * s.cap / len(D) + 0.5 * Math.abs(hi - D) / dn; r.push(s); continue; }
+    s.short = s.dl < mn - 1e-6; s.sc = (s.short ? 1 + 2 * (1 - s.last / len(D)) : Math.abs(s.dl - D) / dn) + (s.dp ? 0.5 * Math.abs(s.dp - D) / dn : 0); r.push(s); } return r.sort((a, b) => a.sc - b.sc); };
+  const R = T - X, A = candA(R), B = candB(X);
+  const outTxt = a => a.dl < mn ? L(`${fmt(mn - a.dl)} ${u} unter Min`, `${fmt(mn - a.dl)} ${u} below min.`) : L(`${fmt(a.dl - mx)} ${u} über Max`, `${fmt(a.dl - mx)} ${u} above max.`);
+  if (!A.length && R >= len(mn)) {                                // Lücke: keine Anzahl passt genau → am nächsten an der Toleranz
+    for (let n = 1; n <= nMax(R) + 1; n++) { const t = eqSeg(R, n); if (!Number.isFinite(t.dl)) continue; t.out = true; t.sc = 10 + (t.dl < mn ? mn - t.dl : t.dl - mx) / half; A.push(t); }
+    A.sort((a, b) => a.sc - b.sc);
+  }
+  if (!A.length && !coreOk) return msg(R < len(mn)
+    ? L(`Der Fehler liegt nur ${fmt(R, 0)} m unter der Oberfläche – schon die erste Stange erreicht dort den Min-Ø ${fmt(mn)} ${u} nicht (${fmt(len(mn), 0)} m). Fehler herausschneiden oder kleben.`, `The defect is only ${fmt(R, 0)} m below the surface – even the first set does not reach the min. Ø ${fmt(mn)} ${u} there (${fmt(len(mn), 0)} m). Cut out or splice the defect.`)
+    : L('Keine Fahrweise bringt den Fehler in einen Stangenwechsel innerhalb der Toleranz.', 'No way of running puts the defect at a set change within the tolerance.'));
+  if (!B.length && !coreOk) return msg(L('Nach dem Fehler lässt sich keine Stange planen.', 'No set can be planned after the defect.'));
+  const nAlt = Math.max(1, Math.min(10, Math.floor(num(d.alts)) || 3));
+  const combos = [];
+  for (const a of A.slice(0, nAlt)) for (const b of B.slice(0, nAlt)) combos.push({ a, b, sc: a.sc + b.sc, key: a.n + '-' + b.n });
+  if (coreOk && T - X > 0) { const ca = { n: 0, sc: 0, core: true };   // Fehler bleibt im Kern (darf, weil er innerhalb des max. Rests liegt)
+    for (const b of candB(T - X, Mmax - X).slice(0, nAlt)) combos.push({ a: ca, b, sc: 0.5 + 4 * X / len(D) + b.sc, key: 'k-' + b.n }); }
+  if (!combos.length) return msg(L('Keine Fahrweise gefunden.', 'No way of running found.'));
+  combos.sort((x, y) => x.sc - y.sc); combos.length = Math.min(combos.length, nAlt);
+  let pi = combos.findIndex(c => c.key === d.pick); if (pi < 0) pi = 0;
+  const c = combos[pi], mf = x => `${fmt(x, 0)} m`, df = x => `${fmt(x)} ${u}`;
+  const stg = n => `${n} ${L(n === 1 ? 'Stange' : 'Stangen', n === 1 ? 'set' : 'sets')}`;
+  const restOf = o => (o.a.core ? X : 0) + (o.b.cap || 0);
+  const coreTxt = m => mf(m) + (K > 0 ? ` ≈ ${df(schwForPaper({ K, F }, m / p, 0))}` : '');
+  let html = (c.a.out ? `<p class="hint"><b class="febad">${L('Keine Anzahl Stangen bringt den Fehler genau in die Toleranz.', 'No number of sets puts the defect exactly within the tolerance.')}</b> ${L('Angezeigt wird, was am nächsten dran ist – oder Fehler herausschneiden bzw. kleben.', 'Shown is the closest option – or cut out / splice the defect.')}</p>` : '') + `<div class="abh">${L('Fahrweisen', 'Ways of running')}</div><div class="abopts alts">` + combos.map((o, i) =>
+    `<button type="button" data-fe="${o.key}" class="${i === pi ? 'on' : ''}"><b>${i === 0 ? 'Optimal' : L(i + '. Alternative', 'Alternative ' + i)}</b>`
+    + (o.a.core ? L(`Fehler bleibt im Kern · ${stg(o.b.n)}${o.b.dp ? ` à ${df(o.b.dp)}` : ''}`, `defect stays in the core · ${stg(o.b.n)}${o.b.dp ? ` at ${df(o.b.dp)}` : ''}`)
+      : L(`${stg(o.a.n)} vor dem Fehler${o.a.dp ? ` à ${df(o.a.dp)}` : ''} · Fehler bei Ø ${df(o.a.dl)}`, `${stg(o.a.n)} before the defect${o.a.dp ? ` at ${df(o.a.dp)}` : ''} · defect at Ø ${df(o.a.dl)}`) + (o.a.out ? ` <span class="febad">(${outTxt(o.a)})</span>` : ''))
+    + `<span class="sm">${o.a.core ? L(`letzte ≈ ${df(o.b.dl)}${o.b.short ? ' (unter Min)' : ''}`, `last ≈ ${df(o.b.dl)}${o.b.short ? ' (below min.)' : ''}`) + `${o.b.cap !== undefined ? L(' (Max)', ' (max.)') : ''}${restOf(o) > 0.5 ? L(` · Rest im Kern ${coreTxt(restOf(o))}`, ` · rest in the core ${coreTxt(restOf(o))}`) : ''}`
+      : !o.b.n ? L('danach keine Stange – der Rest bleibt im Kern', 'no set after it – the rest stays in the core')
+      : L(`danach ${stg(o.b.n)}${o.b.dp ? ` à ${df(o.b.dp)}` : ''} · letzte ≈ ${df(o.b.dl)}${o.b.short ? ' (unter Min)' : ''}`, `then ${stg(o.b.n)}${o.b.dp ? ` at ${df(o.b.dp)}` : ''} · last ≈ ${df(o.b.dl)}${o.b.short ? ' (below min.)' : ''}`) + `${o.b.cap !== undefined ? L(' (Max)', ' (max.)') : ''}${restOf(o) > 0.5 ? L(` · Rest im Kern ${coreTxt(restOf(o))}`, ` · rest in the core ${coreTxt(restOf(o))}`) : ''}`}</span></button>`).join('') + '</div>';
+  // Im Kern lassen: Vorschläge
+  if (K > 0 && !coreOk) {
+    const tips = [], sDef = schwForPaper({ K, F }, X / p, 0), rnd = x => Math.ceil(x * 10 - 1e-9) / 10;
+    tips.push([rnd(sDef + 0.5 * k), L(`Der Fehler liegt bei Schwarte ≈ ${df(sDef)}. Darf mindestens ${df(rnd(sDef + 0.5 * k))} im Kern bleiben (mit 5 mm Sicherheit, ${mf(p * paperFor({ K, F, L: 0 }, rnd(sDef + 0.5 * k)))}), darf er im Kern bleiben und wird nicht abgewickelt.`, `The defect is at a build-up of ≈ ${df(sDef)}. If at least ${df(rnd(sDef + 0.5 * k))} may stay in the core (with 5 mm margin, ${mf(p * paperFor({ K, F, L: 0 }, rnd(sDef + 0.5 * k)))}), it can stay there and is not unwound.`)]);
+    if (tips.length) html += `<div class="abh">${L('Rest im Kern', 'Rest in the core')}</div>` + tips.map(t => `<p class="hint" style="margin:0 0 6px">${t[1]} <button type="button" class="btn" data-rk="${t[0]}" style="padding:4px 10px;font-size:.85rem">${L('Übernehmen', 'Apply')}</button></p>`).join('');
+  }
+  // Plan als Liste; Ist-Rest nach einer Stange → übrige Stangen neu
+  const rowsOf = (sa, sb, from) => {
+    const r = [];
+    if (sa) for (let i = 1; i <= sa.n; i++) r.push({ dia: i < sa.n ? sa.dp : sa.dl, m: i < sa.n ? len(sa.dp) : sa.last, def: i === sa.n });
+    for (let i = 1; i <= sb.n; i++) r.push({ dia: i < sb.n ? sb.dp : sb.dl, m: i < sb.n ? len(sb.dp) : sb.last, last: i === sb.n, short: i === sb.n && sb.short, cap: i === sb.n && sb.cap !== undefined });
+    let rem = from; r.forEach(x => { rem -= x.m; x.rem = Math.max(0, rem); });
+    return r;
+  };
+  let plan = rowsOf(c.a, c.b, T);
+  const total = plan.length, exp = plan.map(x => x.rem);
+  let done = 0, ist = NaN;
+  for (let i = total; i >= 1; i--) { const v = num(d.ist[i]); if (String(d.ist[i] ?? '').trim() !== '' && v >= 0) { done = i; ist = v; break; } }
+  let status = '';
+  if (done) {
+    const diff = ist - exp[done - 1], dtxt = Math.abs(diff) < 0.5 ? L('genau wie geplant', 'exactly as planned') : L(`${fmt(Math.abs(diff), 0)} m ${diff > 0 ? 'mehr' : 'weniger'} als geplant`, `${fmt(Math.abs(diff), 0)} m ${diff > 0 ? 'more' : 'less'} than planned`);
+    let ok = true, note = '';
+    if (done < c.a.n) {                                           // noch vor dem Fehler
+      const Rb = ist - X, left = c.a.n - done;
+      let sa = Rb > 0 ? seg(Rb, left, mid) : null;
+      if (!sa || !inTol(sa.dl)) {
+        ok = false; const alt = Rb > 0 ? candA(Rb)[0] : null;
+        if (alt) { sa = alt; note = alt.n === left ? '' : L(` Besser jetzt: noch ${stg(alt.n)} bis zum Fehler.`, ` Better now: ${stg(alt.n)} more up to the defect.`); }
+        else if (Rb > 0) {                                        // nichts mehr in Toleranz: am nächsten dran
+          let bestS = null, bd = Infinity;
+          for (let m = 1; m <= nMax(Rb) + 1; m++) { const t = eqSeg(Rb, m); const dd = t.dl < mn ? mn - t.dl : t.dl > mx ? t.dl - mx : 0; if (Number.isFinite(t.dl) && dd < bd) { bd = dd; bestS = t; } }
+          sa = bestS; note = L(` Der Fehler passt nicht mehr in die Toleranz – am nächsten: noch ${stg(bestS.n)}, Fehler ${fmt(bd)} ${u} ${bestS.dl < mn ? 'unter Min' : 'über Max'}.`, ` The defect no longer fits the tolerance – closest: ${stg(bestS.n)} more, defect ${fmt(bd)} ${u} ${bestS.dl < mn ? 'below min.' : 'above max.'}`);
+        } else { sa = null; note = L(' Der Fehler ist schon erreicht – jetzt wechseln.', ' The defect has been reached – change now.'); }
+      }
+      plan = plan.slice(0, done).concat(sa ? rowsOf(sa, c.b, ist) : []);
+      status = sa ? (ok ? L(`<b class="feok">Auf Kurs</b> – Fehler landet bei Ø ${df(sa.dl)} (Min ${df(mn)} · Max ${df(mx)}).`, `<b class="feok">On course</b> – defect lands at Ø ${df(sa.dl)} (min ${df(mn)} · max ${df(mx)}).`)
+        : L(`<b class="febad">Plan geht so nicht mehr auf.</b>${note} Fehler dann bei Ø ${df(sa.dl)}.`, `<b class="febad">The plan no longer works.</b>${note} Defect then at Ø ${df(sa.dl)}.`)) : `<b class="febad">${note.trim()}</b>`;
+    } else {                                                      // Fehler ist durch
+      const left = c.a.n + c.b.n - done;
+      const cb = c.a.core ? X : 0;                               // Fehler im Kern: diese Meter bleiben sowieso drin
+      let sb = left >= 1 && ist - cb > 0 ? bSeg(ist - cb, left, Mmax - cb) : null;
+      if (sb) { sb.short = sb.dl < mn - 1e-6; if (!inTol(sb.dl) || sb.cap > len(mn)) { const alt = candB(ist - cb, Mmax - cb)[0]; if (alt && alt.n !== left) { ok = false; sb = alt; note = L(` Besser: noch ${stg(alt.n)}.`, ` Better: ${stg(alt.n)} more.`); } } }
+      plan = plan.slice(0, done).concat(sb ? rowsOf(null, sb, ist) : []);
+      status = sb ? (ok ? L(`<b class="feok">Auf Kurs</b> – letzte Stange ≈ Ø ${df(sb.dl)} (Soll ${df(D)})${sb.short ? ' – unter Min: nach dem Fehler bleibt zu wenig Papier für eine volle Stange' : ''}.`, `<b class="feok">On course</b> – last set ≈ Ø ${df(sb.dl)} (target ${df(D)})${sb.short ? ' – below min.: too little paper is left after the defect for a full set' : ''}.`)
+        : L(`<b class="febad">Anpassen:</b>${note} Letzte Stange ≈ Ø ${df(sb.dl)}${sb.short ? ' (unter Min)' : ''}.`, `<b class="febad">Adjust:</b>${note} Last set ≈ Ø ${df(sb.dl)}${sb.short ? ' (below min.)' : ''}.`))
+        : L(`Alle Stangen fertig · Rest ${mf(ist)}.`, `All sets done · remainder ${mf(ist)}.`);
+    }
+    status = L(`Nach Stange ${done}: ${mf(ist)} auf dem Tambour – ${dtxt}. `, `After set ${done}: ${mf(ist)} on the reel – ${dtxt}. `) + status;
+  }
+  const n = Math.max(plan.length, total);
+  html += `<div class="abh">${L('Plan', 'Plan')} · ${L(`Tambour ${mf(T)}, Fehler ${mf(R)} von außen`, `reel ${mf(T)}, defect ${mf(R)} from the outside`)}</div><table id="fePlan">` + Array.from({ length: n }, (_, j) => {
+    const x = plan[j], i = j + 1, isDone = i <= done;
+    if (!x) return '';
+    const what = x.def ? L(`Stange ${i} · <b>Fehler</b>`, `Set ${i} · <b>defect</b>`) : x.last ? L(`Stange ${i} · letzte`, `Set ${i} · last`) : L(`Stange ${i}`, `Set ${i}`);
+    const dia = x.def ? L(`wechseln bei Rest ${mf(X)}`, `change at ${mf(X)} left`) : x.cap ? L(`so groß wie erlaubt (Max)`, `as large as allowed (max.)`) : x.last ? L(`schätzungsweise${x.short ? ', unter Min' : ''}`, `estimated${x.short ? ', below min.' : ''}`) : mf(x.m);
+    let remTxt = isDone ? '' : L(`Rest danach ${mf(x.rem)}`, `${mf(x.rem)} left after`);
+    if (isDone && String(d.ist[i] ?? '').trim() !== '') {           // tatsächlicher Ø aus den Ist-Resten
+      let prev = T; for (let q = i - 1; q >= 1; q--) if (String(d.ist[q] ?? '').trim() !== '') { prev = num(d.ist[q]); break; } else { prev = NaN; break; }
+      if (i === 1) prev = T;
+      const got = prev - num(d.ist[i]); if (got > 0) remTxt = L(`Ist ≈ Ø ${df(dOf(got))}`, `actual ≈ Ø ${df(dOf(got))}`);
+    }
+    return `<tr class="${x.def ? 'fedef' : ''}${isDone ? ' fedone' : ''}"><td>${what}<span class="sm">${dia}</span></td><td>${x.last || x.def ? '≈ ' : ''}${df(x.dia)}<span class="sm">${remTxt}</span></td>`
+      + `<td><input data-ist="${i}" type="number" inputmode="decimal" step="any" min="0" placeholder="${L('Ist-Rest m', 'Actual m')}" aria-label="${L(`Rest auf dem Tambour nach Stange ${i} (m)`, `Left on the reel after set ${i} (m)`)}" value="${String(d.ist[i] ?? '').replace(/"/g, '')}"></td></tr>`;
+  }).join('') + '</table>';
+  const coreM = plan.length ? plan[plan.length - 1].rem : 0;
+  if (coreM > 0.5) html = html.replace(/<\/table>$/, `<tr><td>${L('Bleibt im Kern', 'Stays in the core')}<span class="sm">${K > 0 ? L(`≈ ${df(schwForPaper({ K, F }, coreM / p, 0))} Schwarte`, `≈ ${df(schwForPaper({ K, F }, coreM / p, 0))} build-up`) : ''}${c.a.core ? L(' · mit Fehler', ' · with the defect') : ''}</span></td><td>${mf(coreM)}</td><td></td></tr></table>`);
+  if (status) html += `<p class="hint" style="margin-top:8px">${status}</p>`;
+  html += `<p class="hint">${L(`Toleranz je Stange Ø ${df(mn)} – ${df(mx)}, Mitte ${df(mid)}. ±1 cm Ø bei Soll ≈ ${mf((len(D + k) - len(D - k)) / 2)}.`, `Tolerance per set Ø ${df(mn)} – ${df(mx)}, middle ${df(mid)}. ±1 cm Ø at target ≈ ${mf((len(D + k) - len(D - k)) / 2)}.`)}</p>`;
+  if (Object.values(d.ist).some(v => String(v ?? '').trim() !== '')) html += `<button class="btn" id="feReset" type="button" style="width:100%">${L('Ist-Werte löschen', 'Clear actual values')}</button>`;
+  out.innerHTML = html;
+  out.querySelectorAll('[data-rk]').forEach(b => b.addEventListener('click', () => { d.rk = b.dataset.rk; $('feRk').value = d.rk; localStorage.setItem(KEY, JSON.stringify(state)); feCalc(); }));
+  out.querySelectorAll('[data-fe]').forEach(b => b.addEventListener('click', () => { d.pick = b.dataset.fe; localStorage.setItem(KEY, JSON.stringify(state)); feCalc(); }));
+  out.querySelectorAll('[data-ist]').forEach(inp => {
+    inp.addEventListener('input', () => { d.ist[inp.dataset.ist] = inp.value; localStorage.setItem(KEY, JSON.stringify(state)); });
+    inp.addEventListener('change', feCalc);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+  });
+  const rb = $('feReset'); if (rb) rb.addEventListener('click', () => { d.ist = {}; localStorage.setItem(KEY, JSON.stringify(state)); feCalc(); });
+}
+$('feSel').addEventListener('change', e => fePick(e.target.value));
+$('feSrc').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; feSt().src = b.dataset.src; localStorage.setItem(KEY, JSON.stringify(state)); feFill(); feCalc(); });
+for (const [id, k] of feIds) $(id).addEventListener('input', e => {
+  feSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  if (k === 'g0') $('feG').placeholder = e.target.value;
+  feCalc();
 });
 // Speichern als Sorte: Name im eigenen Fenster
 const nameDlg = $('nameDlg');
@@ -3918,14 +4103,17 @@ const I18N = {
 "Gerechnet wird mit der Papierfläche wie im Hauptrechner: Stangen × (Ø² − Hülse²), Hülse, Eisen und Korrekturfaktor aus den Parametern. Alle Stangen mit demselben Soll-Ø bekommen denselben Ø. Rest = Papier, das übrig bleibt (Ausschuss), angegeben als Schwarte.": "Calculated with the paper area as in the main calculator: sets × (Ø² − core²), core, spool and correction factor from the parameters. All sets with the same target Ø get the same Ø. Rest = paper left over (waste), given as build-up.",
 "Laufmeter ↔ Stangen-Ø": "Running metres ↔ set Ø",
 "Bekannt": "Known",
-"Fehlerstelle (z. B. Loch)": "Defect (e.g. hole)",
 "Fehler bei Laufmeter (m)": "Defect at running metre (m)",
-"Laufmeter des Fehlers ab Tambourbeginn (am Eisen), wie an der PM gezählt. Beim Abwickeln kommt der Tambour von außen: Der Fehler liegt so viele Meter vom Anfang entfernt, wie nach ihm noch aufgewickelt wird. Die Wechselgröße wird so gewählt, dass die Stange mit dem Fehler beim Erreichen der Fehlerstelle im Toleranzbereich (Soll −5 cm bis +5 mm) liegt – am liebsten in der Mitte. Dann wird die Stange dort beendet, statt zu kleben. Alle Stangen davor auf Soll.": "Running metre of the defect from the start of the reel (at the spool), as counted at the PM. When unwinding, the reel runs from the outside: the defect is as many metres from the start as are wound on after it. The change size is chosen so that the set containing the defect is within tolerance (target −5 cm to +5 mm) when the defect arrives – ideally in the middle. The set is then ended there instead of splicing. All sets before it on target.",
 "Laufmeter gesamt (m)": "Total running metres (m)",
 "Gesucht": "Wanted",
 "Laufmeter = Stangen × (Ø² − Hülse²), Hülsen-Ø aus den Parametern. Gilt für dasselbe Papier (gleiche Dicke).": "Running metres = sets × (Ø² − core²), core Ø from the parameters. Applies to the same paper (same caliper).",
 "Mehrere Abriss-Tamboure eingeben: Der Bot rechnet aus, was zusammengeklebt wird, damit möglichst wenige Klebestellen und wenig Rest übrig bleiben.": "Enter several partial reels: the bot works out what to splice together so that as few splices and as little remainder as possible are left.",
 "Klebestellen-Bot öffnen": "Open Splice Bot",
+"Fehlerstelle": "Defect",
+"Laufmeter Tambour (m)": "Reel running metres (m)",
+"Angezeigte Fahrweisen": "Ways of running shown",
+"Max. Rest im Kern (Schwarte)": "Max. rest in the core (build-up)",
+"Der Tambour ist schon gewickelt, der Fehler (z. B. Loch) liegt bei bekannten Laufmetern ab dem Eisen. Gesucht ist, wie groß jede Stange gefahren wird, damit der Fehler genau in einen Stangenwechsel fällt – möglichst in der Mitte zwischen Min und Max (Soll −5 cm bis +5 mm), damit Schwankungen der Laufmeter nicht stören –, und die letzte Stange möglichst auf Soll landet. Die Stange mit dem Fehler wird beendet, wenn auf dem Tambour noch so viele Meter sind, wie der Fehler vom Eisen entfernt ist. Nach jeder fertigen Stange den Rest auf dem Tambour (m) eintragen: Die übrigen Stangen werden neu berechnet und es wird angezeigt, ob der Plan noch aufgeht.": "The reel is already wound and the defect (e.g. a hole) is at a known running metre from the spool. The calculator finds how large to run each set so that the defect falls exactly at a set change – ideally in the middle between min. and max. (target −5 cm to +5 mm), so variations in running metres do not matter – and the last set ends up as close to target as possible. The set with the defect is ended when as many metres are left on the reel as the defect is away from the spool. After each finished set, enter the metres left on the reel: the remaining sets are recalculated and it shows whether the plan still works.",
 "Formel": "Formula",
 "Schwarte = (√(Σ Stangen·(RoDu² − Hülse²) + Kern²) − Kern) / 2 · Faktor": "Build-up = (√(Σ sets·(roll Ø² − core²) + spool²) − spool) / 2 · factor",
 "Ausschuss / Klebestelle: Die Papierfläche jedes Rings zwischen „Von“ und „Bis“ ((Kern+2·Bis)² − (Kern+2·Von)²) wird zur benötigten Tambourfläche addiert.": "Waste / splice: the paper area of each ring between “From” and “To” ((spool+2·to)² − (spool+2·from)²) is added to the required reel area.",

@@ -308,7 +308,7 @@ Inputs outside this range are clamped and the app shows a note. At least one row
 
 ---
 
-## 5b. Running metres calculator (`lmCalc`, `lmErrCalc`)
+## 5b. Running metres calculator (`lmCalc`, `fwCalc`, `feCalc`)
 
 ### Running metres ↔ diameter
 
@@ -342,19 +342,28 @@ running metres = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 
 Example (made-up values): grade A (80 g/m², 60,000 m, 3 sets, Ø 100 cm, H = 15 cm), wanted 4 sets at Ø 95 cm at 70 g/m² → 82,309 m (20,577 m per set). “Save as grade” stores the values under a name in the extra settings; an existing name is overwritten.
 
-### Defect → change size
+### Defect in a wound reel: way of running (`feCalc`, tab “Defect”)
 
-The defect is entered in running metres **from the start of the reel (at the spool)**, as counted at the PM: `X`. If the reel is changed at `T` running metres, the defect is `T − X` metres from the start when unwinding (from the outside). That is the only reason the change size moves the defect.
+Here the reel is already wound. Known are its running metres `T` (or the build-up, converted via `paperFor`) and the defect at `X` m from the spool. Unwinding from the outside, `R = T − X` metres come before the defect and `X` metres after it. Metres per set come from the grade: `p = (M / n) · (g_grade / g) / (d_grade² − H²)`, a set with Ø `d` has `p · (d² − H²)` metres.
 
-All sets before the defect run at target `D` and each needs `S = p · (D² − H²)`. The defect should be in set j+1 while it is between `Dmin = D − 5 cm` and `Dmax = D + 5 mm`, ideally in the middle `Dm = (Dmin + Dmax) / 2`:
+**Before the defect (k sets):** the last of these sets ends exactly at the defect, aiming for the middle `Dm` between `Dmin = D − 5 cm` and `Dmax = D + 5 mm`, so variations in running metres have room. The k − 1 sets before it run at the same size:
 
 ```
-T_ideal(j) = X + j · S + p · (Dm² − H²)
-T_from(j)  = X + j · S + p · (Dmin² − H²)
-T_to(j)    = X + j · S + p · (Dmax² − H²)
+d_before = √((R − p · (Dm² − H²)) / ((k − 1) · p) + H²)   (rounded to 1 mm, limited to Dmin … Dmax)
+defect set = R − (k − 1) · p · (d_before² − H²)  → Ø
 ```
 
-The running metres are converted to a reel build-up (paper area `T / p`, then as in `schwForPaper` with `K` and `F`). The first 6 options j = 0, 1, 2 … below the max. reel Ø are shown. The set with the defect is ended at the defect instead of splicing it out.
+k is valid if the defect set is between `Dmin` and `Dmax`. The score is the distance from the middle (share of half the tolerance) plus half the deviation of `d_before` from target.
+
+**After the defect (m sets):** the same, but the last set aims for target `D`. If the last one would be above `Dmax`, the sets after the defect run at `Dmax` (as large as allowed) and the rest stays in the core (score 0.5 + 4 · rest / metres of a target set). If the remainder is not enough for a full set, it says “below min.”; this variant scores worse than rest in the core.
+
+**Ways of running:** the best counts before and after the defect are combined and sorted by the sum of the scores. With few sets there are gaps (k sets only cover `k · p · (Dmin² − H²)` to `k · p · (Dmax² − H²)`). If no count fits, the app shows the way of running with all sets the same size that comes closest to the tolerance and says by how much it is above or below.
+
+**Recalculation:** after set i, the metres left on the reel are entered. The actual Ø of that set follows from the difference to the previous remainder. If the defect has not been reached yet, the remaining sets up to the defect are redistributed with `R' = remainder − X`. If that no longer works with the same count, the app suggests another count. After the defect, the remainder is spread over the remaining sets, the last one again as close to target as possible.
+
+**Max. rest in the core:** optionally a build-up `r` that may stay on the spool at most (`Mmax = p · paperFor(r)` metres, empty = any). The winder unwinds from the outside, so the sets before the defect do not change. If the last set after the defect would be above `Dmax`, all sets after it run at `Dmax` and the rest `X − m · p · (Dmax² − H²)` stays in the core – only if it is at most `Mmax`. That way as little as possible is left. If `X ≤ Mmax`, there are also ways of running where the defect stays in the core entirely: then `T − X` metres are spread over sets (scored with a penalty of 0.5 + 4 · X / metres of a target set).
+
+**Example** (made-up values): grade 60,000 m for 3 sets at Ø 100 cm, core 15 cm, reel 150,000 m, defect at 40,000 m, target 120 cm. 110,000 m lie before the defect: 3 sets at 116.6 cm, the 4th ends at the defect at Ø ≈ 117.8 cm (middle). 40,000 m remain after it: 1 set at 115.0 cm and a last one of about 82.3 cm.
 
 ## 5c. Different diameters – least waste (`dmCalc`)
 
