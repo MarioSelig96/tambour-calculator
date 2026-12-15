@@ -406,6 +406,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   #fePlan tr.fedef td:first-child b { color: var(--warn); } #fePlan tr.fedone td { opacity: .7; }
   #feOut .feok { color: var(--ok); } #feOut .febad { color: var(--warn); }
   #mzRows .row, #mzTabRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
+  .mzins { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .mzins label { margin: 0; flex: none; font-size: .85rem; color: var(--muted); } .mzins select { flex: 1; }
   .mztab { margin-top: 12px; } .mztab > summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 4px 0; }
   #mzOut table { margin-top: 10px; } #mzOut td:not(:first-child), #mzOut th:not(:first-child) { text-align: right; white-space: nowrap; }
   #mzOut th { font-weight: 600; color: var(--muted); font-size: .8rem; text-align: left; padding: 4px 0; }
@@ -1519,9 +1520,27 @@ function mzRender(key, box, cells, make, focusLast) {
   const add = document.createElement('button');
   add.type = 'button'; add.className = 'add';
   add.textContent = key === 'mz' ? L('+ Rollenbreite hinzufügen', '+ Add roll width') : L('+ Tabellenwert hinzufügen', '+ Add table value');
-  add.addEventListener('click', () => { list.push(make()); mzRender(key, box, cells, make, true); update(); });
+  let pos = null;                                // nur Zugabe-Tabelle: neue Zeile nach gewählter Zeile einfügen
+  if (key === 'mzTab') {
+    const wrap = document.createElement('div');
+    wrap.className = 'mzins';
+    wrap.innerHTML = `<label for="mzInsPos">${L('Neue Zeile einfügen', 'Insert new row')}</label><select id="mzInsPos">` +
+      `<option value="0">${L('am Anfang', 'at the top')}</option>` +
+      list.map((_, i) => `<option value="${i + 1}">${L('nach Zeile ', 'after row ')}${i + 1}</option>`).join('') + '</select>';
+    pos = wrap.querySelector('select');
+    pos.value = String(list.length);
+    el.appendChild(wrap);
+  }
+  add.addEventListener('click', () => {
+    const at = pos ? Math.min(Math.max(+pos.value || 0, 0), list.length) : list.length;
+    list.splice(at, 0, make()); mzRender(key, box, cells, make, at + 1); update();
+  });
   el.appendChild(add);
-  if (focusLast) { const inps = el.querySelectorAll('.row:last-of-type input'); if (inps[0]) inps[0].focus(); }
+  if (focusLast) {
+    const rows = el.querySelectorAll('.row'), r = rows[focusLast === true ? rows.length - 1 : focusLast - 1];
+    const inp = r && r.querySelector('input');
+    if (inp) { inp.focus(); if (focusLast !== true) r.scrollIntoView({ block: 'nearest' }); }
+  }
 }
 const mzRowsUi = f => mzRender('mz', 'mzRows', [['n', L('Anzahl Rollen', 'Number of rolls'), 'numeric', '1'], ['w', L('Rollenbreite (cm)', 'Roll width (cm)'), 'decimal']], () => ({ n: '', w: '' }), f);
 const mzTabUi = f => mzRender('mzTab', 'mzTabRows', [['w', L('Rollenbreite (cm)', 'Roll width (cm)'), 'decimal'], ['z', L('Zugabe (mm)', 'Allowance (mm)'), 'decimal']], () => ({ w: '', z: '' }), f);
@@ -1883,6 +1902,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.75', d: '2026-12-15', de: [
+      '<b>RSM Tools → Messer</b>, Zugabe-Tabelle anpassen: Beim Hinzufügen einer Zeile lässt sich wählen, <b>nach welcher Zeile</b> die neue Zeile eingefügt wird (oder am Anfang).'],
+    en: [
+      '<b>Winder tools → Knife</b>, adjust allowance table: when adding a row you can choose <b>after which row</b> the new row is inserted (or at the top).'] },
   { v: '3.74', d: '2026-12-15', de: [
       '<b>Wechselvorgang</b>, Sortenwechsel: alle <b>Werte der neuen Sorte</b> (Flächengewicht, Laufmeter, Stangen, Ø) – auch bei gleichem Flächengewicht, wenn durch anderen Glättwerkdruck mehr oder weniger Laufmeter je Stange anfallen. Anzeige der Laufmeter je Stange neu/bisher; neue Sorte speicherbar.'],
     en: [
