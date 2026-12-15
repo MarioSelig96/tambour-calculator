@@ -179,7 +179,7 @@ What the script does: it copies `index.html` and the images into the APK assets,
 index.html            Complete app: HTML, CSS and JavaScript in one file
 sw.js                 Service worker: network first, cache fallback (works offline)
 manifest.json         PWA manifest (name, icons, colours)
-*.png / *.jpg         Icons and button graphics
+img/                  Icons, button graphics and design previews
 docs/CALCULATIONS.md  Detailed derivation of all calculations (English)
 docs/RECHENWEGE.md    The same in German
 docs/screenshots/     App screenshots (de/ and en/)

@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Reel Calculator Pro">
 <meta property="og:title" content="Tambour Rechner &amp; Schwarte Rechner – Reel Calculator Pro">
 <meta property="og:description" content="Tambour, Schwarte, Stangen und Klebestellen (Splice) berechnen – Tambour calculator for reel, build-up and splice planning.">
-<meta property="og:image" content="https://reelcalc.app/icon-512.png">
+<meta property="og:image" content="https://reelcalc.app/img/icon-512.png">
 <link rel="manifest" href="manifest.json">
 <script>
 // Übernahme der gespeicherten Werte von fuzzypro.app (siehe fuzzypro-move/index.html): nur Schlüssel, die hier noch fehlen
@@ -36,8 +36,8 @@ try {
 if (location.hash.startsWith('#import=')) history.replaceState(null, '', location.pathname + location.search);
 </script>
 <script>try { const s = JSON.parse(localStorage.getItem('tambourcalc-v1')) || {}; if (s.theme && s.theme !== 'slate') document.documentElement.dataset.theme = s.theme; if (s.fontScale) document.documentElement.style.fontSize = s.fontScale + '%'; } catch {}</script>
-<link rel="icon" href="icon-192.png?v=4" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png?v=4">
+<link rel="icon" href="img/icon-192.png?v=4" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-192.png?v=4">
 <style>
   :root {
     color-scheme: dark;
@@ -628,9 +628,9 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
 </head>
 <body>
 <header>
-  <a class="home" href="https://reelcalc.app/"><img src="logo.png?v=4" alt="Reel Calculator Pro – Tambour und Schwarte Rechner"></a>
+  <a class="home" href="https://reelcalc.app/"><img src="img/logo.png?v=4" alt="Reel Calculator Pro – Tambour und Schwarte Rechner"></a>
   <div class="t"><h1>Reel Calculator Pro</h1><span>Schwarte-Rechner</span></div>
-  <button id="paramBtn" class="pbtn" type="button" aria-label="Parameter"><img src="params.png" alt="Parameter" aria-hidden="true"><span class="pl">Parameter</span></button>
+  <button id="paramBtn" class="pbtn" type="button" aria-label="Parameter"><img src="img/params.png" alt="Parameter" aria-hidden="true"><span class="pl">Parameter</span></button>
   <button id="newsBtn" class="hbtn" type="button" aria-label="Neuigkeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="hl">Neu</span><i class="ndot" id="newsDot" hidden></i></button>
   <button id="clearRows" type="button">Zeilen leeren</button>
   <button id="histBtn" class="hbtn" type="button" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span class="hl">History</span></button>
@@ -664,8 +664,8 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div class="big fixed" id="totalBig">–</div>
     </div>
     <div class="actbtns">
-      <button id="scaleBtn" class="actbtn" type="button" aria-label="Increase / Decrease – Schwarte erhöhen / verringern"><img src="btn-incdec.jpg?v=4" alt="Schwarte erhöhen / verringern" aria-hidden="true"></button>
-      <button id="optBtn" class="actbtn" type="button" aria-label="Optimize – Optimal-Einstellung"><img src="btn-optimize.jpg?v=4" alt="Optimal-Einstellung" aria-hidden="true"></button>
+      <button id="scaleBtn" class="actbtn" type="button" aria-label="Increase / Decrease – Schwarte erhöhen / verringern"><img src="img/btn-incdec.jpg?v=4" alt="Schwarte erhöhen / verringern" aria-hidden="true"></button>
+      <button id="optBtn" class="actbtn" type="button" aria-label="Optimize – Optimal-Einstellung"><img src="img/btn-optimize.jpg?v=4" alt="Optimal-Einstellung" aria-hidden="true"></button>
     </div>
     <div class="sub" id="totalSub"></div>
     <div class="gauge" id="gauge">
@@ -728,7 +728,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
 <div class="dlg" id="parDlg">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="parTitle">
     <div class="par-head">
-      <img src="params.png" alt="Parameter" aria-hidden="true">
+      <img src="img/params.png" alt="Parameter" aria-hidden="true">
       <div><div class="h2" role="heading" aria-level="2" id="parTitle">Parameter</div><p id="parSub">Maschinen- und Rechenwerte</p></div>
     </div>
     <p class="hint" id="moveHint" hidden style="margin:0 0 14px"><a href="https://fuzzypro.app/umzug" style="color:var(--accent)">Schon auf fuzzypro.app benutzt? Gespeicherte Werte übernehmen</a></p>
@@ -745,7 +745,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="einheit">Einheit (nur Anzeige)</label><input id="einheit" type="text" maxlength="5"></div>
       <div><label for="lang">Sprache / Language</label><select id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
     </div>
-    <button class="subbtn" id="setBtn" type="button"><img src="settings.png?v=1" alt="Design" aria-hidden="true"><span>Design<small>Schriftgröße, Farbdesign, Anordnung, Startbildschirm</small></span><b>›</b></button>
+    <button class="subbtn" id="setBtn" type="button"><img src="img/settings.png?v=1" alt="Design" aria-hidden="true"><span>Design<small>Schriftgröße, Farbdesign, Anordnung, Startbildschirm</small></span><b>›</b></button>
     </div>
     <div id="parPane2" hidden>
       <div class="abh" style="margin-top:0">Laufmeter je Sorte</div>
@@ -763,7 +763,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
 <div class="dlg" id="setDlg">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="par-head">
-      <img src="settings.png?v=1" alt="Design" aria-hidden="true">
+      <img src="img/settings.png?v=1" alt="Design" aria-hidden="true">
       <div><div class="h2" role="heading" aria-level="2" id="setTitle">Design</div><p>Schriftgröße, Farbdesign, Anordnung, Startbildschirm</p></div>
     </div>
     <label>Schriftgröße</label>
@@ -776,19 +776,19 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <div class="fsz-prev"><span>Benötigte Tambourschwarte</span><br><b>48,3</b> <span class="unit">cm</span></div>
     <label style="margin-top:16px">Design</label>
     <div class="themes" id="themes">
-      <button type="button" data-theme="slate"><img src="theme-1.jpg?v=1" alt="Slate Steel" aria-hidden="true"><b>Slate Steel</b>Schiefergrau, klar</button>
-      <button type="button" data-theme="ocean"><img src="theme-2.jpg?v=1" alt="Deep Ocean" aria-hidden="true"><b>Deep Ocean</b>Navy mit Leuchten</button>
-      <button type="button" data-theme="midnight"><img src="theme-3.jpg?v=1" alt="Midnight" aria-hidden="true"><b>Midnight</b>Verlauf, Milchglas</button>
-      <button type="button" data-theme="aurora"><img src="theme-4.jpg?v=1" alt="Aurora" aria-hidden="true"><b>Aurora</b>Polarlicht, Mint</button>
-      <button type="button" data-theme="sunset"><img src="theme-5.jpg?v=1" alt="Sunset" aria-hidden="true"><b>Sunset</b>Abendrot, warm</button>
-      <button type="button" data-theme="daylight"><img src="theme-6.jpg?v=1" alt="Daylight" aria-hidden="true"><b>Daylight</b>Hell, frisch</button>
-      <button type="button" data-theme="neon"><img src="theme-7.jpg?v=1" alt="Neon HUD" aria-hidden="true"><b>Neon HUD</b>Leitstand, Leuchten</button>
-      <button type="button" data-theme="glass"><img src="theme-8.jpg?v=1" alt="Glass" aria-hidden="true"><b>Glass</b>Milchglas, Polarlicht</button>
-      <button type="button" data-theme="panel"><img src="theme-9.jpg?v=1" alt="Steuerpult" aria-hidden="true"><b>Steuerpult</b>Stahl, LCD-Anzeige</button>
-      <button type="button" data-theme="paper"><img src="theme-10.jpg?v=1" alt="Papier" aria-hidden="true"><b>Papier</b>Creme, Terrakotta</button>
-      <button type="button" data-theme="gold"><img src="theme-11.jpg?v=1" alt="Black &amp; Gold" aria-hidden="true"><b>Black &amp; Gold</b>Schwarz, edel</button>
-      <button type="button" data-theme="brutal"><img src="theme-12.jpg?v=1" alt="Brutal" aria-hidden="true"><b>Brutal</b>Knallig, dicke Rahmen</button>
-      <button type="button" data-theme="graphite"><img src="theme-13.jpg?v=1" alt="Graphite" aria-hidden="true"><b>Graphite</b>Anthrazit, Blau</button>
+      <button type="button" data-theme="slate"><img src="img/theme-1.jpg?v=1" alt="Slate Steel" aria-hidden="true"><b>Slate Steel</b>Schiefergrau, klar</button>
+      <button type="button" data-theme="ocean"><img src="img/theme-2.jpg?v=1" alt="Deep Ocean" aria-hidden="true"><b>Deep Ocean</b>Navy mit Leuchten</button>
+      <button type="button" data-theme="midnight"><img src="img/theme-3.jpg?v=1" alt="Midnight" aria-hidden="true"><b>Midnight</b>Verlauf, Milchglas</button>
+      <button type="button" data-theme="aurora"><img src="img/theme-4.jpg?v=1" alt="Aurora" aria-hidden="true"><b>Aurora</b>Polarlicht, Mint</button>
+      <button type="button" data-theme="sunset"><img src="img/theme-5.jpg?v=1" alt="Sunset" aria-hidden="true"><b>Sunset</b>Abendrot, warm</button>
+      <button type="button" data-theme="daylight"><img src="img/theme-6.jpg?v=1" alt="Daylight" aria-hidden="true"><b>Daylight</b>Hell, frisch</button>
+      <button type="button" data-theme="neon"><img src="img/theme-7.jpg?v=1" alt="Neon HUD" aria-hidden="true"><b>Neon HUD</b>Leitstand, Leuchten</button>
+      <button type="button" data-theme="glass"><img src="img/theme-8.jpg?v=1" alt="Glass" aria-hidden="true"><b>Glass</b>Milchglas, Polarlicht</button>
+      <button type="button" data-theme="panel"><img src="img/theme-9.jpg?v=1" alt="Steuerpult" aria-hidden="true"><b>Steuerpult</b>Stahl, LCD-Anzeige</button>
+      <button type="button" data-theme="paper"><img src="img/theme-10.jpg?v=1" alt="Papier" aria-hidden="true"><b>Papier</b>Creme, Terrakotta</button>
+      <button type="button" data-theme="gold"><img src="img/theme-11.jpg?v=1" alt="Black &amp; Gold" aria-hidden="true"><b>Black &amp; Gold</b>Schwarz, edel</button>
+      <button type="button" data-theme="brutal"><img src="img/theme-12.jpg?v=1" alt="Brutal" aria-hidden="true"><b>Brutal</b>Knallig, dicke Rahmen</button>
+      <button type="button" data-theme="graphite"><img src="img/theme-13.jpg?v=1" alt="Graphite" aria-hidden="true"><b>Graphite</b>Anthrazit, Blau</button>
     </div>
     <p class="hint">Wird sofort übernommen und auf dem Handy gespeichert.</p>
     <label style="margin-top:16px">Anordnung</label>
@@ -797,7 +797,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <button class="btn" id="secReset" type="button" style="width:100%">Standard-Reihenfolge wiederherstellen</button>
     <div id="a2hsBox" hidden>
       <label style="margin-top:16px">App</label>
-      <button class="btn" id="a2hsBtn" type="button" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px"><img src="icon-192.png?v=4" alt="App-Symbol" aria-hidden="true" style="width:24px;height:24px;border-radius:6px">Zum Startbildschirm hinzufügen</button>
+      <button class="btn" id="a2hsBtn" type="button" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/icon-192.png?v=4" alt="App-Symbol" aria-hidden="true" style="width:24px;height:24px;border-radius:6px">Zum Startbildschirm hinzufügen</button>
       <p class="hint" id="a2hsHint" hidden></p>
     </div>
     <div class="dlg-actions">
@@ -843,7 +843,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
 <div class="dlg" id="scDlg">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="scTitle">
     <div class="par-head">
-      <img src="scale.png" alt="Schwarte ändern" aria-hidden="true">
+      <img src="img/scale.png" alt="Schwarte ändern" aria-hidden="true">
       <div><div class="h2" role="heading" aria-level="2" id="scTitle">Schwarte ändern</div><p>Durchmesser im gleichen Verhältnis, innerhalb der Soll-Grenzen</p></div>
     </div>
     <label for="sT">Neue Tambourschwarte <span class="unit u"></span> <span class="unit" id="sCur"></span></label>
@@ -880,7 +880,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
 <div class="dlg" id="optDlg">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="optTitle">
     <div class="par-head">
-      <img src="optimal.png" alt="Optimal-Einstellung" aria-hidden="true">
+      <img src="img/optimal.png" alt="Optimal-Einstellung" aria-hidden="true">
       <div><div class="h2" role="heading" aria-level="2" id="optTitle">Optimal-Einstellung</div><p>Letzte Stange möglichst nah am Soll</p></div>
     </div>
     <div class="grid2">

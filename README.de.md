@@ -178,7 +178,7 @@ Was das Skript macht: Es kopiert `index.html` und die Bilder in die APK-Assets, 
 index.html        Komplette App: HTML, CSS und JavaScript in einer Datei
 sw.js             Service Worker: Netz zuerst, sonst Cache (offline-fähig)
 manifest.json     PWA-Manifest (Name, Icons, Farben)
-*.png / *.jpg     Icons und Button-Grafiken
+img/              Icons, Button-Grafiken und Design-Vorschaubilder
 docs/RECHENWEGE.md    Ausführliche Herleitung aller Rechnungen (Deutsch)
 docs/CALCULATIONS.md  Dasselbe auf Englisch
 docs/screenshots/     Screenshots der App (de/ und en/)
