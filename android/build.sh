@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut FuzzyCalculatorPro.apk aus ../index.html – ohne Gradle, nur mit Android-SDK-Tools.
+# Baut ReelCalculatorPro.apk aus ../index.html – ohne Gradle, nur mit Android-SDK-Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
 SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
@@ -15,7 +15,7 @@ rm -rf build && mkdir -p build/classes build/assets build/dex
 cp ../index.html build/assets/ && mkdir -p build/assets/img && cp ../img/*.png ../img/*.jpg build/assets/img/
 sed -i -E "s/\?v=[0-9]+//g" build/assets/index.html   # Cache-Versionen nur fürs Web
 # Test-APK: LAYOUT=1 schaltet den Layout-Test ein, eigenes Paket + Name, damit sie neben der normalen App installiert werden kann
-OUT="${OUT:-../FuzzyCalculatorPro.apk}"; MANIFEST=AndroidManifest.xml; EXTRA=()
+OUT="${OUT:-../ReelCalculatorPro.apk}"; MANIFEST=AndroidManifest.xml; EXTRA=()
 if [ "${LAYOUT:-0}" = 1 ]; then
   sed -i "s/const SEC_LAYOUT = false;/const SEC_LAYOUT = true;/" build/assets/index.html
   grep -q "const SEC_LAYOUT = true;" build/assets/index.html || { echo "Layout-Schalter nicht gefunden"; exit 1; }

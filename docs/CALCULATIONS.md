@@ -626,7 +626,7 @@ Every calculator is a dialog: a full-screen backdrop `.dlg` with a card `.dlg-ca
 
 ### Data: everything on the device
 
-There is **no server storage and no account**. All inputs are in one object `state`, which is written as JSON to the browser's `localStorage` on every change (key `tambourcalc-v1`) and read again at start. The history (calculated results) is stored separately under `fuzzypro-history`.
+There is **no server storage and no account**. All inputs are in one object `state`, which is written as JSON to the browser's `localStorage` on every change (key `tambourcalc-v1`) and read again at start. The history (calculated results) is stored separately under `reelcalculator-history`.
 
 The pattern is the same everywhere:
 
@@ -665,7 +665,7 @@ The reel graphic for the defect is **SVG** built as text: concentric circles wit
 
 `manifest.json` makes the page installable (name, icons, colours). `sw.js` is a **service worker**:
 
-- On install it puts `index.html`, the manifest and all images into a cache with a version name (`CACHE = 'fuzzycalc-vNNN'`).
+- On install it puts `index.html`, the manifest and all images into a cache with a version name (`CACHE = 'reelcalculator-vNNN'`).
 - For every request it tries the network first (so updates arrive right away) and falls back to the cache without a connection.
 - For a new version the name is counted up; on activation it deletes old caches.
 

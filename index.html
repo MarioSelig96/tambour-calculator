@@ -10,7 +10,7 @@
 <meta name="description" content="Tambour Rechner und Schwarte Rechner: Schwarte, Stangen, Klebestellen (Splice) und Ausschuss für Papiermaschine und Rollenschneider berechnen.">
 <link rel="canonical" href="https://reelcalc.app/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Tambour & Schwarte Rechner","alternateName":["reelcalc","Reel Calculator Pro","Fuzzy Calculator Pro","FuzzyPro","Tambour Rechner","Schwarte Rechner","Tambour Calculator","Reel Calculator"],"url":"https://reelcalc.app/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","inLanguage":["de","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT","sameAs":["https://github.com/MarioSelig96/tambour-calculator"],"keywords":"Tambour, Schwarte, Reel, Splice, Klebestelle, Papiermaschine, Paper Machine, Rollenschneider, Winder, Unwinder, Papierindustrie, Paper Industry, Tambour Rechner, Schwarte Rechner, Tambour Calculator, Reel Calculator","description":"Tambour Rechner und Schwarte Rechner: Schwarte, Stangen, Klebestellen (Splice) und Ausschuss für Papiermaschine und Rollenschneider berechnen."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Tambour & Schwarte Rechner","alternateName":["reelcalc","Reel Calculator Pro","Tambour Rechner","Schwarte Rechner","Tambour Calculator","Reel Calculator"],"url":"https://reelcalc.app/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","inLanguage":["de","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://opensource.org/licenses/MIT","sameAs":["https://github.com/MarioSelig96/tambour-calculator"],"keywords":"Tambour, Schwarte, Reel, Splice, Klebestelle, Papiermaschine, Paper Machine, Rollenschneider, Winder, Unwinder, Papierindustrie, Paper Industry, Tambour Rechner, Schwarte Rechner, Tambour Calculator, Reel Calculator","description":"Tambour Rechner und Schwarte Rechner: Schwarte, Stangen, Klebestellen (Splice) und Ausschuss für Papiermaschine und Rollenschneider berechnen."}
 </script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://reelcalc.app/">
@@ -28,8 +28,8 @@ try {
     let cur = {}; try { cur = JSON.parse(localStorage.getItem('tambourcalc-v1')) || {}; } catch {}
     if (!cur.setupDone) {
       for (const k of ['tambourcalc-v1']) if (typeof d[k] === 'string') localStorage.setItem(k, d[k]);
-      const h = localStorage.getItem('fuzzypro-history');
-      if (typeof d['fuzzypro-history'] === 'string' && (h === null || h === '[]')) localStorage.setItem('fuzzypro-history', d['fuzzypro-history']);
+      const h = localStorage.getItem('reelcalculator-history');   // History kommt von der alten Adresse unter ihrem alten Schlüssel
+      if (typeof d['fuzzypro-history'] === 'string' && (h === null || h === '[]')) localStorage.setItem('reelcalculator-history', d['fuzzypro-history']);
     }
   }
 } catch {}
@@ -1869,6 +1869,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.71', d: '2026-12-15', de: [
+      'Alte Namen überall durch Reel Calculator ersetzt (Dateinamen, Speicher-Schlüssel, Cache). Gespeicherte History wird automatisch übernommen.'],
+    en: [
+      'Old names replaced with Reel Calculator everywhere (file names, storage keys, cache). Saved history is carried over automatically.'] },
   { v: '3.70', d: '2026-12-15', de: [
       'Neu auf der Hauptseite: <b>Wechselvorgang errechnen</b> – PM-Geschwindigkeit an der Aufrollung und Dauer der Wechselsequenz eingeben, Ziel als Schwarte oder Stangen × Ø: die App sagt, bei welcher <b>Schwarte am Display</b> gedrückt werden muss.',
       'Mit Korrektur: gedrückte und tatsächlich erreichte Schwarte vom letzten Wechsel eintragen, die Abweichung wird beim nächsten Mal eingerechnet. Sorte wählbar, neue speicherbar.',
@@ -2078,13 +2082,13 @@ const NEWS = [
       'The bot calculates independently of the values in the main calculator and shows the <b>two next-best groupings</b>.',
       '<b>Claude</b> assistant in the Splice Bot: adjust rules and plan in words. Can be unlocked for everyone with a quota in the control panel.'] },
   { d: '2026-11-26', t: ['Neuer Name und Web-Version', 'New name and web version'], de: [
-      'Neuer Name <b>Fuzzy Calculator Pro</b>, Logo Papierrolle, neue Buttons und Design „Slate Steel“.',
+      'Neuer Name, Logo Papierrolle, neue Buttons und Design „Slate Steel“.',
       '<b>Web-Version</b> zusätzlich zur App, mit Ersteinrichtung.',
       'Standardwerte: Einheit cm, Korrekturfaktor 1,025, Hülsenzugabe 105 cm / 2,4 ‰, erste Ausschusszeile ab 0.',
       '<b>Englisch</b> als zweite Sprache (Parameter → Sprache).',
       'Die Web-Version ist <b>Open Source</b> auf GitHub (MIT-Lizenz), mit allen Rechenwegen.'],
     en: [
-      'New name <b>Fuzzy Calculator Pro</b>, paper roll logo, new buttons and the “Slate Steel” design.',
+      'New name, paper roll logo, new buttons and the “Slate Steel” design.',
       '<b>Web version</b> in addition to the app, with first-run setup.',
       'Defaults: unit cm, correction factor 1.025, core allowance 105 cm / 2.4 ‰, first waste row from 0.',
       '<b>English</b> as a second language (Parameters → Language).',
@@ -4267,7 +4271,8 @@ for (const [id, k] of stIds) $(id).addEventListener('input', e => { stIn()[k] = 
 stPillRender();
 
 // ---------- History: errechnete Ergebnisse nur lokal speichern ----------
-const HIST_KEY = 'fuzzypro-history', HIST_MAX = 300, HIST_WAIT = 2500;
+const HIST_KEY = 'reelcalculator-history', HIST_MAX = 300, HIST_WAIT = 2500;
+try { const old = localStorage.getItem('fuzzypro-history'); if (old !== null) { if (localStorage.getItem(HIST_KEY) === null) localStorage.setItem(HIST_KEY, old); localStorage.removeItem('fuzzypro-history'); } } catch {}   // v3.71: alter Schlüssel → neuer
 let hist = [];
 try { hist = JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { hist = []; }
 const histSave = () => { try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch { hist = hist.slice(0, 100); localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } };

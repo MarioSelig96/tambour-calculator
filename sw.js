@@ -1,5 +1,5 @@
 // Offline-Cache: App funktioniert nach dem ersten Öffnen auch ohne Netz.
-const CACHE = 'fuzzycalc-v108';
+const CACHE = 'reelcalculator-v109';
 const FILES = ['./', './index.html', './manifest.json', './img/icon-192.png?v=4', './img/icon-512.png?v=4', './img/logo.png?v=4', './img/optimal.png', './img/params.png', './img/scale.png', './img/btn-incdec.jpg?v=4', './img/btn-optimize.jpg?v=4', './img/settings.png?v=1', './img/theme-1.jpg?v=1', './img/theme-2.jpg?v=1', './img/theme-3.jpg?v=1', './img/theme-4.jpg?v=1', './img/theme-5.jpg?v=1', './img/theme-6.jpg?v=1', './img/theme-7.jpg?v=1', './img/theme-8.jpg?v=1', './img/theme-9.jpg?v=1', './img/theme-10.jpg?v=1', './img/theme-11.jpg?v=1', './img/theme-12.jpg?v=1', './img/theme-13.jpg?v=1'];
 
 self.addEventListener('install', e => {

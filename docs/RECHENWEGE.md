@@ -622,7 +622,7 @@ Jeder Rechner ist ein Dialog: ein Vollbild-Hintergrund `.dlg` mit einer Karte `.
 
 ### Daten: alles im Gerät
 
-Es gibt **keinen Server-Speicher und kein Konto**. Alle Eingaben stehen in einem Objekt `state`, das bei jeder Änderung als JSON in den `localStorage` des Browsers geschrieben wird (Schlüssel `tambourcalc-v1`). Beim Start wird es wieder gelesen. Die History (errechnete Ergebnisse) liegt getrennt unter `fuzzypro-history`.
+Es gibt **keinen Server-Speicher und kein Konto**. Alle Eingaben stehen in einem Objekt `state`, das bei jeder Änderung als JSON in den `localStorage` des Browsers geschrieben wird (Schlüssel `tambourcalc-v1`). Beim Start wird es wieder gelesen. Die History (errechnete Ergebnisse) liegt getrennt unter `reelcalculator-history`.
 
 Das Muster ist überall gleich:
 
@@ -661,7 +661,7 @@ Die Tambour-Grafik bei der Fehlerstelle ist **SVG**, das als Text zusammengesetz
 
 `manifest.json` macht die Seite installierbar (Name, Icons, Farben). `sw.js` ist ein **Service Worker**:
 
-- Beim Installieren legt er `index.html`, das Manifest und alle Bilder in einen Cache mit Versionsnamen (`CACHE = 'fuzzycalc-vNNN'`).
+- Beim Installieren legt er `index.html`, das Manifest und alle Bilder in einen Cache mit Versionsnamen (`CACHE = 'reelcalculator-vNNN'`).
 - Bei jeder Anfrage versucht er zuerst das Netz (damit Updates sofort ankommen) und fällt ohne Netz auf den Cache zurück.
 - Bei einer neuen Version wird der Name hochgezählt; beim Aktivieren löscht er alte Caches.
 

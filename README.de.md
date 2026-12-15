@@ -125,13 +125,13 @@ python3 -m http.server 8000
 
 - Für den Offline-Betrieb (Service Worker) braucht es `https://` oder `localhost`.
 - Die **Einheit** ist nur eine Anzeige. Rechnen kann man in jeder Einheit, solange alle Eingaben dieselbe benutzen. Die festen Toleranzen (z. B. „Soll −5 cm / +5 mm“) skaliert die App nach der eingetragenen Einheit `mm`, `cm` oder `m`. Ohne Einheit nimmt sie cm an.
-- Nach einer Änderung an den Dateien den Cache-Namen in `sw.js` hochzählen (`fuzzycalc-vNN`), damit installierte Apps das Update holen.
+- Nach einer Änderung an den Dateien den Cache-Namen in `sw.js` hochzählen (`reelcalculator-vNN`), damit installierte Apps das Update holen.
 
 ## Android-App (APK)
 
 ### Herunterladen
 
-Die fertige APK hängt an jedem [Release](https://github.com/MarioSelig96/tambour-calculator/releases/latest) (`FuzzyCalculatorPro.apk`). Aufs Handy kopieren, öffnen und, falls gefragt, „Unbekannte Apps installieren“ für den Dateimanager oder Browser erlauben. Nötig ist Android 7.0 oder neuer.
+Die fertige APK hängt an jedem [Release](https://github.com/MarioSelig96/tambour-calculator/releases/latest) (`ReelCalculatorPro.apk`). Aufs Handy kopieren, öffnen und, falls gefragt, „Unbekannte Apps installieren“ für den Dateimanager oder Browser erlauben. Nötig ist Android 7.0 oder neuer.
 
 Die APK enthält dieselbe `index.html` wie die Web-Version und läuft komplett offline. Sie braucht keine Internet-Berechtigung.
 
@@ -166,7 +166,7 @@ git clone https://github.com/MarioSelig96/tambour-calculator.git
 cd tambour-calculator
 export ANDROID_HOME=~/Android/Sdk          # nur nötig, wenn das SDK nicht unter ~/Android/Sdk liegt
 VERSION_CODE=1 VERSION_NAME=1.0 android/build.sh
-# → FuzzyCalculatorPro.apk im Repository-Ordner
+# → ReelCalculatorPro.apk im Repository-Ordner
 ```
 
 Was das Skript macht: Es kopiert `index.html` und die Bilder in die APK-Assets, kompiliert die Ressourcen (`aapt2`), kompiliert die kleine WebView-Hülle (`android/src/…/MainActivity.java`, mit `javac` + `d8`), richtet die APK aus (`zipalign`) und signiert sie (`apksigner`).
@@ -201,7 +201,7 @@ Die wichtigsten Funktionen in `index.html`:
 | `kfCalc()` | Formatstellungen in Tonnen (Lehrbuch-Regel, geringster Randabfall) |
 | `stProfile()` | Stangen-Timer (Trapez-/Dreiecksprofil mit Rampen) |
 | `mzZugabe()` | Zugabe Messereinstellung (lineare Interpolation in der Zugabe-Tabelle) |
-| `histRecord()`, `histRender()` | History (nur lokal, `localStorage`-Schlüssel `fuzzypro-history`) |
+| `histRecord()`, `histRender()` | History (nur lokal, `localStorage`-Schlüssel `reelcalculator-history`) |
 | `schwForPaper(c, P, L)` | Papierfläche → Schwarte auf einem Tambour mit Verlustring L |
 | `L(de, en)`, `I18N` | Sprache: Texte mit Zahlen über `L()`, feste Texte über die Tabelle `I18N` |
 

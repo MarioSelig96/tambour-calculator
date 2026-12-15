@@ -126,13 +126,13 @@ python3 -m http.server 8000
 
 - Offline mode (service worker) needs `https://` or `localhost`.
 - The **unit** is display only. You can calculate in any unit as long as all inputs use the same one. The app scales the fixed tolerances (e.g. "target −5 cm / +5 mm") according to the entered unit `mm`, `cm` or `m`. Without a unit it assumes cm.
-- After changing the files, bump the cache name in `sw.js` (`fuzzycalc-vNN`) so installed apps fetch the update.
+- After changing the files, bump the cache name in `sw.js` (`reelcalculator-vNN`) so installed apps fetch the update.
 
 ## Android app (APK)
 
 ### Download
 
-The ready-made APK is attached to every [release](https://github.com/MarioSelig96/tambour-calculator/releases/latest) (`FuzzyCalculatorPro.apk`). Copy it to the phone, open it and allow "Install unknown apps" for the file manager or browser when asked. Android 7.0 or newer is required.
+The ready-made APK is attached to every [release](https://github.com/MarioSelig96/tambour-calculator/releases/latest) (`ReelCalculatorPro.apk`). Copy it to the phone, open it and allow "Install unknown apps" for the file manager or browser when asked. Android 7.0 or newer is required.
 
 The APK contains the same `index.html` as the web version and runs completely offline. It needs no internet permission.
 
@@ -167,7 +167,7 @@ git clone https://github.com/MarioSelig96/tambour-calculator.git
 cd tambour-calculator
 export ANDROID_HOME=~/Android/Sdk          # only if the SDK is somewhere else than ~/Android/Sdk
 VERSION_CODE=1 VERSION_NAME=1.0 android/build.sh
-# → FuzzyCalculatorPro.apk in the repository folder
+# → ReelCalculatorPro.apk in the repository folder
 ```
 
 What the script does: it copies `index.html` and the images into the APK assets, compiles the resources (`aapt2`), compiles the small WebView wrapper (`android/src/…/MainActivity.java`, with `javac` + `d8`), aligns the APK (`zipalign`) and signs it (`apksigner`).
@@ -202,7 +202,7 @@ The most important functions in `index.html`:
 | `kfCalc()` | Patterns in tonnes (textbook rule, least edge waste) |
 | `stProfile()` | Set timer (trapezoid/triangle profile with ramps) |
 | `mzZugabe()` | Knife setting allowance (linear interpolation in the allowance table) |
-| `histRecord()`, `histRender()` | History (local only, `localStorage` key `fuzzypro-history`) |
+| `histRecord()`, `histRender()` | History (local only, `localStorage` key `reelcalculator-history`) |
 | `schwForPaper(c, P, L)` | Paper area → build-up on a reel with loss ring L |
 | `L(de, en)`, `I18N` | Language: texts with numbers via `L()`, fixed texts via the `I18N` table |
 
