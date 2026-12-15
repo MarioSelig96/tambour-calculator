@@ -308,7 +308,7 @@ Inputs outside this range are clamped and the app shows a note. At least one row
 
 ---
 
-## 5b. Running metres calculator (`lmCalc`, `fwCalc`, `feCalc`)
+## 5b. Running metres calculator (`lmCalc`, `fwCalc`, `feCalc`, `tsCalc`)
 
 ### Running metres ↔ diameter
 
@@ -342,6 +342,32 @@ running metres = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 
 Example (made-up values): grade A (80 g/m², 60,000 m, 3 sets, Ø 100 cm, H = 15 cm), wanted 4 sets at Ø 95 cm at 70 g/m² → 82,309 m (20,577 m per set). “Save as grade” stores the values under a name in the extra settings; an existing name is overwritten.
 
+### Running metres ↔ reel build-up (`tsCalc`, tab “Running metres ↔ Ø”, bottom)
+
+From the grade (as for the defect) comes `p = M / n₀ · g₀ / g / (d₀² − H²)` metres per unit of paper area. Running metres `T` → build-up `s = schwForPaper(T / p)` (from the spool, with winding factor, without waste/splices), reel Ø `K + 2·s`; the other way round `T = p · paperFor(s)`; from `n` sets at `d`: `T = n · p · (d² − H²)`. “Split into sets” `k`: each set `T / k` metres, Ø `√(T / (k · p) + H²)`. Plus `T / (p · (d₀² − H²))` sets at `d₀`.
+
+### Defect, reel still at the PM: change size (`feCalc`, mode “Reel still at the PM”)
+
+The defect is already wound (at `X` m from the spool), the reel is still running. The change size `T` is free, so the defect can always be placed at a set change: `k − 1` sets at target (`S = p · (D² − H²)`), the k-th ends at the defect, ideally in the middle `Dm`:
+
+```
+T_ideal(k) = X + (k − 1) · S + p · (Dm² − H²)
+T_from(k)  = X + (k − 1) · S + p · (Dmin² − H²)
+T_to(k)    = X + (k − 1) · S + p · (Dmax² − H²)
+```
+
+The matching reel build-up `schwForPaper(T / p)` is shown. k = 1, 2, … are shown up to the max. reel Ø; if `T_ideal` is above it, the change is at the max. and the Ø of the defect set is given for that.
+
+What remains after the defect (`X` metres) does not depend on `T`. As above, the app checks whether m sets fit within the tolerance, otherwise whether all at `Dmax` work with a rest in the core (at most “max. rest in the core”). If neither works, it says how much would have to stay in the core (`X − m · p · (Dmax² − H²)`, as build-up) and how much is missing for one more set (`(m + 1) · p · (Dmin² − H²) − X`). A tap takes `T_ideal` as running metres into the mode “Reel already wound”.
+
+**Graphic:** the reel is drawn as a cross-section: spool, the sets as rings from the outside in (radius `K/2 + schwForPaper(rest / p)` at each change), the rest in the core and a red ring at radius `K/2 + schwForPaper(X / p)` – that is where the defect is.
+
+**Sets on the reel:** if a number `N` is given, for each k the number of sets after the defect `m = N − k` is fixed and scored (as above: within tolerance, at max. with rest in the core, or below min.); counts for which the paper after the defect is not enough are dropped. In the mode “Reel already wound” only ways of running with exactly `N` sets are shown.
+
+**Target of the defect set:** under “Additional settings” a Ø `Dz` can be entered at which the set with the defect should end; empty = middle `Dm`. The formulas above then use `Dz` instead of `Dm`. If `Dz` is below `Dmin` or above `Dmax`, it is still used, but a warning is shown. `Dmin` and `Dmax` can also be entered there (empty = target − 5 cm and target + 5 mm); the middle, the scoring and all checks then follow them.
+
+**Manual change:** with PM speed `v` (m/min) and change duration `t1 … t2` (s, default 30–60), another `v · t1 / 60` to `v · t2 / 60` metres are wound after the change is started. It is started at `T_ideal − v · (t1 + t2) / 120`; the defect set then lies between the Ø for `T_ideal ∓ v · (t2 − t1) / 120`. If that does not fit the tolerance (or exceeds the max. reel Ø), a note says so. “Change immediately” shows how deep below the surface the defect then lies (`v · t1 / 60` to `v · t2 / 60` metres, as build-up).
+
 ### Defect in a wound reel: way of running (`feCalc`, tab “Defect”)
 
 Here the reel is already wound. Known are its running metres `T` (or the build-up, converted via `paperFor`) and the defect at `X` m from the spool. Unwinding from the outside, `R = T − X` metres come before the defect and `X` metres after it. Metres per set come from the grade: `p = (M / n) · (g_grade / g) / (d_grade² − H²)`, a set with Ø `d` has `p · (d² − H²)` metres.
@@ -361,7 +387,7 @@ k is valid if the defect set is between `Dmin` and `Dmax`. The score is the dist
 
 **Recalculation:** after set i, the metres left on the reel are entered. The actual Ø of that set follows from the difference to the previous remainder. If the defect has not been reached yet, the remaining sets up to the defect are redistributed with `R' = remainder − X`. If that no longer works with the same count, the app suggests another count. After the defect, the remainder is spread over the remaining sets, the last one again as close to target as possible.
 
-**Max. rest in the core:** optionally a build-up `r` that may stay on the spool at most (`Mmax = p · paperFor(r)` metres, empty = any). The winder unwinds from the outside, so the sets before the defect do not change. If the last set after the defect would be above `Dmax`, all sets after it run at `Dmax` and the rest `X − m · p · (Dmax² − H²)` stays in the core – only if it is at most `Mmax`. That way as little as possible is left. If `X ≤ Mmax`, there are also ways of running where the defect stays in the core entirely: then `T − X` metres are spread over sets (scored with a penalty of 0.5 + 4 · X / metres of a target set).
+**Rest in the core:** in the mode “Reel already wound” there is no limit (`Mmax = ∞`); what stays in the core is shown in red. The winder unwinds from the outside, so the sets before the defect do not change. If the last set after the defect would be above `Dmax`, all sets after it run at `Dmax` and the rest `X − m · p · (Dmax² − H²)` stays in the core. That way as little as possible is left. There are also ways of running where the defect stays in the core entirely: then `T − X` metres are spread over sets (scored with a penalty of 0.5 + 4 · X / metres of a target set). In the mode “Reel still at the PM” a build-up `r` can optionally be entered as a limit (`Mmax = p · paperFor(r)` metres, empty = any).
 
 **Example** (made-up values): grade 60,000 m for 3 sets at Ø 100 cm, core 15 cm, reel 150,000 m, defect at 40,000 m, target 120 cm. 110,000 m lie before the defect: 3 sets at 116.6 cm, the 4th ends at the defect at Ø ≈ 117.8 cm (middle). 40,000 m remain after it: 1 set at 115.0 cm and a last one of about 82.3 cm.
 

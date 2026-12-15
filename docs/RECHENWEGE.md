@@ -306,7 +306,7 @@ Eingaben außerhalb dieses Bereichs werden begrenzt, und die App zeigt einen Hin
 
 ---
 
-## 5b. Laufmeter-Rechner (`lmCalc`, `fwCalc`, `feCalc`)
+## 5b. Laufmeter-Rechner (`lmCalc`, `fwCalc`, `feCalc`, `tsCalc`)
 
 ### Laufmeter ↔ Durchmesser
 
@@ -339,6 +339,32 @@ Laufmeter = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 
 Beispiel (ausgedachte Werte): Sorte A (80 g/m², 60.000 m, 3 Stangen, Ø 100 cm, H = 15 cm), gesucht 4 Stangen à Ø 95 cm bei 70 g/m² → 82.309 m (20.577 m je Stange). „Als Sorte speichern“ legt die Werte unter einem Namen in den Extraeinstellungen ab; ein vorhandener Name wird überschrieben.
 
+### Laufmeter ↔ Tambourschwarte (`tsCalc`, Tab „Laufmeter ↔ Ø“, unten)
+
+Aus der Sorte (wie bei der Fehlerstelle) kommt `p = M / n₀ · g₀ / g / (d₀² − H²)` Meter je Einheit Papierfläche. Laufmeter `T` → Schwarte `s = schwForPaper(T / p)` (ab Eisen, mit Wickelfaktor, ohne Ausschuss/Klebestellen), Tambour-Ø `K + 2·s`; umgekehrt `T = p · paperFor(s)`; aus Stangen `n` à `d`: `T = n · p · (d² − H²)`. „Aufteilen auf Stangen“ `k`: jede Stange `T / k` Meter, Ø `√(T / (k · p) + H²)`. Dazu `T / (p · (d₀² − H²))` Stangen à `d₀`.
+
+### Fehlerstelle, Tambour noch an der PM: Wechselgröße (`feCalc`, Modus „Tambour noch an der PM“)
+
+Der Fehler ist schon gewickelt (bei `X` m ab Eisen), der Tambour läuft noch. Die Wechselgröße `T` ist frei, deshalb kann der Fehler immer in einen Stangenwechsel gelegt werden: `k − 1` Stangen auf Soll (`S = p · (D² − H²)`), die k-te endet am Fehler, am liebsten in der Mitte `Dm`:
+
+```
+T_ideal(k) = X + (k − 1) · S + p · (Dm² − H²)
+T_von(k)   = X + (k − 1) · S + p · (Dmin² − H²)
+T_bis(k)   = X + (k − 1) · S + p · (Dmax² − H²)
+```
+
+Angezeigt wird dazu die Tambourschwarte `schwForPaper(T / p)`. Angezeigt werden k = 1, 2, … bis zum max. Tambour-Ø; liegt `T_ideal` darüber, wird bis zum Max gewechselt und der Ø der Fehler-Stange dafür angegeben.
+
+Was nach dem Fehler bleibt (`X` Meter), hängt nicht von `T` ab. Die App prüft wie oben, ob es mit m Stangen in der Toleranz aufgeht, sonst ob alle auf `Dmax` mit einem Rest im Kern gehen (höchstens „Max. Rest im Kern“). Geht beides nicht, sagt sie, wie viel im Kern bleiben müsste (`X − m · p · (Dmax² − H²)`, als Schwarte) und wie viel für eine Stange mehr fehlt (`(m + 1) · p · (Dmin² − H²) − X`). Antippen übernimmt `T_ideal` als Laufmeter in den Modus „Tambour gewickelt“.
+
+**Grafik:** Der Tambour wird als Querschnitt gezeichnet: Eisen, die Stangen als Ringe von außen nach innen (Radius `K/2 + schwForPaper(Rest / p)` an jedem Wechsel), der Rest im Kern und ein roter Ring beim Radius `K/2 + schwForPaper(X / p)` – dort liegt der Fehler.
+
+**Stangen auf dem Tambour:** Ist eine Anzahl `N` vorgegeben, wird für jedes k die Zahl der Stangen nach dem Fehler `m = N − k` fest genommen und bewertet (wie oben: in Toleranz, auf Max mit Rest im Kern oder unter Min); Anzahlen, für die das Papier nach dem Fehler nicht reicht, fallen weg. Im Modus „Tambour gewickelt“ werden nur Fahrweisen mit genau `N` Stangen gezeigt.
+
+**Ziel der Fehler-Stange:** Unter „Zusatz-Einstellungen“ kann ein Ø `Dz` eingegeben werden, bei dem die Stange mit dem Fehler enden soll; leer = Mitte `Dm`. In den Formeln oben steht dann `Dz` statt `Dm`. Liegt `Dz` unter `Dmin` oder über `Dmax`, wird trotzdem damit gerechnet, aber eine Warnung angezeigt. Ebenfalls dort lassen sich `Dmin` und `Dmax` selbst eintragen (leer = Soll − 5 cm bzw. Soll + 5 mm); Mitte, Bewertung und alle Prüfungen richten sich dann danach.
+
+**Manueller Wechsel:** Mit PM-Geschwindigkeit `v` (m/min) und Wechseldauer `t1 … t2` (s, Standard 30–60) laufen nach dem Einleiten noch `v · t1 / 60` bis `v · t2 / 60` Meter auf. Eingeleitet wird bei `T_ideal − v · (t1 + t2) / 120`; die Fehler-Stange liegt dann zwischen den Ø für `T_ideal ∓ v · (t2 − t1) / 120`. Passt das nicht in die Toleranz (oder über den max. Tambour-Ø), steht ein Hinweis dabei. „Sofort wechseln“ zeigt, wie tief der Fehler dann unter der Oberfläche liegt (`v · t1 / 60` bis `v · t2 / 60` Meter, als Schwarte).
+
 ### Fehlerstelle im gewickelten Tambour: Fahrweise (`feCalc`, Tab „Fehlerstelle“)
 
 Hier ist der Tambour schon gewickelt. Bekannt sind seine Laufmeter `T` (oder die Schwarte, umgerechnet über `paperFor`) und der Fehler bei `X` m ab Eisen. Beim Abwickeln von außen liegen `R = T − X` Meter vor dem Fehler und `X` Meter danach. Meter je Stange kommen aus der Sorte: `p = (M / n) · (g_Sorte / g) / (d_Sorte² − H²)`, eine Stange mit Ø `d` hat `p · (d² − H²)` Meter.
@@ -358,7 +384,7 @@ Gültig ist k, wenn die Fehler-Stange zwischen `Dmin` und `Dmax` liegt. Bewertet
 
 **Nachrechnen:** Nach Stange i wird der Rest auf dem Tambour eingetragen. Der tatsächliche Ø dieser Stange ergibt sich aus der Differenz zum vorherigen Rest. Ist der Fehler noch nicht erreicht, werden die übrigen Stangen bis zum Fehler mit `R' = Rest − X` neu verteilt. Geht das mit der gleichen Anzahl nicht mehr, schlägt die App eine andere Anzahl vor. Nach dem Fehler wird der Rest auf die übrigen Stangen verteilt, die letzte wieder möglichst auf Soll.
 
-**Max. Rest im Kern:** Optional eine Schwarte `r`, die höchstens auf dem Eisen bleiben darf (`Mmax = p · paperFor(r)` Meter, leer = beliebig). Am Rollenschneider wird von außen abgewickelt, die Stangen vor dem Fehler ändern sich dadurch nicht. Käme nach dem Fehler die letzte Stange über `Dmax`, laufen alle Stangen danach auf `Dmax` und der Rest `X − m · p · (Dmax² − H²)` bleibt im Kern – nur wenn er höchstens `Mmax` ist. So bleibt so wenig wie möglich übrig. Ist `X ≤ Mmax`, gibt es zusätzlich Fahrweisen, bei denen der Fehler ganz im Kern bleibt: Dann werden `T − X` Meter auf Stangen verteilt (Bewertung mit Strafe 0,5 + 4 · X / Meter einer Soll-Stange).
+**Rest im Kern:** Im Modus „Tambour gewickelt“ gibt es keine Grenze (`Mmax = ∞`); was im Kern bleibt, wird rot angezeigt. Am Rollenschneider wird von außen abgewickelt, die Stangen vor dem Fehler ändern sich dadurch nicht. Käme nach dem Fehler die letzte Stange über `Dmax`, laufen alle Stangen danach auf `Dmax` und der Rest `X − m · p · (Dmax² − H²)` bleibt im Kern. So bleibt so wenig wie möglich übrig. Zusätzlich gibt es Fahrweisen, bei denen der Fehler ganz im Kern bleibt: Dann werden `T − X` Meter auf Stangen verteilt (Bewertung mit Strafe 0,5 + 4 · X / Meter einer Soll-Stange). Im Modus „Tambour noch an der PM“ kann optional eine Schwarte `r` als Grenze eingetragen werden (`Mmax = p · paperFor(r)` Meter, leer = beliebig).
 
 **Beispiel** (ausgedachte Werte): Sorte 60.000 m für 3 Stangen à Ø 100 cm, Hülse 15 cm, Tambour 150.000 m, Fehler bei 40.000 m, Soll 120 cm. Vor dem Fehler liegen 110.000 m: 3 Stangen à 116,6 cm, die 4. endet am Fehler bei Ø ≈ 117,8 cm (Mitte). Danach bleiben 40.000 m: 1 Stange à 115,0 cm und eine letzte von etwa 82,3 cm.
 
