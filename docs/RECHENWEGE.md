@@ -103,7 +103,145 @@ s  = (√(dN² + L) − K) / 2
 
 ---
 
-## 3. Schwarte ändern (`scCalc`, `distribute`, `editRow`)
+## 3. Klebestellen-Bot (`abCalc`)
+
+### 3.1 Aufgabe
+
+Es liegen bis zu 12 **Abriss-Tamboure** mit Restschwarte vor, teils mit Ausschuss unten am Eisen. Daraus sollen Stangen auf Soll entstehen. Tamboure lassen sich zu **Ketten** zusammenkleben: Wenn der eine leer ist, geht es am nächsten weiter. Jede Klebestelle kostet Zeit und ist ein Qualitätsrisiko, und jeder Rest ist Ausschuss. Gesucht ist die Aufteilung der Tamboure in Ketten mit **möglichst wenig Ausschuss bei möglichst wenig Klebestellen**.
+
+### 3.2 Regeln
+
+| Regel | Standard | Bedeutung |
+|---|---|---|
+| Klebegrenze ohne Ausschuss | 10 cm | Restschwarte, ab der der Rest angeklebt werden muss. Darunter ist er Ausschuss. |
+| Klebegrenze mit Ausschuss | 12,3 cm | Dasselbe für Tamboure mit Ausschuss unten. |
+| Übermaß max. | 5 mm | Stangen dürfen so viel größer als das Soll werden, nie mehr als 5 mm. |
+| Untermaß max. | 5 cm | Stangen dürfen so viel kleiner werden, aber nur, wenn das Papier knapp nicht für eine weitere Stange auf Soll reicht. |
+| Max. Klebestellen je Stange | 2 | So viele Klebestellen dürfen höchstens in einer fertigen Stange liegen. |
+| Rollenschneider | 2 | Anzahl Rollenschneider, auf die die PM-Tamboure verteilt werden. |
+| Ausschuss unten am PM-Tambour | 0 | Verlustring am neuen Tambour von der PM. |
+
+Der Bot ist **abgekapselt**. Von den Hauptrechner-Werten nimmt er nur die Parameter Hülse, Eisen, Faktor, max. Tambour-Ø und Einheit. Stangen, Ausschuss und Klebestellen aus dem Hauptmenü fließen nicht ein.
+
+### 3.3 Vorbereitung je Tambour
+
+Für jeden Abriss-Tambour mit Schwarte *s* und Ausschuss unten *a* rechnet der Bot:
+
+```
+L  = (K + 2a)² − K²             eigener Verlustring
+p  = paperFor(s, L)             nutzbares Papier
+Lp = paperFor(Grenze, L)        Papier, das der Klebegrenze entspricht
+```
+
+Mit `P = D² − H²` (Papier einer Soll-Stange) und `Pmin = (D − Untermaß)² − H²` sind alle Mengen in „Stangen-Anteilen“ vergleichbar.
+
+### 3.4 Bewertung einer Kette (jede Teilmenge)
+
+Für **jede** der `2^m − 1` Teilmengen von Tambouren (bei 12 Tambouren 4095) bewertet der Bot, was passiert, wenn genau diese Tamboure zusammengeklebt werden:
+
+1. Papier `X = Σ p`. Anzahl Stangen `k = ⌊X / Pmin⌋`.
+2. **Durchmesser:**
+   - Fall *knapp*, also `X ≤ k · P`: Das Papier reicht für k Stangen, aber nicht für k auf Soll. Die k Stangen werden gleichmäßig verkleinert, auf das Raster abgerundet und auf `[D − Untermaß, D]` begrenzt.
+   - Sonst: k Stangen genau auf Soll.
+
+   Der Rest ist dann `r = X − k · (d² − H²)`.
+3. **Wo bleibt der Rest?** Der Rest steckt im *letzten* Tambour der Kette. Der Bot wählt als letzten den Tambour, auf dem der Rest am ehesten **unter die Klebegrenze** fällt: Unter den Tambouren, die den Rest fassen können, nimmt er den mit dem größten Grenzwert `Lp`.
+4. **Ankleben oder Ausschuss?** Ist der Rest mindestens die Klebegrenze, muss er an den nächsten PM-Tambour geklebt werden. Das ist eine Klebestelle mehr, aber kein Ausschuss. Liegt er darunter, ist er Ausschuss.
+5. **Übermaß gegen Klebestellen:** Müsste geklebt werden, prüft der Bot, ob die k Stangen um bis zu +5 mm größer genug Papier verbrauchen, damit der Rest unter die Klebegrenze fällt. Dann entfällt die Klebestelle.
+6. **Übermaß gegen Ausschuss:** Bleibt ein Rest als Ausschuss, werden die Stangen bis zum Übermaß-Limit größer gefahren (`d = min(D + Übermaß, √(X/k + H²))`). So landet möglichst viel Papier in den Stangen statt im Ausschuss. Ausgenommen ist ein Rest, der ohnehin an die PM geht.
+7. **Reihenfolge prüfen:** Die Klebestellen liegen dort, wo ein Tambour endet, also an kumulierten Papiermengen. Fällt eine solche Stelle in eine Stange, liegt die Klebestelle *in* dieser Stange. Der Bot sucht eine Reihenfolge der Tamboure, bei der keine Stange mehr als „Max. Klebestellen je Stange“ enthält. Bei bis zu 6 Tambouren probiert er alle Permutationen durch, darüber nutzt er Heuristiken (absteigend, aufsteigend, abwechselnd groß/klein). Der Rest-Tambour steht immer am Ende. Gibt es keine gültige Reihenfolge, ist die Kette ungültig.
+7a. **Stumpen ohne eigene Stange:** Reicht das Papier einer Kette aus mehreren Tambouren für keine einzige Stange (k = 0), ist sie nur gültig, wenn die Stumpen *zusammen* mindestens die Klebegrenze erreichen (`X ≥ max Lp`). Dann werden sie aneinander und gemeinsam an den nächsten PM-Tambour geklebt: n Klebestellen (n − 1 untereinander, 1 an die PM), die alle in der ersten PM-Stange liegen, also n ≤ „Max. Klebestellen je Stange“. Ein Stumpen unter der Klebegrenze wird damit nur Ausschuss, wenn er sich weder in eine Kette mit Stangen noch mit anderen Stumpen zusammen an die PM kleben lässt.
+8. **Kennzahlen der Kette:**
+
+   | Kennzahl | Wert |
+   |---|---|
+   | Ausschuss | Rest, wenn er nicht geklebt wird, sonst 0 |
+   | Klebestellen | (Tamboure in der Kette − 1) + 1, falls an die PM geklebt wird |
+   | Abweichung | k · \|d − D\| |
+   | Kleberest | Papier, das an die PM geht |
+
+### 3.5 Exakte Optimierung: dynamische Programmierung über Teilmengen
+
+Gesucht ist die beste **Zerlegung** aller Tamboure in Ketten. Die Zielfunktion ist
+
+```
+f[Menge][Klebestellen] = die K besten Zerlegungen (kleinster Gesamt-Ausschuss zuerst)
+```
+
+Bei Gleichstand gewinnt die kleinere Abweichung vom Soll, danach der kleinere Kleberest.
+
+Rekursion: Für jede Menge *M* und jede Teilmenge *S ⊆ M*, die das niedrigste Element von *M* enthält, gilt:
+
+```
+f[M][a + b] = min( Kette(S) + f[M \ S][b] ),   a = Klebestellen von S
+```
+
+Die Bedingung „S enthält das niedrigste Element“ sorgt dafür, dass jede Zerlegung nur einmal gezählt wird. Die Laufzeit ist `O(3^m · S)`. Bei 12 Tambouren sind das rund 530 000 Teilmengen-Paare, was im Browser in etwa einer Sekunde durchläuft. Bei den üblichen 2–6 Stumpen geht es ohne spürbare Wartezeit. Das Ergebnis ist **beweisbar optimal** unter den Regeln von 5.4, nicht bloß eine Heuristik.
+
+### 3.6 Welche Vorschläge angezeigt werden
+
+Aus `f[alle][0 … 2m]` ergibt sich eine Kurve „Klebestellen ↔ Ausschuss“. Angezeigt werden nur die **Pareto-Punkte**: Eine Option mit mehr Klebestellen erscheint nur, wenn sie den Ausschuss um mehr als 0,5 % einer Stange senkt.
+
+**Vorauswahl:** Der Bot wählt immer die Option mit den **wenigsten Klebestellen** vor, denn eine Klebestelle ist schlimmer als etwas mehr Ausschuss. Optionen mit mehr Klebestellen und weniger Ausschuss stehen daneben und lassen sich per Tipp auswählen.
+
+Der Ausschuss wird als Restschwarte auf dem jeweiligen Tambour angezeigt. Die App rundet hier ab, damit z. B. 12,29 nicht als 12,3 erscheint und mit der Grenze verwechselt wird. Daneben steht der Anteil einer Soll-Stange.
+
+### 3.7 Nächstbeste Aufteilungen
+
+Der rechnerisch beste Plan ist in der Praxis nicht immer der klügste. Muss ein Stumpen dafür z. B. erst einige Minuten von einer Rollenschneidmaschine zur anderen gefahren werden, ist eine etwas schlechtere Aufteilung oft die bessere Wahl. Deshalb zeigt der Bot zur gewählten Anzahl Klebestellen neben dem Optimum die **nächstbesten Aufteilungen**. Wie viele, legt das Feld „Angezeigte Aufteilungen“ unter „Erweiterte Regeln“ fest: `K` = Optimum plus Alternativen, Standard 3, höchstens 10.
+
+Dafür speichert die dynamische Programmierung je Zustand `(Menge, Klebestellen)` nicht nur die beste Lösung, sondern die **`K` besten** („k-best-DP“). Diese Liste ist sortiert nach derselben Reihenfolge wie beim Optimum: Ausschuss, dann Abweichung vom Soll, dann Kleberest. Beim Kombinieren `Kette(S) + f[M \ S][b]` wird jede der `K` Lösungen des Rests berücksichtigt. Weil die Listen sortiert sind, bricht die Schleife ab, sobald eine Kombination schlechter ist als der bisher `K`-beste Eintrag. Jede Lösung merkt sich, welche der `K` Lösungen des Rests sie benutzt. So lässt sich jeder Plan vollständig zurückverfolgen.
+
+Weil jede Zerlegung nur über genau einen Weg entsteht (niedrigstes Element in S, siehe 5.5), sind die Pläne immer **verschiedene Aufteilungen**. Es sind auch wirklich die `K` besten, nicht nur beliebige gute. Gibt es mit der gewählten Anzahl Klebestellen weniger Aufteilungen, zeigt der Bot entsprechend weniger.
+
+Auf jedem Knopf stehen:
+
+- **die Ketten**, z. B. `T2 · T1+T4 · T3+T5`. So sieht man sofort, welche Stumpen zusammenkommen.
+- **was die Alternative kostet**:
+
+  | Anzeige | Bedeutung |
+  |---|---|
+  | `+x Stg. Ausschuss` | mehr Ausschuss, als Anteil einer Soll-Stange (angezeigt ab 0,5 % einer Stange) |
+  | `gleicher Ausschuss · weiter vom Soll` | gleicher Ausschuss, die Stangen weichen aber stärker vom Soll ab |
+  | `gleichwertig` | kein Unterschied in den Kennzahlen |
+
+Antippen zeigt den kompletten Plan der Alternative, inklusive der PM-Wechselgrößen.
+
+### 3.7a Einschränkungen („Was wäre wenn“)
+
+Die Lage an der Maschine lässt sich als Einschränkungen eingeben (Bereich „Einschränkungen“ im Bot: Regel wählen, Tambour(e) bzw. Rollenschneider auswählen, hinzufügen). Der Bot rechnet damit exakt:
+
+| Einschränkung | Wirkung in der Berechnung |
+|---|---|
+| A nicht mit B | Jede Kette, die A und B enthält, ist ungültig. |
+| A mit B kleben | Jede Kette, die nur einen der beiden enthält, ist ungültig. |
+| A allein | Jede Kette mit A und weiteren Tambouren ist ungültig. Ein Rest von A darf trotzdem an die PM. |
+| A läuft zuerst | A steht in seiner Kette vorn und ist nie der Rest-Tambour am Ende. Höchstens ein solcher Tambour je Kette. |
+| A auf Rollenschneider r + nicht umsetzen | Tamboure mit verschiedenem Rollenschneider dürfen nicht in eine Kette. Tamboure ohne Ort gelten als frei. Ein Stumpen bekommt seinen PM-Tambour auf seinem Rollenschneider. |
+| max. n Klebestellen | Lösungen mit mehr Klebestellen werden nicht angeboten. |
+
+Ungültige Ketten bekommen in der DP den Wert ∞. Gibt es keine gültige Aufteilung, meldet der Bot das.
+
+### 3.8 Nächster Tambour an der PM: Wechselgröße
+
+Reste über der Klebegrenze („Stumpen“) werden an einen frischen Tambour von der Papiermaschine geklebt. Die Frage ist, bei welcher Schwarte man den PM-Tambour wechseln muss, damit *Stumpen + neues Papier* genau volle Stangen auf Soll ergeben.
+
+Für einen Stumpen mit Papier *g* und k Stangen gilt:
+
+```
+neues Papier  N = k · P − g
+Wechsel-Schwarte  = schwForPaper(N, L_PM)      (L_PM = Ausschuss unten am PM-Tambour)
+```
+
+Die App listet die Werte für k = 1, 2, … bis zum max. Tambour-Ø. Dazu kommt die Zeile „Nur Kleberest“: die Schwarte, die der Stumpen allein auf dem neuen Tambour ergäbe.
+
+**Mehrere Stumpen:** Standard ist **„Je Stumpen ein PM-Tambour“**. Jeder Stumpen bekommt einen eigenen PM-Tambour und damit eine eigene PM-Klebestelle. Die PM-Tamboure werden reihum auf die Rollenschneider verteilt: Stumpen 1 → RS 1, Stumpen 2 → RS 2, Stumpen 3 → RS 1 (übernächster PM-Tambour) usw. So werden keine nicht zueinander passenden Stumpen in einen Tambour gezwungen.
+
+Als Ausweichlösung lässt sich **„Alle an einen PM-Tambour“** wählen. Dann werden die Stumpen nacheinander an einen PM-Tambour geklebt, wobei die Regel „Max. Klebestellen je Stange“ geprüft wird. Was nicht mehr passt, geht an den übernächsten PM-Tambour.
+
+---
+
+## 4. Schwarte ändern (`scCalc`, `distribute`, `editRow`)
 
 **Aufgabe:** Eine neue Tambourschwarte ist vorgegeben, etwa weil der Tambour größer oder kleiner ausfällt. Gesucht sind neue Stangendurchmesser, die genau dieses Papier verbrauchen.
 
@@ -145,7 +283,7 @@ Eingaben außerhalb dieses Bereichs werden begrenzt, und die App zeigt einen Hin
 
 ---
 
-## 4. Optimal-Einstellung (`optCalc`)
+## 5. Optimal-Einstellung (`optCalc`)
 
 **Aufgabe:** Die Stangenanzahl bleibt gleich. Die *letzte* Stange soll so nah wie möglich an das Soll D kommen, aber nicht darüber. Die übrigen Stangen werden gleichmäßig angepasst und nie kleiner als `D − Toleranz` (5 cm).
 
@@ -165,144 +303,6 @@ Eingaben außerhalb dieses Bereichs werden begrenzt, und die App zeigt einen Hin
    ```
 
 5. Reicht das Papier nicht für alle Stangen mit mindestens `D − Toleranz`, verteilt die App gleichmäßig auf alle Stangen (`√(A/N + H²)`) und zeigt eine Warnung.
-
----
-
-## 5. Klebestellen-Bot (`abCalc`)
-
-### 5.1 Aufgabe
-
-Es liegen bis zu 12 **Abriss-Tamboure** mit Restschwarte vor, teils mit Ausschuss unten am Eisen. Daraus sollen Stangen auf Soll entstehen. Tamboure lassen sich zu **Ketten** zusammenkleben: Wenn der eine leer ist, geht es am nächsten weiter. Jede Klebestelle kostet Zeit und ist ein Qualitätsrisiko, und jeder Rest ist Ausschuss. Gesucht ist die Aufteilung der Tamboure in Ketten mit **möglichst wenig Ausschuss bei möglichst wenig Klebestellen**.
-
-### 5.2 Regeln
-
-| Regel | Standard | Bedeutung |
-|---|---|---|
-| Klebegrenze ohne Ausschuss | 10 cm | Restschwarte, ab der der Rest angeklebt werden muss. Darunter ist er Ausschuss. |
-| Klebegrenze mit Ausschuss | 12,3 cm | Dasselbe für Tamboure mit Ausschuss unten. |
-| Übermaß max. | 5 mm | Stangen dürfen so viel größer als das Soll werden, nie mehr als 5 mm. |
-| Untermaß max. | 5 cm | Stangen dürfen so viel kleiner werden, aber nur, wenn das Papier knapp nicht für eine weitere Stange auf Soll reicht. |
-| Max. Klebestellen je Stange | 2 | So viele Klebestellen dürfen höchstens in einer fertigen Stange liegen. |
-| Rollenschneider | 2 | Anzahl Rollenschneider, auf die die PM-Tamboure verteilt werden. |
-| Ausschuss unten am PM-Tambour | 0 | Verlustring am neuen Tambour von der PM. |
-
-Der Bot ist **abgekapselt**. Von den Hauptrechner-Werten nimmt er nur die Parameter Hülse, Eisen, Faktor, max. Tambour-Ø und Einheit. Stangen, Ausschuss und Klebestellen aus dem Hauptmenü fließen nicht ein.
-
-### 5.3 Vorbereitung je Tambour
-
-Für jeden Abriss-Tambour mit Schwarte *s* und Ausschuss unten *a* rechnet der Bot:
-
-```
-L  = (K + 2a)² − K²             eigener Verlustring
-p  = paperFor(s, L)             nutzbares Papier
-Lp = paperFor(Grenze, L)        Papier, das der Klebegrenze entspricht
-```
-
-Mit `P = D² − H²` (Papier einer Soll-Stange) und `Pmin = (D − Untermaß)² − H²` sind alle Mengen in „Stangen-Anteilen“ vergleichbar.
-
-### 5.4 Bewertung einer Kette (jede Teilmenge)
-
-Für **jede** der `2^m − 1` Teilmengen von Tambouren (bei 12 Tambouren 4095) bewertet der Bot, was passiert, wenn genau diese Tamboure zusammengeklebt werden:
-
-1. Papier `X = Σ p`. Anzahl Stangen `k = ⌊X / Pmin⌋`.
-2. **Durchmesser:**
-   - Fall *knapp*, also `X ≤ k · P`: Das Papier reicht für k Stangen, aber nicht für k auf Soll. Die k Stangen werden gleichmäßig verkleinert, auf das Raster abgerundet und auf `[D − Untermaß, D]` begrenzt.
-   - Sonst: k Stangen genau auf Soll.
-
-   Der Rest ist dann `r = X − k · (d² − H²)`.
-3. **Wo bleibt der Rest?** Der Rest steckt im *letzten* Tambour der Kette. Der Bot wählt als letzten den Tambour, auf dem der Rest am ehesten **unter die Klebegrenze** fällt: Unter den Tambouren, die den Rest fassen können, nimmt er den mit dem größten Grenzwert `Lp`.
-4. **Ankleben oder Ausschuss?** Ist der Rest mindestens die Klebegrenze, muss er an den nächsten PM-Tambour geklebt werden. Das ist eine Klebestelle mehr, aber kein Ausschuss. Liegt er darunter, ist er Ausschuss.
-5. **Übermaß gegen Klebestellen:** Müsste geklebt werden, prüft der Bot, ob die k Stangen um bis zu +5 mm größer genug Papier verbrauchen, damit der Rest unter die Klebegrenze fällt. Dann entfällt die Klebestelle.
-6. **Übermaß gegen Ausschuss:** Bleibt ein Rest als Ausschuss, werden die Stangen bis zum Übermaß-Limit größer gefahren (`d = min(D + Übermaß, √(X/k + H²))`). So landet möglichst viel Papier in den Stangen statt im Ausschuss. Ausgenommen ist ein Rest, der ohnehin an die PM geht.
-7. **Reihenfolge prüfen:** Die Klebestellen liegen dort, wo ein Tambour endet, also an kumulierten Papiermengen. Fällt eine solche Stelle in eine Stange, liegt die Klebestelle *in* dieser Stange. Der Bot sucht eine Reihenfolge der Tamboure, bei der keine Stange mehr als „Max. Klebestellen je Stange“ enthält. Bei bis zu 6 Tambouren probiert er alle Permutationen durch, darüber nutzt er Heuristiken (absteigend, aufsteigend, abwechselnd groß/klein). Der Rest-Tambour steht immer am Ende. Gibt es keine gültige Reihenfolge, ist die Kette ungültig.
-7a. **Stumpen ohne eigene Stange:** Reicht das Papier einer Kette aus mehreren Tambouren für keine einzige Stange (k = 0), ist sie nur gültig, wenn die Stumpen *zusammen* mindestens die Klebegrenze erreichen (`X ≥ max Lp`). Dann werden sie aneinander und gemeinsam an den nächsten PM-Tambour geklebt: n Klebestellen (n − 1 untereinander, 1 an die PM), die alle in der ersten PM-Stange liegen, also n ≤ „Max. Klebestellen je Stange“. Ein Stumpen unter der Klebegrenze wird damit nur Ausschuss, wenn er sich weder in eine Kette mit Stangen noch mit anderen Stumpen zusammen an die PM kleben lässt.
-8. **Kennzahlen der Kette:**
-
-   | Kennzahl | Wert |
-   |---|---|
-   | Ausschuss | Rest, wenn er nicht geklebt wird, sonst 0 |
-   | Klebestellen | (Tamboure in der Kette − 1) + 1, falls an die PM geklebt wird |
-   | Abweichung | k · \|d − D\| |
-   | Kleberest | Papier, das an die PM geht |
-
-### 5.5 Exakte Optimierung: dynamische Programmierung über Teilmengen
-
-Gesucht ist die beste **Zerlegung** aller Tamboure in Ketten. Die Zielfunktion ist
-
-```
-f[Menge][Klebestellen] = die K besten Zerlegungen (kleinster Gesamt-Ausschuss zuerst)
-```
-
-Bei Gleichstand gewinnt die kleinere Abweichung vom Soll, danach der kleinere Kleberest.
-
-Rekursion: Für jede Menge *M* und jede Teilmenge *S ⊆ M*, die das niedrigste Element von *M* enthält, gilt:
-
-```
-f[M][a + b] = min( Kette(S) + f[M \ S][b] ),   a = Klebestellen von S
-```
-
-Die Bedingung „S enthält das niedrigste Element“ sorgt dafür, dass jede Zerlegung nur einmal gezählt wird. Die Laufzeit ist `O(3^m · S)`. Bei 12 Tambouren sind das rund 530 000 Teilmengen-Paare, was im Browser in etwa einer Sekunde durchläuft. Bei den üblichen 2–6 Stumpen geht es ohne spürbare Wartezeit. Das Ergebnis ist **beweisbar optimal** unter den Regeln von 5.4, nicht bloß eine Heuristik.
-
-### 5.6 Welche Vorschläge angezeigt werden
-
-Aus `f[alle][0 … 2m]` ergibt sich eine Kurve „Klebestellen ↔ Ausschuss“. Angezeigt werden nur die **Pareto-Punkte**: Eine Option mit mehr Klebestellen erscheint nur, wenn sie den Ausschuss um mehr als 0,5 % einer Stange senkt.
-
-**Vorauswahl:** Der Bot wählt immer die Option mit den **wenigsten Klebestellen** vor, denn eine Klebestelle ist schlimmer als etwas mehr Ausschuss. Optionen mit mehr Klebestellen und weniger Ausschuss stehen daneben und lassen sich per Tipp auswählen.
-
-Der Ausschuss wird als Restschwarte auf dem jeweiligen Tambour angezeigt. Die App rundet hier ab, damit z. B. 12,29 nicht als 12,3 erscheint und mit der Grenze verwechselt wird. Daneben steht der Anteil einer Soll-Stange.
-
-### 5.7 Nächstbeste Aufteilungen
-
-Der rechnerisch beste Plan ist in der Praxis nicht immer der klügste. Muss ein Stumpen dafür z. B. erst einige Minuten von einer Rollenschneidmaschine zur anderen gefahren werden, ist eine etwas schlechtere Aufteilung oft die bessere Wahl. Deshalb zeigt der Bot zur gewählten Anzahl Klebestellen neben dem Optimum die **nächstbesten Aufteilungen**. Wie viele, legt das Feld „Angezeigte Aufteilungen“ unter „Erweiterte Regeln“ fest: `K` = Optimum plus Alternativen, Standard 3, höchstens 10.
-
-Dafür speichert die dynamische Programmierung je Zustand `(Menge, Klebestellen)` nicht nur die beste Lösung, sondern die **`K` besten** („k-best-DP“). Diese Liste ist sortiert nach derselben Reihenfolge wie beim Optimum: Ausschuss, dann Abweichung vom Soll, dann Kleberest. Beim Kombinieren `Kette(S) + f[M \ S][b]` wird jede der `K` Lösungen des Rests berücksichtigt. Weil die Listen sortiert sind, bricht die Schleife ab, sobald eine Kombination schlechter ist als der bisher `K`-beste Eintrag. Jede Lösung merkt sich, welche der `K` Lösungen des Rests sie benutzt. So lässt sich jeder Plan vollständig zurückverfolgen.
-
-Weil jede Zerlegung nur über genau einen Weg entsteht (niedrigstes Element in S, siehe 5.5), sind die Pläne immer **verschiedene Aufteilungen**. Es sind auch wirklich die `K` besten, nicht nur beliebige gute. Gibt es mit der gewählten Anzahl Klebestellen weniger Aufteilungen, zeigt der Bot entsprechend weniger.
-
-Auf jedem Knopf stehen:
-
-- **die Ketten**, z. B. `T2 · T1+T4 · T3+T5`. So sieht man sofort, welche Stumpen zusammenkommen.
-- **was die Alternative kostet**:
-
-  | Anzeige | Bedeutung |
-  |---|---|
-  | `+x Stg. Ausschuss` | mehr Ausschuss, als Anteil einer Soll-Stange (angezeigt ab 0,5 % einer Stange) |
-  | `gleicher Ausschuss · weiter vom Soll` | gleicher Ausschuss, die Stangen weichen aber stärker vom Soll ab |
-  | `gleichwertig` | kein Unterschied in den Kennzahlen |
-
-Antippen zeigt den kompletten Plan der Alternative, inklusive der PM-Wechselgrößen.
-
-### 5.7a Einschränkungen („Was wäre wenn“)
-
-Die Lage an der Maschine lässt sich als Einschränkungen eingeben (Bereich „Einschränkungen“ im Bot: Regel wählen, Tambour(e) bzw. Rollenschneider auswählen, hinzufügen). Der Bot rechnet damit exakt:
-
-| Einschränkung | Wirkung in der Berechnung |
-|---|---|
-| A nicht mit B | Jede Kette, die A und B enthält, ist ungültig. |
-| A mit B kleben | Jede Kette, die nur einen der beiden enthält, ist ungültig. |
-| A allein | Jede Kette mit A und weiteren Tambouren ist ungültig. Ein Rest von A darf trotzdem an die PM. |
-| A läuft zuerst | A steht in seiner Kette vorn und ist nie der Rest-Tambour am Ende. Höchstens ein solcher Tambour je Kette. |
-| A auf Rollenschneider r + nicht umsetzen | Tamboure mit verschiedenem Rollenschneider dürfen nicht in eine Kette. Tamboure ohne Ort gelten als frei. Ein Stumpen bekommt seinen PM-Tambour auf seinem Rollenschneider. |
-| max. n Klebestellen | Lösungen mit mehr Klebestellen werden nicht angeboten. |
-
-Ungültige Ketten bekommen in der DP den Wert ∞. Gibt es keine gültige Aufteilung, meldet der Bot das.
-
-### 5.8 Nächster Tambour an der PM: Wechselgröße
-
-Reste über der Klebegrenze („Stumpen“) werden an einen frischen Tambour von der Papiermaschine geklebt. Die Frage ist, bei welcher Schwarte man den PM-Tambour wechseln muss, damit *Stumpen + neues Papier* genau volle Stangen auf Soll ergeben.
-
-Für einen Stumpen mit Papier *g* und k Stangen gilt:
-
-```
-neues Papier  N = k · P − g
-Wechsel-Schwarte  = schwForPaper(N, L_PM)      (L_PM = Ausschuss unten am PM-Tambour)
-```
-
-Die App listet die Werte für k = 1, 2, … bis zum max. Tambour-Ø. Dazu kommt die Zeile „Nur Kleberest“: die Schwarte, die der Stumpen allein auf dem neuen Tambour ergäbe.
-
-**Mehrere Stumpen:** Standard ist **„Je Stumpen ein PM-Tambour“**. Jeder Stumpen bekommt einen eigenen PM-Tambour und damit eine eigene PM-Klebestelle. Die PM-Tamboure werden reihum auf die Rollenschneider verteilt: Stumpen 1 → RS 1, Stumpen 2 → RS 2, Stumpen 3 → RS 1 (übernächster PM-Tambour) usw. So werden keine nicht zueinander passenden Stumpen in einen Tambour gezwungen.
-
-Als Ausweichlösung lässt sich **„Alle an einen PM-Tambour“** wählen. Dann werden die Stumpen nacheinander an einen PM-Tambour geklebt, wobei die Regel „Max. Klebestellen je Stange“ geprüft wird. Was nicht mehr passt, geht an den übernächsten PM-Tambour.
 
 ---
 

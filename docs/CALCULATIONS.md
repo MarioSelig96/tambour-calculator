@@ -105,7 +105,145 @@ s  = (√(dN² + L) − K) / 2
 
 ---
 
-## 3. Change build-up (`scCalc`, `distribute`, `editRow`)
+## 3. Splice Bot (`abCalc`)
+
+### 3.1 Task
+
+There are up to 12 **partial reels** with remaining build-up, some with waste at the bottom next to the spool. They should be turned into sets on target. Reels can be spliced into **chains**: when one is empty, the next one continues. Every splice costs time and is a quality risk, and every remainder is waste. We look for the grouping of the reels into chains with **as little waste as possible and as few splices as possible**.
+
+### 3.2 Rules
+
+| Rule | Default | Meaning |
+|---|---|---|
+| Splice limit without waste | 10 cm | Remaining build-up from which the remainder must be spliced on. Below it, it is waste. |
+| Splice limit with waste | 12.3 cm | The same for reels with waste at the bottom. |
+| Max. oversize | 5 mm | Sets may be this much larger than target, never more than 5 mm. |
+| Max. undersize | 5 cm | Sets may be this much smaller, but only if the paper is just short of one more set on target. |
+| Max. splices per set | 2 | The maximum number of splices allowed inside one finished set. |
+| Winders | 2 | Number of winders across which the PM reels are distributed. |
+| Waste at bottom of PM reel | 0 | Loss ring on the new reel from the PM. |
+
+The bot is **self-contained**. From the main calculator it only takes the parameters core, spool, factor, max. reel Ø and unit. Sets, waste and splices from the main screen are not included.
+
+### 3.3 Preparation per reel
+
+For each partial reel with build-up *s* and waste at the bottom *a*, the bot calculates:
+
+```
+L  = (K + 2a)² − K²             own loss ring
+p  = paperFor(s, L)             usable paper
+Lp = paperFor(limit, L)         paper equivalent to the splice limit
+```
+
+With `P = D² − H²` (paper of one target set) and `Pmin = (D − undersize)² − H²`, all amounts are comparable in "fractions of a set".
+
+### 3.4 Evaluating a chain (every subset)
+
+For **every** one of the `2^m − 1` subsets of reels (4,095 with 12 reels), the bot evaluates what happens if exactly these reels are spliced together:
+
+1. Paper `X = Σ p`. Number of sets `k = ⌊X / Pmin⌋`.
+2. **Diameter:**
+   - *Tight* case, i.e. `X ≤ k · P`: the paper is enough for k sets, but not for k on target. The k sets are made evenly smaller, rounded down to the grid and clamped to `[D − undersize, D]`.
+   - Otherwise: k sets exactly on target.
+
+   The remainder is then `r = X − k · (d² − H²)`.
+3. **Where does the remainder stay?** The remainder sits in the *last* reel of the chain. The bot chooses as the last reel the one on which the remainder is most likely to fall **below the splice limit**: among the reels that can hold the remainder, it takes the one with the largest limit value `Lp`.
+4. **Splice or waste?** If the remainder is at least the splice limit, it must be spliced to the next PM reel. That is one more splice, but no waste. Below the limit it is waste.
+5. **Oversize instead of a splice:** If a splice would be needed, the bot checks whether the k sets, up to +5 mm larger, use enough paper for the remainder to fall below the splice limit. If so, the splice is dropped.
+6. **Oversize instead of waste:** If a remainder is left as waste, the sets are made larger up to the oversize limit (`d = min(D + oversize, √(X/k + H²))`). That way as much paper as possible ends up in the sets instead of the waste. This does not apply to a remainder that goes to the PM anyway.
+7. **Checking the order:** Splices sit where a reel ends, i.e. at cumulative paper amounts. If such a point falls inside a set, the splice is *in* that set. The bot looks for an order of the reels in which no set contains more than "max. splices per set". With up to 6 reels it tries all permutations; above that it uses heuristics (descending, ascending, alternating large/small). The remainder reel always comes last. If there is no valid order, the chain is invalid.
+7a. **Stubs without a set of their own:** If the paper of a chain of several reels is not enough for a single set (k = 0), the chain is only valid if the stubs *together* reach at least the splice limit (`X ≥ max Lp`). They are then spliced to each other and together to the next PM reel: n splices (n − 1 between them, 1 to the PM), all in the first PM set, so n ≤ "max. splices per set". A stub below the splice limit therefore only becomes waste if it can be spliced neither into a chain with sets nor together with other stubs to the PM.
+8. **Key figures of the chain:**
+
+   | Figure | Value |
+   |---|---|
+   | Waste | Remainder if it is not spliced, otherwise 0 |
+   | Splices | (reels in the chain − 1) + 1 if spliced to the PM |
+   | Deviation | k · \|d − D\| |
+   | Splice remainder | Paper that goes to the PM |
+
+### 3.5 Exact optimisation: dynamic programming over subsets
+
+We look for the best **partition** of all reels into chains. The objective is
+
+```
+f[set of reels][splices] = the K best partitions (least total waste first)
+```
+
+Ties are broken by the smaller deviation from target, then by the smaller splice remainder.
+
+Recursion: for every set of reels *M* and every subset *S ⊆ M* that contains the lowest element of *M*:
+
+```
+f[M][a + b] = min( chain(S) + f[M \ S][b] ),   a = splices of S
+```
+
+The condition "S contains the lowest element" makes sure each partition is counted only once. The running time is `O(3^m · S)`. With 12 reels that is about 530,000 subset pairs, which runs in about one second in the browser. With the usual 2–6 stubs there is no noticeable wait. The result is **provably optimal** under the rules of 5.4, not just a heuristic.
+
+### 3.6 Which suggestions are shown
+
+`f[all][0 … 2m]` gives a "splices ↔ waste" curve. Only the **Pareto points** are shown: an option with more splices only appears if it lowers the waste by more than 0.5 % of a set.
+
+**Preselection:** The bot always preselects the option with the **fewest splices**, because a splice is worse than a bit more waste. Options with more splices and less waste are shown next to it and can be selected with a tap.
+
+Waste is shown as the remaining build-up on the reel in question. The app rounds down here so that, for example, 12.29 is not shown as 12.3 and mistaken for the limit. Next to it is the fraction of a target set.
+
+### 3.7 Next-best groupings
+
+The mathematically best plan is not always the smartest one in practice. If, for example, a stub first has to be moved for a few minutes from one winder to the other, a slightly worse grouping is often the better choice. That is why, for the selected number of splices, the bot shows the **next-best groupings** next to the optimum. How many is set by the “Groupings shown” field under “Advanced rules”: `K` = optimum plus alternatives, default 3, at most 10.
+
+For this, the dynamic programming stores not just the best solution per state `(set of reels, splices)`, but the **`K` best** ("k-best DP"). This list is sorted in the same order as for the optimum: waste, then deviation from target, then splice remainder. When combining `chain(S) + f[M \ S][b]`, each of the `K` solutions of the rest is considered. Because the lists are sorted, the loop stops as soon as a combination is worse than the current `K`-th best entry. Each solution remembers which of the `K` solutions of the rest it uses, so each plan can be traced back completely.
+
+Because every partition is produced by exactly one path (lowest element in S, see 5.5), the plans are always **different groupings**. They are also truly the `K` best, not just any good ones. If fewer groupings exist for the selected number of splices, the bot shows fewer.
+
+Each button shows:
+
+- **the chains**, e.g. `T2 · T1+T4 · T3+T5`, so you see at a glance which stubs go together.
+- **what the alternative costs**:
+
+  | Label | Meaning |
+  |---|---|
+  | `+x sets waste` | more waste, as a fraction of a target set (shown from 0.5 % of a set) |
+  | `same waste · further from target` | the same waste, but the sets deviate more from target |
+  | `equivalent` | no difference in the key figures |
+
+A tap shows the complete plan of the alternative, including the PM change sizes.
+
+### 3.7a Constraints ("What if")
+
+The situation at the machine can be entered as constraints (“Constraints” section in the bot: choose a rule, pick the reel(s) or winder, add). The bot then calculates exactly:
+
+| Constraint | Effect on the calculation |
+|---|---|
+| A not with B | Every chain containing A and B is invalid. |
+| Splice A with B | Every chain containing only one of the two is invalid. |
+| A alone | Every chain with A and other reels is invalid. A remainder of A may still go to the PM. |
+| A runs first | A comes first in its chain and is never the remainder reel at the end. At most one such reel per chain. |
+| A on winder r + do not move | Reels on different winders may not be in the same chain. Reels without a location are free. A stub gets its PM reel on its own winder. |
+| Max. n splices | Solutions with more splices are not offered. |
+
+Invalid chains get the value ∞ in the DP. If there is no valid grouping, the bot says so.
+
+### 3.8 Next reel at the PM: change size
+
+Remainders above the splice limit ("stubs") are spliced to a fresh reel from the paper machine. The question is at what build-up the PM reel must be changed so that *stub + new paper* give exactly full sets on target.
+
+For a stub with paper *g* and k sets:
+
+```
+new paper    N = k · P − g
+change build-up = schwForPaper(N, L_PM)      (L_PM = waste at bottom of PM reel)
+```
+
+The app lists the values for k = 1, 2, … up to the max. reel Ø. There is also the row "Splice remainder only": the build-up the stub alone would give on the new reel.
+
+**Several stubs:** The default is **"One PM reel per stub"**. Each stub gets its own PM reel and therefore its own PM splice. The PM reels are distributed across the winders in turn: stub 1 → winder 1, stub 2 → winder 2, stub 3 → winder 1 (next-but-one PM reel), and so on. This way, stubs that do not fit together are never forced into one reel.
+
+As a fallback you can choose **"All on one PM reel"**. The stubs are then spliced one after another to one PM reel, while the "max. splices per set" rule is checked. Whatever no longer fits goes to the next-but-one PM reel.
+
+---
+
+## 4. Change build-up (`scCalc`, `distribute`, `editRow`)
 
 **Task:** A new reel build-up is given, for example because the reel turns out larger or smaller. We want new set diameters that use exactly this paper.
 
@@ -147,7 +285,7 @@ Inputs outside this range are clamped and the app shows a note. At least one row
 
 ---
 
-## 4. Optimal setting (`optCalc`)
+## 5. Optimal setting (`optCalc`)
 
 **Task:** The number of sets stays the same. The *last* set should come as close as possible to the target D, but not above it. The other sets are adjusted evenly and are never smaller than `D − tolerance` (5 cm).
 
@@ -167,144 +305,6 @@ Inputs outside this range are clamped and the app shows a note. At least one row
    ```
 
 5. If the paper is not enough for all sets with at least `D − tolerance`, the app distributes evenly across all sets (`√(A/N + H²)`) and shows a warning.
-
----
-
-## 5. Splice Bot (`abCalc`)
-
-### 5.1 Task
-
-There are up to 12 **partial reels** with remaining build-up, some with waste at the bottom next to the spool. They should be turned into sets on target. Reels can be spliced into **chains**: when one is empty, the next one continues. Every splice costs time and is a quality risk, and every remainder is waste. We look for the grouping of the reels into chains with **as little waste as possible and as few splices as possible**.
-
-### 5.2 Rules
-
-| Rule | Default | Meaning |
-|---|---|---|
-| Splice limit without waste | 10 cm | Remaining build-up from which the remainder must be spliced on. Below it, it is waste. |
-| Splice limit with waste | 12.3 cm | The same for reels with waste at the bottom. |
-| Max. oversize | 5 mm | Sets may be this much larger than target, never more than 5 mm. |
-| Max. undersize | 5 cm | Sets may be this much smaller, but only if the paper is just short of one more set on target. |
-| Max. splices per set | 2 | The maximum number of splices allowed inside one finished set. |
-| Winders | 2 | Number of winders across which the PM reels are distributed. |
-| Waste at bottom of PM reel | 0 | Loss ring on the new reel from the PM. |
-
-The bot is **self-contained**. From the main calculator it only takes the parameters core, spool, factor, max. reel Ø and unit. Sets, waste and splices from the main screen are not included.
-
-### 5.3 Preparation per reel
-
-For each partial reel with build-up *s* and waste at the bottom *a*, the bot calculates:
-
-```
-L  = (K + 2a)² − K²             own loss ring
-p  = paperFor(s, L)             usable paper
-Lp = paperFor(limit, L)         paper equivalent to the splice limit
-```
-
-With `P = D² − H²` (paper of one target set) and `Pmin = (D − undersize)² − H²`, all amounts are comparable in "fractions of a set".
-
-### 5.4 Evaluating a chain (every subset)
-
-For **every** one of the `2^m − 1` subsets of reels (4,095 with 12 reels), the bot evaluates what happens if exactly these reels are spliced together:
-
-1. Paper `X = Σ p`. Number of sets `k = ⌊X / Pmin⌋`.
-2. **Diameter:**
-   - *Tight* case, i.e. `X ≤ k · P`: the paper is enough for k sets, but not for k on target. The k sets are made evenly smaller, rounded down to the grid and clamped to `[D − undersize, D]`.
-   - Otherwise: k sets exactly on target.
-
-   The remainder is then `r = X − k · (d² − H²)`.
-3. **Where does the remainder stay?** The remainder sits in the *last* reel of the chain. The bot chooses as the last reel the one on which the remainder is most likely to fall **below the splice limit**: among the reels that can hold the remainder, it takes the one with the largest limit value `Lp`.
-4. **Splice or waste?** If the remainder is at least the splice limit, it must be spliced to the next PM reel. That is one more splice, but no waste. Below the limit it is waste.
-5. **Oversize instead of a splice:** If a splice would be needed, the bot checks whether the k sets, up to +5 mm larger, use enough paper for the remainder to fall below the splice limit. If so, the splice is dropped.
-6. **Oversize instead of waste:** If a remainder is left as waste, the sets are made larger up to the oversize limit (`d = min(D + oversize, √(X/k + H²))`). That way as much paper as possible ends up in the sets instead of the waste. This does not apply to a remainder that goes to the PM anyway.
-7. **Checking the order:** Splices sit where a reel ends, i.e. at cumulative paper amounts. If such a point falls inside a set, the splice is *in* that set. The bot looks for an order of the reels in which no set contains more than "max. splices per set". With up to 6 reels it tries all permutations; above that it uses heuristics (descending, ascending, alternating large/small). The remainder reel always comes last. If there is no valid order, the chain is invalid.
-7a. **Stubs without a set of their own:** If the paper of a chain of several reels is not enough for a single set (k = 0), the chain is only valid if the stubs *together* reach at least the splice limit (`X ≥ max Lp`). They are then spliced to each other and together to the next PM reel: n splices (n − 1 between them, 1 to the PM), all in the first PM set, so n ≤ "max. splices per set". A stub below the splice limit therefore only becomes waste if it can be spliced neither into a chain with sets nor together with other stubs to the PM.
-8. **Key figures of the chain:**
-
-   | Figure | Value |
-   |---|---|
-   | Waste | Remainder if it is not spliced, otherwise 0 |
-   | Splices | (reels in the chain − 1) + 1 if spliced to the PM |
-   | Deviation | k · \|d − D\| |
-   | Splice remainder | Paper that goes to the PM |
-
-### 5.5 Exact optimisation: dynamic programming over subsets
-
-We look for the best **partition** of all reels into chains. The objective is
-
-```
-f[set of reels][splices] = the K best partitions (least total waste first)
-```
-
-Ties are broken by the smaller deviation from target, then by the smaller splice remainder.
-
-Recursion: for every set of reels *M* and every subset *S ⊆ M* that contains the lowest element of *M*:
-
-```
-f[M][a + b] = min( chain(S) + f[M \ S][b] ),   a = splices of S
-```
-
-The condition "S contains the lowest element" makes sure each partition is counted only once. The running time is `O(3^m · S)`. With 12 reels that is about 530,000 subset pairs, which runs in about one second in the browser. With the usual 2–6 stubs there is no noticeable wait. The result is **provably optimal** under the rules of 5.4, not just a heuristic.
-
-### 5.6 Which suggestions are shown
-
-`f[all][0 … 2m]` gives a "splices ↔ waste" curve. Only the **Pareto points** are shown: an option with more splices only appears if it lowers the waste by more than 0.5 % of a set.
-
-**Preselection:** The bot always preselects the option with the **fewest splices**, because a splice is worse than a bit more waste. Options with more splices and less waste are shown next to it and can be selected with a tap.
-
-Waste is shown as the remaining build-up on the reel in question. The app rounds down here so that, for example, 12.29 is not shown as 12.3 and mistaken for the limit. Next to it is the fraction of a target set.
-
-### 5.7 Next-best groupings
-
-The mathematically best plan is not always the smartest one in practice. If, for example, a stub first has to be moved for a few minutes from one winder to the other, a slightly worse grouping is often the better choice. That is why, for the selected number of splices, the bot shows the **next-best groupings** next to the optimum. How many is set by the “Groupings shown” field under “Advanced rules”: `K` = optimum plus alternatives, default 3, at most 10.
-
-For this, the dynamic programming stores not just the best solution per state `(set of reels, splices)`, but the **`K` best** ("k-best DP"). This list is sorted in the same order as for the optimum: waste, then deviation from target, then splice remainder. When combining `chain(S) + f[M \ S][b]`, each of the `K` solutions of the rest is considered. Because the lists are sorted, the loop stops as soon as a combination is worse than the current `K`-th best entry. Each solution remembers which of the `K` solutions of the rest it uses, so each plan can be traced back completely.
-
-Because every partition is produced by exactly one path (lowest element in S, see 5.5), the plans are always **different groupings**. They are also truly the `K` best, not just any good ones. If fewer groupings exist for the selected number of splices, the bot shows fewer.
-
-Each button shows:
-
-- **the chains**, e.g. `T2 · T1+T4 · T3+T5`, so you see at a glance which stubs go together.
-- **what the alternative costs**:
-
-  | Label | Meaning |
-  |---|---|
-  | `+x sets waste` | more waste, as a fraction of a target set (shown from 0.5 % of a set) |
-  | `same waste · further from target` | the same waste, but the sets deviate more from target |
-  | `equivalent` | no difference in the key figures |
-
-A tap shows the complete plan of the alternative, including the PM change sizes.
-
-### 5.7a Constraints ("What if")
-
-The situation at the machine can be entered as constraints (“Constraints” section in the bot: choose a rule, pick the reel(s) or winder, add). The bot then calculates exactly:
-
-| Constraint | Effect on the calculation |
-|---|---|
-| A not with B | Every chain containing A and B is invalid. |
-| Splice A with B | Every chain containing only one of the two is invalid. |
-| A alone | Every chain with A and other reels is invalid. A remainder of A may still go to the PM. |
-| A runs first | A comes first in its chain and is never the remainder reel at the end. At most one such reel per chain. |
-| A on winder r + do not move | Reels on different winders may not be in the same chain. Reels without a location are free. A stub gets its PM reel on its own winder. |
-| Max. n splices | Solutions with more splices are not offered. |
-
-Invalid chains get the value ∞ in the DP. If there is no valid grouping, the bot says so.
-
-### 5.8 Next reel at the PM: change size
-
-Remainders above the splice limit ("stubs") are spliced to a fresh reel from the paper machine. The question is at what build-up the PM reel must be changed so that *stub + new paper* give exactly full sets on target.
-
-For a stub with paper *g* and k sets:
-
-```
-new paper    N = k · P − g
-change build-up = schwForPaper(N, L_PM)      (L_PM = waste at bottom of PM reel)
-```
-
-The app lists the values for k = 1, 2, … up to the max. reel Ø. There is also the row "Splice remainder only": the build-up the stub alone would give on the new reel.
-
-**Several stubs:** The default is **"One PM reel per stub"**. Each stub gets its own PM reel and therefore its own PM splice. The PM reels are distributed across the winders in turn: stub 1 → winder 1, stub 2 → winder 2, stub 3 → winder 1 (next-but-one PM reel), and so on. This way, stubs that do not fit together are never forced into one reel.
-
-As a fallback you can choose **"All on one PM reel"**. The stubs are then spliced one after another to one PM reel, while the "max. splices per set" rule is checked. Whatever no longer fits goes to the next-but-one PM reel.
 
 ---
 
