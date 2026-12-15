@@ -353,6 +353,8 @@ press at   = s(m_Z − E) − δ
 
 **Correction:** with the pressed display build-up `P` and the actually reached build-up `A` of the last change, the expected value is `A' = s(m(P) + E)`; the deviation `δ = A − A'` counts as an offset of the display and is subtracted next time. Without `v`/`t`, `E = m(A) − m(P)` is used instead.
 
+**Correction:** δ can also be negative: if the reached build-up is below the pressed one (`A < P`), the display shows too much and you press correspondingly later. This needs PM speed and duration, because otherwise the length run during the sequence only follows from `m(A) − m(P)` and must be positive.
+
 **Run time calculator (tab 2):** the run time of one reel `T` (hours, minutes, optional seconds) and its size (running metres `M_T` or build-up → `m(s)`) give `v = M_T / T`. With it: run time for `n` sets at `d` = `n · p · (d² − H²) / v`, for `L` running metres = `L / v`, for `k` reels = `k · T`. Without a size, `v` from the “change point” tab is used.
 
 ### Running metres ↔ reel build-up (`tsCalc`, tab “Running metres ↔ Ø”, bottom)

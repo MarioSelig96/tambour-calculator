@@ -1869,6 +1869,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.72', d: '2026-12-15', de: [
+      '<b>Wechselvorgang</b>: Korrektur auch, wenn die tatsächlich erreichte Schwarte <b>unter</b> der gedrückten Display-Schwarte liegt (Display zeigt zu viel) – die App sagt, wie viel später gedrückt werden muss.'],
+    en: [
+      '<b>Reel change</b>: correction also when the actually reached build-up is <b>below</b> the pressed display build-up (display shows too much) – the app tells you how much later to press.'] },
   { v: '3.71', d: '2026-12-15', de: [
       'Alte Namen überall durch Reel Calculator ersetzt (Dateinamen, Speicher-Schlüssel, Cache). Gespeicherte History wird automatisch übernommen.'],
     en: [
@@ -3129,11 +3133,12 @@ function wvCalc1() {
   if (d.src === 'n') { const n = Math.max(1, Math.round(num(d.zn) || 1)), dd = num(d.znd); mZ = dd > H ? n * p * (dd * dd - H * H) : NaN; }
   else mZ = num(d.zs) > 0 ? mOfS(num(d.zs)) : NaN;
   const v = num(d.v), t = num(d.t), run = v > 0 && t > 0 ? v * t / 60 : NaN;
-  const P = num(d.p), A = num(d.a), hasC = P > 0 && A > P;
+  const P = num(d.p), A = num(d.a), hasC = P > 0 && A > 0 && (A > P || v > 0 && t > 0);   // erreicht ≤ gedrückt geht nur mit v·t (Display zeigt zu viel)
   // Korrektur: mit v·t → Abweichung als Versatz der Display-Schwarte; ohne v·t → tatsächlich aufgelaufene Meter
   const Apred = hasC && Number.isFinite(run) ? sOfM(mOfS(P) + run) : NaN, delta = Number.isFinite(Apred) ? A - Apred : 0;
   const E = Number.isFinite(run) ? run : hasC ? mOfS(A) - mOfS(P) : NaN;
   if (!(mZ > 0)) return msg(L('Ziel eingeben: Soll-Schwarte oder Stangen × Ø.', 'Enter the target: target build-up or sets × Ø.'));
+  if (!Number.isFinite(E) && P > 0 && A > 0 && A <= P) return msg(L('Die erreichte Schwarte liegt unter der gedrückten – das Display zeigt zu viel an. Dafür PM-Geschwindigkeit und Dauer der Wechselsequenz eintragen, dann wird ausgerechnet, wann gedrückt werden muss.', 'The reached build-up is below the pressed one – the display shows too much. For this enter the PM speed and the duration of the change sequence, then the app calculates when to press.'));
   if (!Number.isFinite(E)) return msg(L('PM-Geschwindigkeit und Dauer der Wechselsequenz eingeben (oder den letzten Wechsel: gedrückt bei / tatsächlich erreicht).', 'Enter the PM speed and the duration of the change sequence (or the last change: pressed at / actually reached).'));
   const sZ = sOfM(mZ), mP = mZ - E;
   let html = `<table><tr><td>${L('Ziel', 'Target')}</td><td><b>${L('Schwarte', 'Build-up')} ${df(sZ)}</b><span class="sm">${mf(mZ)}</span></td></tr>`;
@@ -3150,7 +3155,7 @@ function wvCalc1() {
           `Last change: pressed at ${df(P)}, expected ${df(Apred)}, reached ${df(A)} → ${Math.abs(delta) < 0.05 ? 'fits, no correction.' : `correction: press ${df(Math.abs(delta))} ${delta > 0 ? 'earlier' : 'later'}.`}`)
       : L(`Letzter Wechsel: gedrückt bei ${df(P)}, erreicht ${df(A)} → ${mf(E)} aufgelaufen; damit wird gerechnet.`, `Last change: pressed at ${df(P)}, reached ${df(A)} → ${mf(E)} wound; this is used.`)}</p>`
       + `<button class="btn" id="wvReset" type="button" style="width:100%">${L('Korrektur löschen', 'Clear correction')}</button>`;
-  } else if (P > 0 || A > 0) html += `<p class="hint">${L('Für die Korrektur beide Werte eintragen; „Tatsächlich erreicht“ muss größer als „Gedrückt bei“ sein.', 'For the correction enter both values; “actually reached” must be larger than “pressed at”.')}</p>`;
+  } else if (P > 0 || A > 0) html += `<p class="hint">${P > 0 && A > 0 ? L('Liegt die erreichte Schwarte unter der gedrückten, zeigt das Display zu viel an – dafür PM-Geschwindigkeit und Dauer der Wechselsequenz eintragen, dann wird die Korrektur gerechnet.', 'If the reached build-up is below the pressed one, the display shows too much – enter the PM speed and the duration of the change sequence, then the correction is calculated.') : L('Für die Korrektur beide Werte eintragen.', 'For the correction enter both values.')}</p>`;
   out.innerHTML = html;
   const rb = $('wvReset'); if (rb) rb.addEventListener('click', () => { d.p = d.a = ''; $('wvP').value = $('wvA').value = ''; localStorage.setItem(KEY, JSON.stringify(state)); wvCalc(); });
 }
