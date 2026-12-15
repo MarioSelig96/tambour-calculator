@@ -1145,13 +1145,18 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="wvZn">oder Stangen</label><input id="wvZn" type="number" inputmode="numeric" step="1" min="1"></div>
       <div><label for="wvZnd">à Ø <span class="unit u"></span></label><input id="wvZnd" type="number" inputmode="decimal" step="any" min="0"></div>
     </div>
+    <div class="abh">Sortenwechsel (nächster Tambour)</div>
+    <div class="grid2">
+      <div><label for="wvNx">Neue Sorte</label><select id="wvNx"></select></div>
+      <div><label for="wvNxG">Flächengewicht neu (g/m²)</label><input id="wvNxG" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
     <div class="abh">Letzter Wechsel (Korrektur)</div>
     <div class="grid2">
       <div><label for="wvP">Gedrückt bei Display-Schwarte <span class="unit u"></span></label><input id="wvP" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="wvA">Tatsächlich erreichte Schwarte <span class="unit u"></span></label><input id="wvA" type="number" inputmode="decimal" step="any" min="0"></div>
     </div>
     <div id="wvOut" style="margin-top:12px"></div>
-    <p class="hint" style="margin-bottom:0">Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern.</p>
+    <p class="hint" style="margin-bottom:0">Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern. Das Flächengewicht geht überall mit ein: Bei schwererem Papier passen weniger Meter auf dieselbe Fläche, die Schwarte wächst also schneller – Stangen werden mit „Flächengewicht jetzt“ in Laufmeter und Laufmeter in Schwarte umgerechnet. Bei einem Sortenwechsel die neue Sorte wählen (oder nur das neue Flächengewicht eintragen): Die Korrektur aus dem letzten Wechsel wird mit der bisherigen Sorte gerechnet, der Drückpunkt mit der neuen.</p>
     </div>
     <div id="wvPane2" hidden>
     <div class="abh">Ein Tambour läuft</div>
@@ -1869,6 +1874,12 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.73', d: '2026-12-15', de: [
+      '<b>Wechselvorgang</b>: <b>Sortenwechsel</b> – neue Sorte oder neues Flächengewicht wählen, die App zeigt den Drückpunkt für den nächsten Tambour und wie viel früher oder später als bisher gedrückt werden muss. Die Korrektur aus dem letzten Wechsel bleibt erhalten.',
+      'Erklärung zum Flächengewicht im Wechselvorgang und in den Rechenwegen.'],
+    en: [
+      '<b>Reel change</b>: <b>grade change</b> – choose the new grade or a new basis weight, the app shows the press point for the next reel and how much earlier or later than before to press. The correction from the last change is kept.',
+      'Explanation of the basis weight in the reel change and in the calculations.'] },
   { v: '3.72', d: '2026-12-15', de: [
       '<b>Wechselvorgang</b>: Korrektur auch, wenn die tatsächlich erreichte Schwarte <b>unter</b> der gedrückten Display-Schwarte liegt (Display zeigt zu viel) – die App sagt, wie viel später gedrückt werden muss.'],
     en: [
@@ -3104,6 +3115,9 @@ function wvFill() {
   if (d.sel === undefined) { const r = xRef(), o = r && state.xlms[r.i]; if (o) { d.sel = String(r.i); d.g0 = o.g ?? ''; d.g = o.g ?? ''; d.m = o.m ?? ''; d.n0 = o.n ?? ''; d.d0 = o.d ?? ''; } else d.sel = ''; }
   $('wvSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
   $('wvSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
+  $('wvNx').innerHTML = `<option value="">${L('Kein Sortenwechsel', 'No grade change')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
+  $('wvNx').value = all.some(r => String(r.i) === String(d.nx)) ? String(d.nx) : '';
+  const nr = $('wvNx').value !== '' ? state.xlms[+$('wvNx').value] : null; $('wvNxG').value = d.nxg ?? ''; $('wvNxG').placeholder = nr ? nr.g ?? '' : '';
   for (const [id, k] of wvGIds.concat(wvIds)) $(id).value = d[k] ?? '';
   if (String(d.g ?? '').trim() === '') $('wvG').value = d.g0 ?? '';
   $('wvG').placeholder = d.g0 ?? '';
@@ -3116,22 +3130,29 @@ function wvPick(i) {
   if (i !== '' && r) { d.g0 = r.g ?? ''; d.g = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
   localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc();
 }
-function wvBase() {                                // Sorte + Parameter → Umrechnung Schwarte ↔ Meter
-  const d = wvSt(), H = num(state.huelse), K = num(state.kern), F = Number.isFinite(num(state.faktor)) ? num(state.faktor) : 1, c = { K, F, L: 0 };
-  const g0 = num(d.g0), M = num(d.m), n0 = Math.max(1, Math.round(num(d.n0) || 1)), d0 = num(d.d0), g = num(d.g) > 0 ? num(d.g) : g0;
+function wvBase(o) {                               // Sorte + Parameter → Umrechnung Schwarte ↔ Meter (o: andere Sortenwerte, sonst die gewählte Sorte)
+  const d = wvSt(), H = num(state.huelse), K = num(state.kern), F = Number.isFinite(num(state.faktor)) ? num(state.faktor) : 1, c = { K, F, L: 0 }, q = o || d;
+  const g0 = num(q.g0), M = num(q.m), n0 = Math.max(1, Math.round(num(q.n0) || 1)), d0 = num(q.d0), g = num(q.g) > 0 ? num(q.g) : g0;
   const ok = K > 0 && H > 0 && g0 > 0 && M > 0 && d0 > H, p = ok ? M / n0 * g0 / g / (d0 * d0 - H * H) : NaN;
-  return { d, H, K, ok, p, mOfS: sw => sw > 0 ? p * paperFor(c, sw) : 0, sOfM: m => schwForPaper(c, Math.max(0, m) / p, 0) };
+  return { d, H, K, ok, p, g, mOfS: sw => sw > 0 ? p * paperFor(c, sw) : 0, sOfM: m => schwForPaper(c, Math.max(0, m) / p, 0) };
+}
+function wvNext() {                                 // Werte der nächsten Sorte (Sortenwechsel) oder null = keine Änderung
+  const d = wvSt(), r = d.nx !== undefined && d.nx !== '' ? state.xlms[+d.nx] : null, gn = num(d.nxg);
+  if (r) return { g0: r.g, m: r.m, n0: r.n, d0: r.d, g: gn > 0 ? gn : r.g, name: String(r.s || '').trim() || L(`Sorte ${+d.nx + 1}`, `Grade ${+d.nx + 1}`) };
+  if (gn > 0) return { g0: d.g0, m: d.m, n0: d.n0, d0: d.d0, g: gn, name: '' };
+  return null;
 }
 const wvNeed = () => L('Eisen-Ø und Hülsen-Ø in den Parametern eintragen und eine Sorte wählen (oder Flächengewicht, Laufmeter, Anzahl Stangen und Ø von Hand).', 'Enter the spool Ø and the core Ø in the parameters and choose a grade (or basis weight, running metres, number of sets and Ø by hand).');
 function wvCalc() { if ((wvSt().tab || '1') === '2') wvCalc2(); else wvCalc1(); }
 function wvCalc1() {
-  const { d, H, ok, p, mOfS, sOfM } = wvBase(), out = $('wvOut'), u = state.einheit || '';
+  const old = wvBase(), { d, H, ok, mOfS, sOfM } = old, out = $('wvOut'), u = state.einheit || '';
   const msg = t => { out.innerHTML = `<p class="hint">${t}</p>`; };
   if (!ok) return msg(wvNeed());
+  const nxv = wvNext(), nb = nxv ? wvBase(nxv) : old;   // Korrektur mit der bisherigen Sorte, Drückpunkt mit der neuen
+  if (!nb.ok) return msg(L('Für die neue Sorte fehlen Werte (Flächengewicht, Laufmeter, Stangen, Ø).', 'Values are missing for the new grade (basis weight, running metres, sets, Ø).'));
   const mf = x => `${fmt(x, 0)} m`, df = x => `${fmt(x)} ${u}`;
-  let mZ = NaN;
-  if (d.src === 'n') { const n = Math.max(1, Math.round(num(d.zn) || 1)), dd = num(d.znd); mZ = dd > H ? n * p * (dd * dd - H * H) : NaN; }
-  else mZ = num(d.zs) > 0 ? mOfS(num(d.zs)) : NaN;
+  const mZof = b => { if (d.src === 'n') { const n = Math.max(1, Math.round(num(d.zn) || 1)), dd = num(d.znd); return dd > H ? n * b.p * (dd * dd - H * H) : NaN; } return num(d.zs) > 0 ? b.mOfS(num(d.zs)) : NaN; };
+  const mZ = mZof(nb);
   const v = num(d.v), t = num(d.t), run = v > 0 && t > 0 ? v * t / 60 : NaN;
   const P = num(d.p), A = num(d.a), hasC = P > 0 && A > 0 && (A > P || v > 0 && t > 0);   // erreicht ≤ gedrückt geht nur mit v·t (Display zeigt zu viel)
   // Korrektur: mit v·t → Abweichung als Versatz der Display-Schwarte; ohne v·t → tatsächlich aufgelaufene Meter
@@ -3140,15 +3161,21 @@ function wvCalc1() {
   if (!(mZ > 0)) return msg(L('Ziel eingeben: Soll-Schwarte oder Stangen × Ø.', 'Enter the target: target build-up or sets × Ø.'));
   if (!Number.isFinite(E) && P > 0 && A > 0 && A <= P) return msg(L('Die erreichte Schwarte liegt unter der gedrückten – das Display zeigt zu viel an. Dafür PM-Geschwindigkeit und Dauer der Wechselsequenz eintragen, dann wird ausgerechnet, wann gedrückt werden muss.', 'The reached build-up is below the pressed one – the display shows too much. For this enter the PM speed and the duration of the change sequence, then the app calculates when to press.'));
   if (!Number.isFinite(E)) return msg(L('PM-Geschwindigkeit und Dauer der Wechselsequenz eingeben (oder den letzten Wechsel: gedrückt bei / tatsächlich erreicht).', 'Enter the PM speed and the duration of the change sequence (or the last change: pressed at / actually reached).'));
-  const sZ = sOfM(mZ), mP = mZ - E;
+  const sZ = nb.sOfM(mZ), mP = mZ - E;
   let html = `<table><tr><td>${L('Ziel', 'Target')}</td><td><b>${L('Schwarte', 'Build-up')} ${df(sZ)}</b><span class="sm">${mf(mZ)}</span></td></tr>`;
   if (!(mP > 0)) {
     out.innerHTML = html + '</table>' + `<p class="hint"><b class="febad">${L(`Das Ziel ist kleiner als das, was während der Wechselsequenz aufläuft (${mf(E)}) – der Wechsel müsste schon vor dem Start gedrückt werden.`, `The target is smaller than what is wound during the change sequence (${mf(E)}) – the change would have to be pressed before the start.`)}</b></p>`;
     return;
   }
-  const sTrue = sOfM(mP), sP = sTrue - delta;
+  const sTrue = nb.sOfM(mP), sP = sTrue - delta;
   html += `<tr><td><b>${L('Drücken bei Display-Schwarte', 'Press at display build-up')}</b></td><td><b style="font-size:1.25rem;color:var(--accent)">${df(sP)}</b><span class="sm">${delta ? L(`ohne Korrektur ${df(sTrue)}`, `without correction ${df(sTrue)}`) : mf(mP)}</span></td></tr>`
     + `<tr><td>${L('Läuft während der Sequenz auf', 'Wound during the sequence')}</td><td>${mf(E)}<span class="sm">${L(`+ ${df(sZ - sTrue)} Schwarte`, `+ ${df(sZ - sTrue)} build-up`)}${Number.isFinite(run) ? ` · ${fmt(v, 0)} m/min × ${fmt(t, 0)} s` : L(' · aus dem letzten Wechsel', ' · from the last change')}</span></td></tr></table>`;
+  if (nxv) {                                         // Vergleich: gleicher Ziel/Sequenz mit der bisherigen Sorte
+    const mZo = mZof(old), mPo = mZo - E, sPo = mPo > 0 ? sOfM(mPo) - delta : NaN, dd = sP - sPo;
+    html += `<p class="hint">${L(`Sortenwechsel auf ${nxv.name ? nxv.name.replace(/</g, '&lt;') + ', ' : ''}${gf(nb.g)} g/m² (bisher ${gf(old.g)} g/m²).`, `Grade change to ${nxv.name ? nxv.name.replace(/</g, '&lt;') + ', ' : ''}${gf(nb.g)} g/m² (so far ${gf(old.g)} g/m²).`)}`
+      + (Number.isFinite(sPo) ? ' ' + L(`Mit der bisherigen Sorte wäre es bei ${df(sPo)} → ${Math.abs(dd) < 0.05 ? 'gleich.' : `<b>${df(Math.abs(dd))} ${dd < 0 ? 'früher' : 'später'}</b> drücken.`}`,
+          `With the current grade it would be at ${df(sPo)} → ${Math.abs(dd) < 0.05 ? 'the same.' : `press <b>${df(Math.abs(dd))} ${dd < 0 ? 'earlier' : 'later'}</b>.`}`) : '') + '</p>';
+  }
   if (hasC) {
     html += `<p class="hint">${Number.isFinite(run)
       ? L(`Letzter Wechsel: gedrückt bei ${df(P)}, erwartet ${df(Apred)}, erreicht ${df(A)} → ${Math.abs(delta) < 0.05 ? 'passt, keine Korrektur.' : `Korrektur: ${df(Math.abs(delta))} ${delta > 0 ? 'früher' : 'später'} drücken.`}`,
@@ -3189,6 +3216,8 @@ function wvCalc2() {
 }
 $('wvTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) wvTab(b.dataset.tab); });
 $('wvSel').addEventListener('change', e => wvPick(e.target.value));
+$('wvNx').addEventListener('change', e => { const d = wvSt(); d.nx = e.target.value; d.nxg = ''; localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc(); });
+$('wvNxG').addEventListener('input', e => { wvSt().nxg = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); wvCalc(); });
 for (const [id, k] of wvGIds) $(id).addEventListener('input', e => {
   const d = wvSt(); d[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
   if (k === 'g0') $('wvG').placeholder = e.target.value;
@@ -4630,6 +4659,9 @@ const I18N = {
 "oder Stangen": "or sets",
 "à Ø": "at Ø",
 "Aufteilen auf Stangen": "Split into sets",
+"Sortenwechsel (nächster Tambour)": "Grade change (next reel)",
+"Neue Sorte": "New grade",
+"Flächengewicht neu (g/m²)": "New basis weight (g/m²)",
 "Wechselvorgang errechnen": "Reel change calculator",
 "Bei welcher Schwarte am Display der Tambourwechsel an der Aufrollung gestartet werden muss, damit der Tambour das Soll erreicht – mit Korrektur aus dem letzten Wechsel. Dazu ein Laufzeit-Rechner.": "At which build-up on the display the reel change at the reel-up has to be started so that the reel reaches the target – with correction from the last change. Plus a run time calculator.",
 "Wechselvorgang öffnen": "Open reel change",
@@ -4653,7 +4685,7 @@ const I18N = {
 "oder Laufmeter (m)": "or running metres (m)",
 "Laufzeit für": "Run time for",
 "Tamboure": "Reels",
-"Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern.": "All values as build-up, as on the display. The PM keeps running during the change sequence: speed × duration metres are still wound onto the reel after pressing. If a different build-up than wanted was reached at the last change, enter “pressed at” and “actually reached” – the deviation is taken into account next time as a correction of the display (without speed/duration: with the metres really wound). Spool Ø, core and winding factor from the parameters.",
+"Alle Werte als Schwarte, wie am Display. Während der Wechselsequenz läuft die PM weiter: Geschwindigkeit × Dauer Meter kommen nach dem Drücken noch auf den Tambour. Wurde beim letzten Wechsel eine andere Schwarte erreicht als gewollt, „Gedrückt bei“ und „Tatsächlich erreicht“ eintragen – die Abweichung wird beim nächsten Mal als Korrektur des Displays eingerechnet (ohne Geschwindigkeit/Dauer: mit den wirklich aufgelaufenen Metern). Eisen-Ø, Hülse und Wickelfaktor aus den Parametern. Das Flächengewicht geht überall mit ein: Bei schwererem Papier passen weniger Meter auf dieselbe Fläche, die Schwarte wächst also schneller – Stangen werden mit „Flächengewicht jetzt“ in Laufmeter und Laufmeter in Schwarte umgerechnet. Bei einem Sortenwechsel die neue Sorte wählen (oder nur das neue Flächengewicht eintragen): Die Korrektur aus dem letzten Wechsel wird mit der bisherigen Sorte gerechnet, der Drückpunkt mit der neuen.": "All values as build-up, as on the display. The PM keeps running during the change sequence: speed × duration metres are still wound onto the reel after pressing. If a different build-up than wanted was reached at the last change, enter “pressed at” and “actually reached” – the deviation is taken into account next time as a correction of the display (without speed/duration: with the metres really wound). Spool Ø, core and winding factor from the parameters. The basis weight is part of every step: heavier paper puts fewer metres on the same area, so the build-up grows faster – sets are converted to running metres and running metres to build-up with the “Basis weight now”. For a grade change choose the new grade (or just enter the new basis weight): the correction from the last change is calculated with the current grade, the press point with the new one.",
 "Aus Laufzeit und Größe eines Tambours (Schwarte oder Laufmeter) ergibt sich die PM-Geschwindigkeit; damit wird die Zeit für Stangen, Laufmeter oder mehrere Tamboure gerechnet. Ohne Größe wird die PM-Geschwindigkeit aus „Wechselpunkt“ genommen. Für Schwarte und Stangen wird die Sorte gebraucht.": "The run time and size of one reel (build-up or running metres) give the PM speed; with it the time for sets, running metres or several reels is calculated. Without a size, the PM speed from “change point” is used. The grade is needed for build-up and sets.",
 "Laufmeter eingeben → Schwarte, Schwarte eingeben → Laufmeter, oder Stangen und Ø eingeben → beides. Schwarte ab Eisen (Eisen-Ø und Wickelfaktor aus den Parametern), ohne Ausschuss und Klebestellen.": "Enter running metres → build-up, build-up → running metres, or sets and Ø → both. Build-up from the spool (spool Ø and winding factor from the parameters), without waste and splices.",
 "Fehler-Stange endet bei Ø": "Defect set ends at Ø",

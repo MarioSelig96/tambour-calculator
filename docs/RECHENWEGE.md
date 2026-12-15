@@ -348,9 +348,11 @@ Ziel m_Z  = m(Soll-Schwarte)  |  n · p · (d² − H²)
 drücken   = s(m_Z − E) − δ
 ```
 
-**Korrektur:** Mit gedrückter Display-Schwarte `P` und tatsächlich erreichter Schwarte `A` vom letzten Wechsel wird erwartet `A' = s(m(P) + E)`; die Abweichung `δ = A − A'` gilt als Versatz des Displays und wird beim nächsten Drücken abgezogen. Ohne `v`/`t` wird stattdessen `E = m(A) − m(P)` genommen.
+**Korrektur:** Mit gedrückter Display-Schwarte `P` und tatsächlich erreichter Schwarte `A` vom letzten Wechsel wird erwartet `A' = s(m(P) + E)`; die Abweichung `δ = A − A'` gilt als Versatz des Displays und wird beim nächsten Drücken abgezogen. Ohne `v`/`t` wird stattdessen `E = m(A) − m(P)` genommen. δ kann auch negativ sein: Liegt die erreichte Schwarte unter der gedrückten (`A < P`), zeigt das Display zu viel an, und es wird entsprechend später gedrückt. Ohne PM-Geschwindigkeit und Dauer geht das nicht, weil dann der Weg während der Sequenz nur aus `m(A) − m(P)` folgt und positiv sein muss.
 
-**Korrektur:** δ kann auch negativ sein: Liegt die erreichte Schwarte unter der gedrückten (`A < P`), zeigt das Display zu viel an, und es wird entsprechend später gedrückt. Ohne PM-Geschwindigkeit und Dauer geht das nicht, weil dann der Weg während der Sequenz nur aus `m(A) − m(P)` folgt und positiv sein muss.
+**Flächengewicht:** `p` enthält den Faktor `g₀ / g`. Bei höherem Flächengewicht passen weniger Meter auf dieselbe Papierfläche, die Schwarte wächst je Meter also schneller. Das wirkt in jedem Schritt: Stangen à Ø → Laufmeter (`n · p · (d² − H²)`), Laufmeter → Schwarte (`s(m)`) und die Meter `E` der Wechselsequenz. Angenommen wird, dass die Dicke mit dem Flächengewicht wächst (gleiches Volumen); bei deutlich anderem Volumen passt eine eigene Sorte mit gemessenen Werten, kleine Abweichungen fängt die Korrektur auf.
+
+**Sortenwechsel:** Für den nächsten Tambour kann eine neue Sorte (oder nur ein neues Flächengewicht `g_neu`) gewählt werden. Die Korrektur `δ` wird mit der bisherigen Sorte gerechnet (so lief der letzte Wechsel), Ziel `m_Z`, die Meter `E` und der Drückpunkt mit `p_neu` der neuen Sorte: `drücken = s_neu(m_Z,neu − E) − δ`. Zum Vergleich steht dabei, wo mit der bisherigen Sorte gedrückt worden wäre. Schwereres Papier → Schwarte wächst je Meter schneller → früher drücken; leichteres → später.
 
 **Laufzeit-Rechner (Tab 2):** Laufzeit eines Tambours `T` (Stunden, Minuten, optional Sekunden) und seine Größe (Laufmeter `M_T` oder Schwarte → `m(s)`) ergeben `v = M_T / T`. Damit: Laufzeit für `n` Stangen à `d` = `n · p · (d² − H²) / v`, für `L` Laufmeter = `L / v`, für `k` Tamboure = `k · T`. Ohne Größe wird `v` aus dem Tab „Wechselpunkt“ genommen.
 

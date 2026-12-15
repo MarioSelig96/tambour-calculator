@@ -351,9 +351,11 @@ target m_Z = m(target build-up)  |  n · p · (d² − H²)
 press at   = s(m_Z − E) − δ
 ```
 
-**Correction:** with the pressed display build-up `P` and the actually reached build-up `A` of the last change, the expected value is `A' = s(m(P) + E)`; the deviation `δ = A − A'` counts as an offset of the display and is subtracted next time. Without `v`/`t`, `E = m(A) − m(P)` is used instead.
+**Correction:** with the pressed display build-up `P` and the actually reached build-up `A` of the last change, the expected value is `A' = s(m(P) + E)`; the deviation `δ = A − A'` counts as an offset of the display and is subtracted next time. Without `v`/`t`, `E = m(A) − m(P)` is used instead. δ can also be negative: if the reached build-up is below the pressed one (`A < P`), the display shows too much and you press correspondingly later. This needs PM speed and duration, because otherwise the length run during the sequence only follows from `m(A) − m(P)` and must be positive.
 
-**Correction:** δ can also be negative: if the reached build-up is below the pressed one (`A < P`), the display shows too much and you press correspondingly later. This needs PM speed and duration, because otherwise the length run during the sequence only follows from `m(A) − m(P)` and must be positive.
+**Basis weight:** `p` contains the factor `g₀ / g`. With a higher basis weight fewer metres fit on the same paper area, so the build-up grows faster per metre. This applies in every step: sets à Ø → running metres (`n · p · (d² − H²)`), running metres → build-up (`s(m)`) and the metres `E` of the change sequence. The thickness is assumed to grow with the basis weight (same bulk); for a clearly different bulk use a separate grade with measured values, small deviations are caught by the correction.
+
+**Grade change:** for the next reel a new grade (or just a new basis weight `g_new`) can be chosen. The correction `δ` is calculated with the current grade (that is how the last change ran), target `m_Z`, the metres `E` and the press point with `p_new` of the new grade: `press = s_new(m_Z,new − E) − δ`. For comparison it shows where you would have pressed with the current grade. Heavier paper → build-up grows faster per metre → press earlier; lighter → later.
 
 **Run time calculator (tab 2):** the run time of one reel `T` (hours, minutes, optional seconds) and its size (running metres `M_T` or build-up → `m(s)`) give `v = M_T / T`. With it: run time for `n` sets at `d` = `n · p · (d² − H²) / v`, for `L` running metres = `L / v`, for `k` reels = `k · T`. Without a size, `v` from the “change point” tab is used.
 
