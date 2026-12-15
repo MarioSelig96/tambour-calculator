@@ -550,4 +550,4 @@ Zugabe = Hülsenbreite × Promille / 1000, z. B. 140 cm × 2,0 ‰ = 2,8 mm → 
 
 - Das Modell setzt eine gleichmäßige Papierdicke und Wickeldichte voraus. Abweichungen fängt der Korrekturfaktor F global ab, nicht je Lage.
 - Stangen mit unterschiedlicher Hülse in einer Rechnung sind nicht vorgesehen.
-- Der Klebestellen-Bot rechnet mit bis zu 12 Abriss-Tambouren gleichzeitig. Darüber würde die exakte Optimierung zu langsam.
+- Der Klebestellen-Bot rechnet mit bis zu 12 Abriss-Tambouren gleichzeitig. Darüber wäre die exakte Optimierung zu langsam.
