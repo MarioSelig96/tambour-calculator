@@ -1906,6 +1906,10 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.78', d: '2026-12-30', de: [
+      '<b>Laufmeter-Rechner → Fehlerstelle</b>: Möglichkeiten, bei denen eine Stange <b>mehr als 5 cm unter Min oder über Max</b> liegen würde, werden nicht mehr angezeigt. Behoben: Eine letzte Stange auf Max war fälschlich rot.'],
+    en: [
+      '<b>Running metres calculator → Defect</b>: options where a set would be <b>more than 5 cm below min. or above max.</b> are no longer shown. Fixed: a last set at max. was wrongly marked red.'] },
   { v: '3.77', d: '2026-12-30', de: [
       '<b>Laufmeter-Rechner → Fehlerstelle</b>: Möglichkeiten, bei denen eine Stange <b>unter den Min-Ø</b> fallen würde, sind jetzt <b>rot</b> gekennzeichnet – bei den Wechselgrößen, den Fahrweisen und im Plan.',
       'Vorschläge, bei denen das ganze Papier ab der Fehlerstelle <b>im Kern bleibt</b>, entfallen. Sie erscheinen nur noch, wenn das weniger als eine halbe Soll-Stange ist.'],
@@ -3464,7 +3468,10 @@ function feCalc() {
   const Nset = Math.max(0, Math.floor(num(d.nset)) || 0);         // gewünschte Stangen auf dem Tambour (0 = beliebig)
   const roundIn = x => Math.min(hi, Math.max(lo, Math.round(x / rs) * rs));
   const inTol = x => x >= mn - 1e-6 && x <= mx + 1e-6;
-  const isLow = x => x < mn - 1e-6, red = (t, on = true) => on ? `<span class="low1">${t}</span>` : t;   // Stange unter Min: rot
+  const isLow = x => x < mn - 1e-6, red = (t, ...on) => !on.length || on[0] ? `<span class="low1">${t}</span>` : t;   // Stange unter Min: rot (Bedingung darf undefined sein)
+  // Mehr als 5 cm unter Min oder über Max: Möglichkeit entfällt. Ein eigener Ziel-Ø der Fehler-Stange bleibt erlaubt (mit Warnung)
+  const near = x => x == null || x >= mn - 5 * k - 1e-6 && x <= mx + 5 * k + 1e-6, nearDef = x => near(x) || tgSet && Math.abs(x - tg) < 1e-6;
+  const nearB = b => near(b.dp) && near(b.dl), farTxt = () => L('Bei jeder Möglichkeit läge eine Stange mehr als 5 cm unter Min oder über Max.', 'Every option would put a set more than 5 cm below min. or above max.');
   const seg = (Mt, n, tgt) => {                                   // n Stangen auf Mt Metern, die letzte nimmt den Rest (Ziel tgt)
     if (n === 1) return { n, dp: null, last: Mt, dl: dOf(Mt) };
     const rest = Mt - len(tgt), dp = roundIn(rest > 0 ? dOf(rest / (n - 1)) : mn), last = Mt - (n - 1) * len(dp);
@@ -3508,14 +3515,14 @@ function feCalc() {
       o.dDef = dOf(o.id - base);
       return o;
     };
-    let opts = [], noAfter = null;                                // noAfter: alles nach dem Fehler bleibt im Kern – nur zeigen, wenn es sonst nichts gibt
-    if (Nset) { for (let kk = 1; kk <= Nset; kk++) { const o = mk(kk); if (!o) break; o.after = afterFor(Nset - kk); if (!o.after) continue; o.sc = o.after.sc + (o.pen || 0); if (!o.after.n && !coreOk) noAfter = o; else opts.push(o); }
+    let opts = [], noAfter = null, far = false;                                // noAfter: alles nach dem Fehler bleibt im Kern – nur zeigen, wenn es sonst nichts gibt
+    if (Nset) { for (let kk = 1; kk <= Nset; kk++) { const o = mk(kk); if (!o) break; o.after = afterFor(Nset - kk); if (!o.after) continue; if (o.after.n && !nearB(o.after)) { far = true; continue; } o.sc = o.after.sc + (o.pen || 0); if (!o.after.n && !coreOk) noAfter = o; else opts.push(o); }
       if (!opts.length && noAfter) opts.push(noAfter);
       opts.sort((a, b) => a.sc - b.sc); opts = opts.slice(0, nShow); }
     else for (let kk = 1; kk <= 60 && opts.length < nShow; kk++) { const o = mk(kk); if (!o) break; opts.push(o); }
     let html = tgWarn;
     // Nach dem Fehler (ohne feste Anzahl): hängt nicht von der Wechselgröße ab
-    const Bp = candB(X), exact = Bp.find(b => !b.short && b.cap === undefined), capB = Bp.find(b => b.cap !== undefined);
+    const Bp = candB(X).filter(nearB), exact = Bp.find(b => !b.short && b.cap === undefined), capB = Bp.find(b => b.cap !== undefined);
     const mC = Math.floor(X / len(hi) + 1e-9), need = X - mC * len(hi);   // alle auf Max: Rest, der im Kern bleiben müsste
     let after;
     if (exact) after = `<b class="feok">${L('Geht ohne Rest auf', 'Works out without a rest')}</b>: ` + L(`${stg(exact.n)}${exact.dp ? ` à ${df(exact.dp)}` : ''}, letzte ≈ ${df(exact.dl)}.`, `${stg(exact.n)}${exact.dp ? ` at ${df(exact.dp)}` : ''}, last ≈ ${df(exact.dl)}.`);
@@ -3525,7 +3532,7 @@ function feCalc() {
     else after = `<b class="febad">${L('Nicht ohne Reststange möglich', 'Not possible without a remainder set')}</b>: `
       + L(`Für ${stg(mC)} auf Max müssten ${mf(need)}${sTxt(need)} im Kern bleiben – erlaubt sind ${df(rk)}${K > 0 ? `, also ${df(sOf(need) - rk)} mehr` : ''}. Für ${stg(mC + 1)} fehlen ${mf((mC + 1) * len(mn) - X)} (alle auf Min).${Bp[0] ? ` Sonst: ${stg(Bp[0].n)}, ${red(`letzte ≈ ${df(Bp[0].dl)} (unter Min)`)}.` : ''}`,
           `For ${stg(mC)} at max., ${mf(need)}${sTxt(need)} would have to stay in the core – ${df(rk)} are allowed${K > 0 ? `, so ${df(sOf(need) - rk)} more` : ''}. For ${stg(mC + 1)}, ${mf((mC + 1) * len(mn) - X)} are missing (all at min.).${Bp[0] ? ` Otherwise: ${stg(Bp[0].n)}, ${red(`last ≈ ${df(Bp[0].dl)} (below min.)`)}.` : ''}`);
-    if (!opts.length) html += `<p class="hint"><b class="febad">${Nset ? L(`Mit ${Nset} Stangen unter dem max. Tambour-Ø nicht möglich.`, `Not possible with ${Nset} sets below the max. reel Ø.`) : L('Kein Wechsel unter dem max. Tambour-Ø möglich.', 'No change possible below the max. reel Ø.')}</b></p>`;
+    if (!opts.length) html += `<p class="hint"><b class="febad">${far ? farTxt() : Nset ? L(`Mit ${Nset} Stangen unter dem max. Tambour-Ø nicht möglich.`, `Not possible with ${Nset} sets below the max. reel Ø.`) : L('Kein Wechsel unter dem max. Tambour-Ø möglich.', 'No change possible below the max. reel Ø.')}</b></p>`;
     else html += `<div class="abh">${L('Wechseln bei', 'Change at')}${tgSet ? L(` · Fehler bei Ø ${df(tg)}`, ` · defect at Ø ${df(tg)}`) : ''}</div><div class="abopts alts">` + opts.map((o, i) =>
       `<button type="button" data-pmt="${Math.round(o.id)}" class="${Nset && i === 0 ? 'on' : ''}${isLow(o.dDef) || o.after && o.after.short ? ' low' : ''}"><b>${mf(o.id)}${dt(o.id)}</b>`
       + L(`${o.k > 1 ? `${stg(o.k - 1)} auf Soll, dann ` : ''}Fehler in Stange ${o.k} bei ${red(`Ø ≈ ${df(o.dDef)}${isLow(o.dDef) ? ' (unter Min)' : ''}`, isLow(o.dDef))}`, `${o.k > 1 ? `${stg(o.k - 1)} at target, then ` : ''}defect in set ${o.k} at ${red(`Ø ≈ ${df(o.dDef)}${isLow(o.dDef) ? ' (below min.)' : ''}`, isLow(o.dDef))}`)
@@ -3550,25 +3557,25 @@ function feCalc() {
     }));
     return;
   }
-  const R = T - X, A = candA(R), B = candB(X);
+  const R = T - X, B = candB(X).filter(nearB), useCore = coreOk || !B.length; let A = candA(R);   // ohne brauchbare Stange nach dem Fehler bleibt nur der Kern
   const outTxt = a => a.dl < mn ? L(`${fmt(mn - a.dl)} ${u} unter Min`, `${fmt(mn - a.dl)} ${u} below min.`) : L(`${fmt(a.dl - mx)} ${u} über Max`, `${fmt(a.dl - mx)} ${u} above max.`);
   if (!A.length && R >= len(mn)) {                                // Lücke: keine Anzahl passt genau → am nächsten an der Toleranz
     for (let n = 1; n <= nMax(R) + 1; n++) { const t = eqSeg(R, n); if (!Number.isFinite(t.dl)) continue; t.out = true; t.sc = 10 + (t.dl < mn ? mn - t.dl : t.dl - mx) / half; A.push(t); }
     A.sort((a, b) => a.sc - b.sc);
   }
-  if (!A.length && !coreOk) return msg(R < len(mn)
+  A = A.filter(a => near(a.dp) && nearDef(a.dl));
+  if (!A.length && !useCore) return msg(R < len(mn)
     ? L(`Der Fehler liegt nur ${fmt(R, 0)} m unter der Oberfläche – schon die erste Stange erreicht dort den Min-Ø ${fmt(mn)} ${u} nicht (${fmt(len(mn), 0)} m). Fehler herausschneiden oder kleben.`, `The defect is only ${fmt(R, 0)} m below the surface – even the first set does not reach the min. Ø ${fmt(mn)} ${u} there (${fmt(len(mn), 0)} m). Cut out or splice the defect.`)
-    : L('Keine Fahrweise bringt den Fehler in einen Stangenwechsel innerhalb der Toleranz.', 'No way of running puts the defect at a set change within the tolerance.'));
-  if (!B.length && !coreOk) return msg(L('Nach dem Fehler lässt sich keine Stange planen.', 'No set can be planned after the defect.'));
+    : `<b class="febad">${farTxt()}</b> ${L('Fehler herausschneiden oder kleben.', 'Cut out or splice the defect.')}`);
   const nAlt = Math.max(1, Math.min(10, Math.floor(num(d.alts)) || 3));
   const combos = [];
   const nA = Nset ? A.length : nAlt, nB = Nset ? B.length : nAlt, okN = (a, b) => !Nset || a.n + b.n === Nset;
   for (const a of A.slice(0, nA)) for (const b of B.slice(0, nB)) if (okN(a, b)) combos.push({ a, b, sc: a.sc + b.sc, key: a.n + '-' + b.n });
-  if (coreOk && T - X > 0) { const ca = { n: 0, sc: 0, core: true };   // Fehler bleibt im Kern (nur kleiner Rest am Eisen)
-    for (const b of candB(T - X, Mmax - X).slice(0, Nset ? 99 : nAlt)) if (okN(ca, b)) combos.push({ a: ca, b, sc: 0.5 + 4 * X / len(D) + b.sc, key: 'k-' + b.n }); }
+  if (useCore && T - X > 0) { const ca = { n: 0, sc: 0, core: true };   // Fehler bleibt im Kern (nur kleiner Rest am Eisen)
+    for (const b of candB(T - X, Mmax - X).filter(b => nearB(b) && (b.cap || 0) + (coreOk ? X : 0) < 0.5 * len(D)).slice(0, Nset ? 99 : nAlt)) if (okN(ca, b)) combos.push({ a: ca, b, sc: 0.5 + 4 * X / len(D) + b.sc, key: 'k-' + b.n }); }
   if (!combos.length && Nset) { const tot = [...new Set(A.flatMap(a => B.map(b => a.n + b.n)))].sort((x, y) => x - y);
     return msg(L(`Mit ${Nset} Stangen geht es nicht.${tot.length ? ` Möglich: ${tot.slice(0, 8).join(', ')} Stangen.` : ''}`, `It does not work with ${Nset} sets.${tot.length ? ` Possible: ${tot.slice(0, 8).join(', ')} sets.` : ''}`)); }
-  if (!combos.length) return msg(L('Keine Fahrweise gefunden.', 'No way of running found.'));
+  if (!combos.length) return msg(`<b class="febad">${farTxt()}</b> ${L('Fehler herausschneiden oder kleben.', 'Cut out or splice the defect.')}`);
   combos.sort((x, y) => x.sc - y.sc); combos.length = Math.min(combos.length, nAlt);
   let pi = combos.findIndex(c => c.key === d.pick); if (pi < 0) pi = 0;
   const c = combos[pi], mf = x => `${fmt(x, 0)} m`, df = x => `${fmt(x)} ${u}`;
