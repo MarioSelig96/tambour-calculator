@@ -584,7 +584,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   .grid2[hidden], .seg[hidden] { display: none; }
   .xrow { border-top: 1px solid rgba(255,255,255,.06); padding: 10px 0; } .xrow:first-child { border-top: 0; padding-top: 0; }
   .xhead { display: grid; grid-template-columns: 28px 1fr 30px; gap: 8px; align-items: end; margin-bottom: 8px; }
-  .dlg.setup #parClose { display: none; } .dlg.setup #parTab { display: none; }
+  .dlg.setup #parClose { display: none; } .dlg:not(.setup) .xopt { display: none; }
   .par-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .par-head img { width: 56px; height: 56px; border-radius: 14px; box-shadow: none; }
   .par-head h2, .par-head .h2 { margin: 0 0 2px; }
@@ -748,7 +748,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <p class="hint" id="moveHint" hidden style="margin:0 0 14px"><a href="https://fuzzypro.app/umzug" style="color:var(--accent)">Schon auf fuzzypro.app benutzt? Gespeicherte Werte übernehmen</a></p>
     <div class="seg" id="parTab" role="tablist" style="margin:0 0 14px">
       <button type="button" data-tab="1" role="tab">Grundeinstellungen</button>
-      <button type="button" data-tab="2" role="tab">Extraeinstellungen</button>
+      <button type="button" data-tab="2" role="tab">Sortenwahl <span class="xopt">(optional)</span></button>
     </div>
     <div id="parPane1">
     <div class="grid2">
@@ -762,9 +762,12 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <button class="subbtn" id="setBtn" type="button"><img src="img/settings.png?v=1" alt="Design" aria-hidden="true"><span>Design<small>Schriftgröße, Farbdesign, Anordnung, Startbildschirm</small></span><b>›</b></button>
     </div>
     <div id="parPane2" hidden>
+      <p class="hint xopt" style="margin:0 0 14px">Optional: Sorten werden nur für Laufmeter-Rechner, Wechselvorgang und Stangen-Timer gebraucht und lassen sich jederzeit später unter „Parameter“ eintragen.</p>
+      <div id="xDefBox" style="margin-bottom:16px"><label for="xDefSel">Standardsorte</label><select id="xDefSel"></select>
+        <p class="hint" id="xDefInfo" style="margin:6px 0 0"></p></div>
       <div class="abh" style="margin-top:0">Laufmeter je Sorte</div>
       <div id="xRows"></div>
-      <p class="hint">Für jede Sorte: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht, optional mit Ø. Im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) „Extraeinstellungen“ und die Sorte wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × g/m² der Sorte ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.</p>
+      <p class="hint">Für jede Sorte: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht, optional mit Ø. Im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) „Sortenwahl“ und die Sorte wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × g/m² der Sorte ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.</p>
     </div>
     <p class="hint" id="parHint">Alle Werte bleiben auf dem Handy gespeichert.</p>
     <div class="dlg-actions">
@@ -1058,7 +1061,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
     <div class="abh">Bekannt</div>
     <div class="seg" id="lmSrc" style="margin:0 0 10px">
       <button type="button" data-src="own">Eingeben</button>
-      <button type="button" data-src="x">Extraeinstellungen</button>
+      <button type="button" data-src="x">Sortenwahl</button>
     </div>
     <div class="grid2" id="lmOwn">
       <div><label for="lmRefN">Stangen</label><input id="lmRefN" type="number" inputmode="numeric" step="1" min="1"></div>
@@ -1205,7 +1208,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="nameN">Anzahl Stangen</label><input id="nameN" type="number" inputmode="numeric" step="1" min="1" placeholder="1"></div>
       <div><label for="nameD">bei Ø <span class="unit u"></span></label><input id="nameD" type="number" inputmode="decimal" step="any" min="0"></div>
     </div>
-    <p class="hint" id="nameHint" style="margin-bottom:0">Erscheint in den Extraeinstellungen und in der Sorten-Auswahl.</p>
+    <p class="hint" id="nameHint" style="margin-bottom:0">Erscheint in der Sortenwahl und in allen Rechnern mit Sorten.</p>
     <div class="dlg-actions">
       <button class="btn" id="nameCancel" type="button">Abbrechen</button>
       <button class="btn primary" id="nameOk" type="button">Speichern</button>
@@ -1244,7 +1247,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
       <div><label for="stD">Soll-Ø <span class="unit u"></span></label><input id="stD" type="number" inputmode="decimal" step="any" min="0"></div>
       <div><label for="stTu">Hochrampe (s)</label><input id="stTu" type="number" inputmode="decimal" step="any" min="0" placeholder="115"></div>
       <div><label for="stTd">Abrampe (s)</label><input id="stTd" type="number" inputmode="decimal" step="any" min="0" placeholder="115"></div>
-      <div style="grid-column:1/-1"><label>Laufmeter automatisch aus</label><div class="seg" id="stLmSrc" style="margin:0"><button type="button" data-src="own">Laufmeter-Rechner</button><button type="button" data-src="x">Extraeinstellungen</button></div></div>
+      <div style="grid-column:1/-1"><label>Laufmeter automatisch aus</label><div class="seg" id="stLmSrc" style="margin:0"><button type="button" data-src="own">Laufmeter-Rechner</button><button type="button" data-src="x">Sortenwahl</button></div></div>
       <div id="stXsBox" style="grid-column:1/-1"><label for="stXs">Sorte</label><select id="stXs" class="xsel"></select>
         <details class="adv xdet" id="stSDet"><summary>Werte der Sorte <span class="xsum" id="stSSum"></span></summary>
           <div class="grid2"><div id="stGBox"><label for="stG">Flächengewicht jetzt (g/m²)</label><input id="stG" type="number" inputmode="decimal" step="any" min="0"></div></div>
@@ -1902,6 +1905,12 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.76', d: '2026-12-30', de: [
+      '<b>Parameter → Sortenwahl</b> (bisher „Extraeinstellungen“): eine Sorte lässt sich als <b>Standardsorte</b> festlegen. Sie ist dann in allen Rechnern mit Sorten eingestellt: Laufmeter-Rechner, Wechselvorgang und Stangen-Timer. Beim ersten Start wird der Tab als „optional“ mit angezeigt.',
+      '<b>Behoben</b>: Rechner konnten mit alten Laufmetern weiterrechnen, wenn eine Sorte später geändert, überschrieben oder eine andere gelöscht wurde. Jetzt gelten immer die aktuellen <b>Laufmeter der gewählten Sorte</b>, auch bei gleichem Flächengewicht. In der Auswahl stehen die Laufmeter je Stange dabei; von Hand geänderte Werte sind als „Werte geändert“ gekennzeichnet.'],
+    en: [
+      '<b>Parameters → Grades</b> (previously “Extra settings”): one grade can be set as the <b>default grade</b>. It is then set in all calculators that use grades: running metres calculator, reel change and set timer. On first start the tab is shown as “optional”.',
+      '<b>Fixed</b>: calculators could keep using old running metres when a grade was changed or overwritten later, or another one was deleted. Now the current <b>running metres of the chosen grade</b> always apply, also at the same basis weight. The selection shows the running metres per set; values changed by hand are marked “values changed”.'] },
   { v: '3.75', d: '2026-12-15', de: [
       '<b>RSM Tools → Messer</b>, Zugabe-Tabelle anpassen: Beim Hinzufügen einer Zeile lässt sich wählen, <b>nach welcher Zeile</b> die neue Zeile eingefügt wird (oder am Anfang).'],
     en: [
@@ -2878,7 +2887,7 @@ $('abClose').addEventListener('click', abHide);
 abDlg.addEventListener('click', e => { if (e.target === abDlg) abHide(); });
 $('abClear').addEventListener('click', () => { state.ab = [emptyAb()]; renderList('ab'); update(); abCalc(); });
 
-// ---------- Extraeinstellungen: Laufmeter je Sorte (Name, g/m², Laufmeter, Stangen, opt. Ø) ----------
+// ---------- Sortenwahl: Laufmeter je Sorte (Name, g/m², Laufmeter, Stangen, opt. Ø) ----------
 const xEmpty = () => ({ s: '', g: '', m: '', n: '', d: '' });
 if (state.xlm && !state.xlms) state.xlms = [{ s: '', ...state.xlm }];   // v3.62: eine Referenz → Liste
 delete state.xlm;
@@ -2897,10 +2906,83 @@ function xSum(g0, m, n, d, gNow) {                 // Kurzfassung der Sorten-Wer
   if (G > 0 && G !== g) t.push(L(`jetzt ${gf(G)} g/m²`, `now ${gf(G)} g/m²`));
   return t.length ? '· ' + t.join(' · ') : '';
 }
-const xLabel = r => (r.name || L(`Sorte ${r.i + 1}`, `Grade ${r.i + 1}`)) + (r.g > 0 ? ` · ${gf(r.g)} g/m²` : '');
-function xRef() {                                // gewählte Sorte (state.xSel = Zeilenindex), sonst die erste gültige
-  const all = xList(); return all.find(r => String(r.i) === String(state.xSel)) || all[0] || null;
+const xIsDef = r => state.xDef !== undefined && String(r.i) === String(state.xDef);
+// Laufmeter je Stange stehen mit in der Auswahl: Sorten mit gleichem Flächengewicht bleiben unterscheidbar
+const xLabel = r => (xIsDef(r) ? '★ ' : '') + (r.name || L(`Sorte ${r.i + 1}`, `Grade ${r.i + 1}`)) + (r.g > 0 ? ` · ${gf(r.g)} g/m²` : '') + ` · ${fmt(r.per, 0)} ${L('m/Stange', 'm/set')}`;
+const xDefRef = () => xList().find(xIsDef) || null;
+function xRef() {                                // gewählte Sorte (state.xSel = Zeilenindex), sonst Standardsorte, sonst die erste gültige
+  const all = xList(); return all.find(r => String(r.i) === String(state.xSel)) || all.find(xIsDef) || all[0] || null;
 }
+// Verknüpfung Rechner ↔ Sorte: Jeder Rechner hält { sel, g0, m, n0, d0, g }. Solange die Werte dort nicht von Hand
+// geändert sind (mod), folgen sie immer der Sorte – sonst würde mit alten Laufmetern weitergerechnet.
+const xKeys = [['g0', 'g'], ['m', 'm'], ['n0', 'n'], ['d0', 'd']], xStr = v => String(v ?? '').trim();
+const xStores = () => { const l = state.lm || {}, w = state.wv || {}; return [l.fw, l.ts, l.fe, state.wv, w.nxs].filter(o => o && typeof o === 'object'); };
+const xOf = o => xStr(o.sel) !== '' && state.xlms[+o.sel] || null;
+function xCopy(o, r) {                           // Sortenwerte übernehmen; eigenes „Flächengewicht jetzt“ bleibt, wenn es abweicht
+  const follow = xStr(o.g) === '' || num(o.g) === num(o.g0);
+  for (const [a, b] of xKeys) o[a] = r[b] ?? '';
+  if (follow) o.g = r.g ?? '';
+}
+function xTake(o, i) {                           // Sorte ausgewählt ('' = von Hand: Werte stehen lassen)
+  o.sel = String(i); delete o.mod;
+  const r = xOf(o); if (r) { o.g = ''; xCopy(o, r); }
+}
+function xInit(o, first) {                       // noch nie gewählt: Standardsorte, sonst „first“; Handeingaben nie überschreiben
+  if (o.sel !== undefined || xKeys.some(([a]) => xStr(o[a]) !== '')) return;
+  const r = xDefRef() || first; if (r) xTake(o, r.i);
+}
+function xSync() { for (const o of xStores()) { const r = xOf(o); if (r && !o.mod) xCopy(o, r); } }
+function xMod(o) { const r = xOf(o); if (r && xKeys.some(([a, b]) => xStr(o[a]) !== xStr(r[b]))) o.mod = 1; else delete o.mod; }
+function xChange(i, fn) {                        // Sorte i ändern; „Flächengewicht jetzt“ und alle Rechner ziehen mit
+  const c = xRef(), follow = c && c.i === i && (xStr(state.xgNow) === '' || num(state.xgNow) === c.g);
+  fn();
+  if (follow) state.xgNow = xStr(state.xlms[i].g);
+  xSync(); localStorage.setItem(KEY, JSON.stringify(state));
+}
+function xRemove(i) {                            // Zeile löschen: alle Verweise nachziehen (sonst zeigt ein Rechner auf die falsche Sorte)
+  const c = xRef(); if (c && c.i === i) state.xgNow = '';
+  state.xlms.splice(i, 1);
+  const shift = (o, k) => { if (xStr(o[k]) === '') return false; if (+o[k] === i) return true; if (+o[k] > i) o[k] = String(+o[k] - 1); return false; };
+  if (shift(state, 'xSel')) delete state.xSel;
+  if (shift(state, 'xDef')) delete state.xDef;
+  const nx = (state.wv || {}).nxs, def = xDefRef();
+  for (const o of xStores()) if (shift(o, 'sel')) {
+    if (o === nx) { for (const k of ['g0', 'm', 'n0', 'd0', 'g', 'sel']) o[k] = ''; delete o.mod; }
+    else if (def) xTake(o, def.i); else { o.sel = ''; delete o.mod; }   // ohne Standardsorte: Werte bleiben als Handeingabe
+  }
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function xSetDef(i) {                            // Standardsorte: gilt sofort in allen Rechnern
+  if (i === '') delete state.xDef;
+  else {
+    state.xDef = String(i); const r = xDefRef(); if (!r) return;
+    state.xSel = state.xDef; state.xgNow = xStr(state.xlms[r.i].g);
+    const l = state.lm = state.lm || {}, w = state.wv = state.wv || {}, t = state.st = state.st || {};
+    for (const k of ['fw', 'ts', 'fe']) xTake(l[k] = l[k] || {}, r.i);
+    xTake(w, r.i);
+    if (r.d > 0) l.src = 'x';                    // Laufmeter-Rechner braucht den Ø der Sorte
+    t.src = 'x'; t.l = '';                       // Stangen-Timer: feste Laufmeter würden die Sorte übergehen
+  }
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+const xEsc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function xSelUp(id, o, none) {                   // Auswahlliste eines Rechners; von Hand geänderte Sortenwerte werden als „geändert“ angezeigt
+  const all = xList(), cur = all.find(r => String(r.i) === xStr(o.sel));
+  $(id).innerHTML = `<option value="">${none || L('Von Hand eingeben', 'Enter by hand')}</option>`
+    + (cur && o.mod ? `<option value="mod">${xEsc(cur.name || L(`Sorte ${cur.i + 1}`, `Grade ${cur.i + 1}`))} – ${L('Werte geändert', 'values changed')}</option>` : '')
+    + all.map(r => `<option value="${r.i}">${xEsc(xLabel(r))}</option>`).join('');
+  $(id).value = cur ? (o.mod ? 'mod' : String(cur.i)) : '';
+}
+function xDefFill() {
+  const all = xList(), cur = all.find(xIsDef);
+  $('xDefSel').innerHTML = `<option value="">${L('– keine –', '– none –')}</option>` + all.map(r => `<option value="${r.i}">${xEsc(xLabel(r))}</option>`).join('');
+  $('xDefSel').value = cur ? String(cur.i) : ''; $('xDefSel').disabled = !all.length;
+  $('xDefInfo').textContent = !all.length ? L('Zuerst unten eine Sorte mit Laufmetern eintragen.', 'First enter a grade with running metres below.')
+    : cur && !(cur.d > 0) ? L('Bei dieser Sorte fehlt der Ø: Laufmeter-Rechner und Wechselvorgang können ohne ihn nicht rechnen.', 'The Ø of this grade is missing: the running metres calculator and the reel change cannot calculate without it.')
+    : L('Wird beim Auswählen sofort in allen Rechnern mit Sorten eingestellt (von Hand eingegebene Sortenwerte dort werden ersetzt). In jedem Rechner lässt sich danach eine andere Sorte wählen.', 'When chosen, it is set at once in all calculators that use grades (grade values entered by hand there are replaced). You can still choose another grade in each calculator afterwards.');
+}
+xSync();
+$('xDefSel').addEventListener('change', e => { xSetDef(e.target.value); xDefFill(); });
 // Laufmeter für 1 Stange beim aktuellen Flächengewicht gNow und Ø D (beides optional)
 function xMeters(gNow, D) {
   const r = xRef(), H = num(state.huelse) || 0; if (!r) return null;
@@ -2922,7 +3004,7 @@ function xDesc(x) {                              // kurze Beschreibung für die 
 function xSelFill() {                            // Sorten-Auswahl in Laufmeter-Rechner und Stangen-Timer
   const all = xList(), cur = xRef();
   document.querySelectorAll('.xsel').forEach(sel => {
-    sel.innerHTML = all.length ? all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('') : `<option value="">${L('– keine Sorte –', '– no grade –')}</option>`;
+    sel.innerHTML = all.length ? all.map(r => `<option value="${r.i}">${xEsc(xLabel(r))}</option>`).join('') : `<option value="">${L('– keine Sorte –', '– no grade –')}</option>`;
     sel.value = cur ? String(cur.i) : '';
   });
   const ph = cur && cur.g > 0 ? gf(cur.g) : '';
@@ -2933,7 +3015,7 @@ function xSelFill() {                            // Sorten-Auswahl in Laufmeter-
 }
 function xRender(focusLast) {
   const box = $('xRows'), list = state.xlms, u = state.einheit ? `(${state.einheit})` : '';
-  box.innerHTML = '';
+  box.innerHTML = ''; xDefFill();
   list.forEach((r, i) => {
     const row = document.createElement('div'); row.className = 'xrow';
     row.innerHTML = `<div class="xhead"><div class="nr">${i + 1}</div><div><label>${L('Sorte', 'Grade')}</label><input data-k="s" type="text" maxlength="30" placeholder="${L('z. B. Sorte A', 'e.g. grade A')}"></div>`
@@ -2946,10 +3028,10 @@ function xRender(focusLast) {
       </div>`;
     row.querySelectorAll('input').forEach(inp => {
       inp.value = r[inp.dataset.k] ?? '';
-      inp.addEventListener('input', e => { r[e.target.dataset.k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); });
+      inp.addEventListener('input', e => { xChange(i, () => { r[e.target.dataset.k] = e.target.value; }); xDefFill(); });
     });
     const del = row.querySelector('.del');
-    if (del) del.addEventListener('click', () => { list.splice(i, 1); if (String(state.xSel) === String(i)) delete state.xSel; else if (+state.xSel > i) state.xSel = +state.xSel - 1; localStorage.setItem(KEY, JSON.stringify(state)); xRender(); });
+    if (del) del.addEventListener('click', () => { xRemove(i); xRender(); });
     box.appendChild(row);
   });
   const add = document.createElement('button');
@@ -2961,6 +3043,7 @@ function xRender(focusLast) {
 xRender();
 document.querySelectorAll('.xsel').forEach(sel => sel.addEventListener('change', e => {
   state.xSel = e.target.value; { const c = xRef(); state.xgNow = c && c.g > 0 ? String(c.g) : ''; }   // Flächengewicht jetzt = gewählte Sorte
+  if (sel.id === 'stXs' && xStr(stIn().l) !== '') { stIn().l = ''; $('stL').value = ''; }   // feste Laufmeter würden die Sorte übergehen
   localStorage.setItem(KEY, JSON.stringify(state)); xSelFill();
   if (lmDlg.classList.contains('on')) lmCalc(); if (stShown()) stRender();
 }));
@@ -2975,6 +3058,7 @@ parTab('1');
 // ---------- Laufmeter-Rechner ----------
 // Laufmeter von n Stangen ∝ n · (Ø² − Hülse²), bei gleichem Papier; Hülse aus den Parametern
 const lmDlg = $('lmDlg'), lmIds = ['lmRefN', 'lmRefD', 'lmRefM', 'lmN', 'lmD'];
+let lmLast = null;                               // letztes Ergebnis mit der wirklich benutzten Referenz (Eingabe oder Sorte)
 const lmSrc = () => (state.lm || {}).src === 'x' ? 'x' : 'own';
 function lmSrcUi() {
   const x = lmSrc() === 'x';
@@ -2985,14 +3069,14 @@ function lmSrcUi() {
 function lmCalc() {
   let [rN, rD, rM, n0, d] = lmIds.map(id => num($(id).value));
   const H = num(state.huelse), res = $('lmRes'), info = $('lmInfo'), u = state.einheit || '';
-  if (lmSrc() === 'x') {                         // Referenz aus den Extraeinstellungen, auf 1 Stange und das aktuelle g/m² umgerechnet
+  if (lmSrc() === 'x') {                         // Referenz aus der Sortenwahl, auf 1 Stange und das aktuelle g/m² umgerechnet
     const r = xRef(), x = r && xMeters(xG(), NaN);
-    $('lmXInfo').textContent = !r ? L('In Parameter → Extraeinstellungen Laufmeter je Sorte eintragen.', 'Enter running metres per grade in Parameters → Extra settings.')
-      : !(r.d > 0) ? L('Für den Laufmeter-Rechner in den Extraeinstellungen auch den Ø der Sorte eintragen.', 'For the running metres calculator also enter the Ø of the grade in the extra settings.') : xDesc(x);
+    $('lmXInfo').textContent = !r ? L('In Parameter → Sortenwahl Laufmeter je Sorte eintragen.', 'Enter running metres per grade in Parameters → Grades.')
+      : !(r.d > 0) ? L('Für den Laufmeter-Rechner in Parameter → Sortenwahl auch den Ø der Sorte eintragen.', 'For the running metres calculator also enter the Ø of the grade in Parameters → Grades.') : xDesc(x);
     if (r && r.d > 0) { rN = 1; rD = r.d; rM = x.m; } else { rN = NaN; }
   }
   const n = n0 >= 1 ? Math.floor(n0) : 1;
-  res.innerHTML = ''; info.textContent = '';
+  lmLast = null; res.innerHTML = ''; info.textContent = '';
   if (!(H > 0)) { info.textContent = L('Hülsen-Ø in den Parametern eintragen.', 'Enter the core Ø in the parameters.'); return; }
   if (!(rN >= 1) || !(rD > H) || !(rM > 0)) { if (lmSrc() === 'x' && !(rN >= 1)) { res.innerHTML = ''; return; } info.textContent = L(`Stangen, Ø und Laufmeter eingeben (Hülse ${fmt(H)} ${u}).`, `Enter sets, Ø and running metres (core ${fmt(H)} ${u}).`); return; }
   const per = rM / (Math.floor(rN) * (rD * rD - H * H));   // Meter je Stange und Flächeneinheit
@@ -3004,6 +3088,7 @@ function lmCalc() {
   const st = unitScale(), cm = (meters(1, rD + st) - meters(1, rD - st)) / 2;   // ±1 cm in der eingestellten Einheit
   rows.push([L(`± 1 cm Ø je Stange bei ${fmt(rD)} ${u}`, `± 1 cm Ø per set at ${fmt(rD)} ${u}`), `≈ ${mf(cm)}`, `1 mm ≈ ${mf(cm / 10)}`]);
   res.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}${r[2] ? `<span class="sm">${r[2]}</span>` : ''}</td></tr>`).join('');
+  if (d > H) lmLast = { n, d, m: meters(n, d), rN: Math.floor(rN), rD, rM, sorte: lmSrc() === 'x' ? xRef().name || L(`Sorte ${xRef().i + 1}`, `Grade ${xRef().i + 1}`) : '' };
   if (d > H && typeof histQueue === 'function') histQueue('lm');
 }
 $('lmBtn').addEventListener('click', () => {
@@ -3030,9 +3115,9 @@ function lmTab(t) {
   if (t === '2') { fwFill(); fwCalc(); } else if (t === '3') { feFill(); feCalc(); } else { lmCalc(); tsFill(); tsCalc(); }
 }
 function fwFill() {                              // Sorten-Auswahl + Felder aus dem Speicher
-  const d = fwSt(), all = xList();
-  $('fwSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
-  $('fwSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
+  const d = fwSt();
+  xInit(d, null);
+  xSelUp('fwSel', d);
   for (const [id, k] of fwIds) $(id).value = d[k] ?? '';
   if (String(d.g ?? '').trim() === '') $('fwG').value = d.g0 ?? '';   // leer = Flächengewicht der Sorte
   $('fwSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0); if (!$('fwSel').value) $('fwSDet').open = true;
@@ -3040,9 +3125,8 @@ function fwFill() {                              // Sorten-Auswahl + Felder aus 
   if (!$('fwN').value) $('fwN').placeholder = '1';
 }
 function fwPick(i) {                             // Sorte gewählt: Werte übernehmen
-  const d = fwSt(); d.sel = i;
-  const r = state.xlms[+i];
-  if (i !== '' && r) { d.g0 = r.g ?? ''; d.g = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
+  if (i === 'mod') return;
+  xTake(fwSt(), i);
   localStorage.setItem(KEY, JSON.stringify(state)); fwFill(); fwCalc();
 }
 function fwCalc() {
@@ -3065,7 +3149,7 @@ function fwCalc() {
 $('lmTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) lmTab(b.dataset.tab); });
 $('fwSel').addEventListener('change', e => fwPick(e.target.value));
 for (const [id, k] of fwIds) $(id).addEventListener('input', e => {
-  fwSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  fwSt()[k] = e.target.value; xMod(fwSt()); xSelUp('fwSel', fwSt()); localStorage.setItem(KEY, JSON.stringify(state));
   if (k === 'g0') $('fwG').placeholder = e.target.value;
   { const d = fwSt(); $('fwSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0); }
   fwCalc();
@@ -3080,9 +3164,8 @@ const tsSt = () => { state.lm = state.lm || {}; return state.lm.ts = state.lm.ts
 const tsIds = [['tsG0', 'g0'], ['tsM', 'm'], ['tsN0', 'n0'], ['tsD0', 'd0'], ['tsG', 'g']];
 function tsFill() {
   const d = tsSt(), all = xList();
-  if (d.sel === undefined) { const r = all.find(x => num(x.d) > 0), o = r && state.xlms[r.i]; if (o) { d.sel = String(r.i); d.g0 = o.g ?? ''; d.g = o.g ?? ''; d.m = o.m ?? ''; d.n0 = o.n ?? ''; d.d0 = o.d ?? ''; } else d.sel = ''; }
-  $('tsSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
-  $('tsSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
+  xInit(d, all.find(x => x.d > 0));
+  xSelUp('tsSel', d);
   for (const [id, k] of tsIds) $(id).value = d[k] ?? '';
   if (String(d.g ?? '').trim() === '') $('tsG').value = d.g0 ?? '';
   $('tsG').placeholder = d.g0 ?? '';
@@ -3092,8 +3175,8 @@ function tsFill() {
   $('tsSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('tsG').value); if (!$('tsSel').value) $('tsSDet').open = true;
 }
 function tsPick(i) {
-  const d = tsSt(); d.sel = i; const r = state.xlms[+i];
-  if (i !== '' && r) { d.g0 = r.g ?? ''; d.g = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
+  if (i === 'mod') return;
+  xTake(tsSt(), i);
   localStorage.setItem(KEY, JSON.stringify(state)); tsFill(); tsCalc();
 }
 function tsCalc() {
@@ -3124,7 +3207,7 @@ function tsCalc() {
 }
 $('tsSel').addEventListener('change', e => tsPick(e.target.value));
 for (const [id, k] of tsIds) $(id).addEventListener('input', e => {
-  tsSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  tsSt()[k] = e.target.value; xMod(tsSt()); xSelUp('tsSel', tsSt()); localStorage.setItem(KEY, JSON.stringify(state));
   const d = tsSt(); if (k === 'g0') $('tsG').placeholder = e.target.value;
   $('tsSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('tsG').value); tsCalc();
 });
@@ -3147,13 +3230,11 @@ function wvTab(t) {
   wvCalc();
 }
 function wvFill() {
-  const d = wvSt(), all = xList();
-  if (d.sel === undefined) { const r = xRef(), o = r && state.xlms[r.i]; if (o) { d.sel = String(r.i); d.g0 = o.g ?? ''; d.g = o.g ?? ''; d.m = o.m ?? ''; d.n0 = o.n ?? ''; d.d0 = o.d ?? ''; } else d.sel = ''; }
-  $('wvSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
-  $('wvSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
-  $('wvNx').innerHTML = `<option value="">${L('Kein Sortenwechsel', 'No grade change')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
-  const n = wvNxSt(), nxv = wvNext(); $('wvNx').value = all.some(r => String(r.i) === String(n.sel)) ? String(n.sel) : '';
-  for (const [id, k] of wvNxIds) { $(id).value = n[k] ?? ''; $(id).placeholder = k === 'g' ? (n.g0 || d.g || d.g0 || '') : d[k] ?? ''; }
+  const d = wvSt();
+  xInit(d, xRef());
+  xSelUp('wvSel', d);
+  const n = wvNxSt(), nxv = wvNext(); xSelUp('wvNx', n, L('Kein Sortenwechsel', 'No grade change'));
+  for (const [id, k] of wvNxIds) { $(id).value = n[k] ?? ''; $(id).placeholder = k === 'g' ? (n.g0 || (xOf(n) ? '' : d.g || d.g0) || '') : xOf(n) ? (k === 'n0' ? '1' : '') : d[k] ?? ''; }
   $('wvNxSum').textContent = nxv ? xSum(nxv.g0, nxv.m, nxv.n0, nxv.d0, nxv.g) : L('kein Sortenwechsel', 'no grade change');
   for (const [id, k] of wvGIds.concat(wvIds)) $(id).value = d[k] ?? '';
   if (String(d.g ?? '').trim() === '') $('wvG').value = d.g0 ?? '';
@@ -3163,8 +3244,8 @@ function wvFill() {
   $('wvSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('wvG').value); if (!$('wvSel').value) $('wvSDet').open = true;
 }
 function wvPick(i) {
-  const d = wvSt(); d.sel = i; const r = state.xlms[+i];
-  if (i !== '' && r) { d.g0 = r.g ?? ''; d.g = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
+  if (i === 'mod') return;
+  xTake(wvSt(), i);
   localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc();
 }
 function wvBase(o) {                               // Sorte + Parameter → Umrechnung Schwarte ↔ Meter (o: andere Sortenwerte, sonst die gewählte Sorte)
@@ -3182,9 +3263,9 @@ const wvNxSt = () => {                              // Werte der nächsten Sorte
 function wvNext() {                                 // null = kein Sortenwechsel; sonst Sortenwerte, leere Felder von der bisherigen Sorte
   const d = wvSt(), n = wvNxSt(), has = k => String(n[k] ?? '').trim() !== '';
   if (!(n.sel !== '' && state.xlms[+n.sel]) && !wvNxIds.some(([, k]) => has(k))) return null;
-  const pick = k => has(k) ? n[k] : d[k];
-  const g0 = pick('g0'), g = has('g') ? n.g : has('g0') ? n.g0 : (num(d.g) > 0 ? d.g : d.g0);
-  const r = n.sel !== '' ? state.xlms[+n.sel] : null;
+  r = xOf(n);
+  const pick = k => has(k) || r ? n[k] ?? '' : d[k];   // gewählte Sorte: leere Felder nie mit Werten der bisherigen Sorte mischen
+  const g0 = pick('g0'), g = has('g') ? n.g : has('g0') || r ? n.g0 : (num(d.g) > 0 ? d.g : d.g0);
   return { g0, m: pick('m'), n0: pick('n0'), d0: pick('d0'), g, name: r ? String(r.s || '').trim() || L(`Sorte ${+n.sel + 1}`, `Grade ${+n.sel + 1}`) : '' };
 }
 const wvNeed = () => L('Eisen-Ø und Hülsen-Ø in den Parametern eintragen und eine Sorte wählen (oder Flächengewicht, Laufmeter, Anzahl Stangen und Ø von Hand).', 'Enter the spool Ø and the core Ø in the parameters and choose a grade (or basis weight, running metres, number of sets and Ø by hand).');
@@ -3263,18 +3344,18 @@ function wvCalc2() {
 $('wvTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) wvTab(b.dataset.tab); });
 $('wvSel').addEventListener('change', e => wvPick(e.target.value));
 $('wvNx').addEventListener('change', e => {
-  const n = wvNxSt(), i = e.target.value, r = state.xlms[+i]; n.sel = i;
-  if (i !== '' && r) Object.assign(n, { g0: r.g ?? '', m: r.m ?? '', n0: r.n ?? '', d0: r.d ?? '', g: r.g ?? '' });
-  else Object.assign(n, { g0: '', m: '', n0: '', d0: '', g: '' });
+  const n = wvNxSt(), i = e.target.value; if (i === 'mod') return;
+  xTake(n, i);
+  if (i === '') Object.assign(n, { g0: '', m: '', n0: '', d0: '', g: '' });
   localStorage.setItem(KEY, JSON.stringify(state)); wvFill(); wvCalc();
 });
 for (const [id, k] of wvNxIds) $(id).addEventListener('input', e => {
-  wvNxSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  wvNxSt()[k] = e.target.value; xMod(wvNxSt()); xSelUp('wvNx', wvNxSt(), L('Kein Sortenwechsel', 'No grade change')); localStorage.setItem(KEY, JSON.stringify(state));
   const x = wvNext(); $('wvNxSum').textContent = x ? xSum(x.g0, x.m, x.n0, x.d0, x.g) : L('kein Sortenwechsel', 'no grade change'); wvCalc();
 });
 $('wvNxSave').addEventListener('click', () => xSaveFrom(wvNxSt, 'wvNxSaveInfo', wvFill, wvCalc));
 for (const [id, k] of wvGIds) $(id).addEventListener('input', e => {
-  const d = wvSt(); d[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  const d = wvSt(); d[k] = e.target.value; xMod(d); xSelUp('wvSel', d); localStorage.setItem(KEY, JSON.stringify(state));
   if (k === 'g0') $('wvG').placeholder = e.target.value;
   $('wvSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('wvG').value); wvCalc();
 });
@@ -3295,10 +3376,9 @@ const feSrc = () => feSt().src === 's' ? 's' : 'm';
 const feMode = () => feSt().mode === 'wound' ? 'wound' : 'pm';
 function feFill() {
   const d = feSt(), all = xList();
-  if (d.sel === undefined) { const r = all.find(x => num(x.d) > 0), o = r && state.xlms[r.i]; if (o) { d.sel = String(r.i); d.g0 = o.g ?? ''; d.g = o.g ?? ''; d.m = o.m ?? ''; d.n0 = o.n ?? ''; d.d0 = o.d ?? ''; } else d.sel = ''; }
+  xInit(d, all.find(x => x.d > 0));
   if (d.soll === undefined) d.soll = (state.lm || {}).lmSoll || state.abSoll || state.oSoll || '';
-  $('feSel').innerHTML = `<option value="">${L('Von Hand eingeben', 'Enter by hand')}</option>` + all.map(r => `<option value="${r.i}">${xLabel(r).replace(/</g, '&lt;')}</option>`).join('');
-  $('feSel').value = all.some(r => String(r.i) === String(d.sel)) ? String(d.sel) : '';
+  xSelUp('feSel', d);
   for (const [id, k] of feIds) $(id).value = d[k] ?? '';
   if (String(d.g ?? '').trim() === '') $('feG').value = d.g0 ?? '';   // leer = Flächengewicht der Sorte
   $('feSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('feG').value); if (!$('feSel').value) $('feSDet').open = true;
@@ -3313,9 +3393,8 @@ function feFill() {
   $('feAlts').previousElementSibling.textContent = pm ? L('Angezeigte Wechselgrößen', 'Change sizes shown') : L('Angezeigte Fahrweisen', 'Ways of running shown');
 }
 function fePick(i) {
-  const d = feSt(); d.sel = i;
-  const r = state.xlms[+i];
-  if (i !== '' && r) { d.g0 = r.g ?? ''; d.g = r.g ?? ''; d.m = r.m ?? ''; d.n0 = r.n ?? ''; d.d0 = r.d ?? ''; }
+  if (i === 'mod') return;
+  xTake(feSt(), i);
   localStorage.setItem(KEY, JSON.stringify(state)); feFill(); feCalc();
 }
 // Tambour als Grafik (Querschnitt): Stangen als Ringe von außen nach innen, roter Ring = Fehler
@@ -3578,7 +3657,7 @@ $('feSel').addEventListener('change', e => fePick(e.target.value));
 $('feMode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; feSt().mode = b.dataset.mode; localStorage.setItem(KEY, JSON.stringify(state)); feFill(); feCalc(); });
 $('feSrc').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; feSt().src = b.dataset.src; localStorage.setItem(KEY, JSON.stringify(state)); feFill(); feCalc(); });
 for (const [id, k] of feIds) $(id).addEventListener('input', e => {
-  feSt()[k] = e.target.value; localStorage.setItem(KEY, JSON.stringify(state));
+  feSt()[k] = e.target.value; xMod(feSt()); xSelUp('feSel', feSt()); localStorage.setItem(KEY, JSON.stringify(state));
   if (k === 'g0') $('feG').placeholder = e.target.value;
   { const d = feSt(); $('feSSum').textContent = xSum(d.g0, d.m, d.n0, d.d0, $('feG').value); }
   feCalc();
@@ -3596,7 +3675,7 @@ const xSaveFrom = (st, info, fill, calc) => {      // „Als Sorte speichern“ 
   if (!(num(d.g0) > 0) || !(num(d.m) > 0)) { $(info).textContent = L('Zum Speichern mindestens Flächengewicht und Laufmeter eingeben.', 'To save, enter at least basis weight and running metres.'); return; }
   const cur = state.xlms[+d.sel];
   nameOpen({ get: () => ({ g: d.g0 ?? '', m: d.m ?? '', n: d.n0 ?? '', d: d.d0 ?? '' }),
-    done: (i, name) => { d.sel = String(i); localStorage.setItem(KEY, JSON.stringify(state)); fill(); calc(); $(info).textContent = L(`Gespeichert als „${name}“.`, `Saved as “${name}”.`); } },
+    done: (i, name) => { d.sel = String(i); xMod(d); localStorage.setItem(KEY, JSON.stringify(state)); fill(); calc(); $(info).textContent = L(`Gespeichert als „${name}“.`, `Saved as “${name}”.`); } },
     d.sel !== '' && d.sel != null && cur ? (cur.s || '') : '');
 };
 $('fwSave').addEventListener('click', () => xSaveFrom(fwSt, 'fwInfo', fwFill, fwCalc));
@@ -3616,8 +3695,8 @@ function nameSave() {
   if (ctx.vals && !(num(entry.m) > 0)) { $('nameM').focus(); return; }
   let i = state.xlms.findIndex(x => String(x.s || '').trim().toLowerCase() === name.toLowerCase());   // gleicher Name: überschreiben
   if (i < 0) { i = state.xlms.findIndex(x => Object.values(x).every(v => String(v ?? '').trim() === '')); }   // leere Zeile nutzen
-  if (i < 0) { state.xlms.push(entry); i = state.xlms.length - 1; } else state.xlms[i] = entry;
-  localStorage.setItem(KEY, JSON.stringify(state));
+  if (i < 0) { state.xlms.push(xEmpty()); i = state.xlms.length - 1; }
+  xChange(i, () => { state.xlms[i] = entry; });
   nameHide(); xRender(); ctx.done(i, name);
 }
 $('nameOk').addEventListener('click', nameSave);
@@ -4158,6 +4237,7 @@ function stLen(D) {
   const own = num(stIn().l), H = num(state.huelse) || 0;
   if (own > 0) return { L: own, src: 'own' };
   if (stIn().src === 'x') { const x = xMeters(xG(), D); return x ? { L: x.m, src: 'x', x } : null; }
+  if (lmSrc() === 'x') { const x = xRef() && xRef().d > H ? xMeters(xG(), D) : null; if (x) return { L: x.m, src: 'x', x }; }   // Laufmeter-Rechner steht selbst auf „Sortenwahl“
   const r = state.lm || {}, rN = Math.floor(num(r.lmRefN) || 1), rD = num(r.lmRefD), rM = num(r.lmRefM);
   if (H > 0 && rD > H && rM > 0 && D > H) return { L: rM / (rN * (rD * rD - H * H)) * (D * D - H * H), src: 'ref', rN, rD, rM };
   return null;
@@ -4192,7 +4272,7 @@ function stCfg() {
   if (H && D <= H) return { err: L('Soll-Ø muss größer als die Hülse sein.', 'Target Ø must be larger than the core.') };
   if (!(tu >= 0) || !(td >= 0)) return { err: L('Rampenzeiten prüfen.', 'Check the ramp times.') };
   const len = stLen(D);
-  if (!len && stIn().src === 'x') return { err: L('Laufmeter eingeben – oder in Parameter → Extraeinstellungen Laufmeter je Sorte eintragen.', 'Enter the running metres – or enter running metres per grade in Parameters → Extra settings.') };
+  if (!len && stIn().src === 'x') return { err: L('Laufmeter eingeben – oder in Parameter → Sortenwahl Laufmeter je Sorte eintragen.', 'Enter the running metres – or enter running metres per grade in Parameters → Grades.') };
   if (!len) return { err: L('Laufmeter eingeben – oder im Laufmeter-Rechner eine Referenzstange (Stangen, Ø, Laufmeter) und in den Parametern die Hülse eintragen, dann rechnet der Timer die Laufmeter selbst.', 'Enter the running metres – or enter a reference set (sets, Ø, metres) in the running metres calculator and the core in the parameters, then the timer calculates the metres itself.') };
   const dn = stNum('dn', 0) || 0;
   if (dn) {   // Stange läuft schon mit voller Geschwindigkeit: Meter bis zu diesem Ø
@@ -4260,7 +4340,7 @@ function stRender() {
   const run = state.stRun, u = state.einheit || '', mf = m => `${fmt(m, 0)} m`;
   const live = run ? run.cfg : stCfg();
   if (!run) {
-    $('stSrc').textContent = live.err || (live.full ? L(`Läuft schon bei Ø ${fmt(live.dn)} ${u}: bereits ${fmt(live.m0, 0)} m von ${fmt(live.L, 0)} m gewickelt – Start mit voller Geschwindigkeit. `, `Already running at Ø ${fmt(live.dn)} ${u}: ${fmt(live.m0, 0)} m of ${fmt(live.L, 0)} m already wound – start at full speed. `) : '') + (live.len.src === 'x' ? L('Laufmeter aus den Extraeinstellungen. ', 'Running metres from the extra settings. ') + xDesc(live.len.x) : live.len.src === 'ref' ? L(`Laufmeter aus Referenz im Laufmeter-Rechner: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m für Ø ${fmt(live.D)} ${u}.`, `Running metres from the reference in the metres calculator: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m for Ø ${fmt(live.D)} ${u}.`) : '');
+    $('stSrc').textContent = live.err || (live.full ? L(`Läuft schon bei Ø ${fmt(live.dn)} ${u}: bereits ${fmt(live.m0, 0)} m von ${fmt(live.L, 0)} m gewickelt – Start mit voller Geschwindigkeit. `, `Already running at Ø ${fmt(live.dn)} ${u}: ${fmt(live.m0, 0)} m of ${fmt(live.L, 0)} m already wound – start at full speed. `) : '') + (live.len.src === 'x' ? L('Laufmeter der gewählten Sorte. ', 'Running metres of the chosen grade. ') + xDesc(live.len.x) : live.len.src === 'ref' ? L(`Laufmeter aus Referenz im Laufmeter-Rechner: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m für Ø ${fmt(live.D)} ${u}.`, `Running metres from the reference in the metres calculator: ${live.len.rN} × Ø ${fmt(live.len.rD)} ${u} = ${fmt(live.len.rM, 0)} m → ${fmt(live.L, 0)} m for Ø ${fmt(live.D)} ${u}.`) : stIn().src === 'x' && xRef() ? L('Laufmeter von Hand eingetragen – die Sorte wird nicht verwendet. Feld leeren, um mit der Sorte zu rechnen.', 'Running metres entered by hand – the grade is not used. Clear the field to calculate with the grade.') : '');
     $('stL').placeholder = !live.err && live.len.src !== 'own' ? `${L('auto', 'auto')}: ${fmt(live.L, 0)}` : L('automatisch', 'automatic');
   } else $('stSrc').textContent = L('Timer läuft mit den Werten vom Start. Änderungen oben gelten ab dem nächsten Start.', 'The timer runs with the values from the start. Changes above apply from the next start.');
   const c = live, ok = run || !c.err;
@@ -4377,10 +4457,10 @@ const HIST_SNAP = {
   dm: () => dmLast ? { data: clone({ ...state.dm, rows: state.dm.rows.filter(r => !isEmpty(r)) }),
     res: { S: dmLast.S, opts: dmLast.best.map(o => ({ w: o.waste, tot: o.tot, sets: dmLast.T.map((t, i) => o.n[i] ? [o.n[i], o.ds[i], t.D] : null).filter(Boolean) })) } } : null,
   lm: () => {
-    const v = lmIds.map(id => num($(id).value)), H = num(state.huelse), [rN, rD, rM, n0, d] = v;
-    if (!(H > 0) || !(rN >= 1) || !(rD > H) || !(rM > 0) || !(d > H)) return null;
-    const n = n0 >= 1 ? Math.floor(n0) : 1, per = rM / (Math.floor(rN) * (rD * rD - H * H));
-    return { data: Object.fromEntries(lmIds.map(id => [id, $(id).value])), res: { n, d, m: per * n * (d * d - H * H), rN: Math.floor(rN), rD, rM } };
+    if (!lmLast) return null;
+    const data = Object.fromEntries(lmIds.map(id => [id, $(id).value])), x = lmLast;
+    if (x.sorte) Object.assign(data, { lmRefN: '1', lmRefD: String(x.rD), lmRefM: String(r1(x.rM)) });   // Sorte: ihre Laufmeter merken, nicht die Felder unter „Eingeben“
+    return { data, res: { ...x } };
   },
 };
 HIST_SNAP.kb = () => kbLast ? { data: clone({ ...state.kb, rows: state.kb.rows.filter(r => !isEmpty(r)) }),
@@ -4452,7 +4532,7 @@ function histText(h) {
   if (h.type === 'bot') return { tag: 'Bot', title: `${r.stangen} ${L('Stangen', 'sets')}`, sub: L(`Soll-Ø ${fmt(r.soll)} ${u} · ${r.t} Abriss-Tamboure (${h.data.ab.map(x => fmt(num(x.s))).join(', ')})`, `Target Ø ${fmt(r.soll)} ${u} · ${r.t} partial reels (${h.data.ab.map(x => fmt(num(x.s))).join(', ')})`),
     extra: L(`${r.sp} ${r.sp === 1 ? 'Klebestelle' : 'Klebestellen'} · ${r.ketten} ${r.ketten === 1 ? 'Kette' : 'Ketten'}`, `${r.sp} ${r.sp === 1 ? 'splice' : 'splices'} · ${r.ketten} ${r.ketten === 1 ? 'chain' : 'chains'}`) };
   return { tag: L('Laufmeter', 'Metres'), title: `${fmt(r.m, 0)} m`, sub: L(`${r.n} ${r.n === 1 ? 'Stange' : 'Stangen'} à ${fmt(r.d)} ${u}`, `${r.n} ${r.n === 1 ? 'set' : 'sets'} at ${fmt(r.d)} ${u}`),
-    extra: L(`Referenz: ${r.rN} × ${fmt(r.rD)} ${u} = ${fmt(r.rM, 0)} m`, `Reference: ${r.rN} × ${fmt(r.rD)} ${u} = ${fmt(r.rM, 0)} m`) };
+    extra: (r.sorte ? r.sorte + ' · ' : '') + L(`Referenz: ${r.rN} × ${fmt(r.rD)} ${u} = ${fmt(r.rM, 0)} m`, `Reference: ${r.rN} × ${fmt(r.rD)} ${u} = ${fmt(r.rM, 0)} m`) };
 }
 function histRender() {
   const list = hist.filter(h => !histF || h.type === histF), box = $('histList');
@@ -4490,7 +4570,7 @@ function histLoad(h) {
     if (!d.rows || !d.rows.length) d.rows = [{ b: '', n: '' }];
     state.kb = d; localStorage.setItem(KEY, JSON.stringify(state)); kbOpen();
   } else {
-    state.lm = d; localStorage.setItem(KEY, JSON.stringify(state)); $('lmBtn').click();
+    state.lm = { ...state.lm, ...d, src: 'own', tab: '1' }; localStorage.setItem(KEY, JSON.stringify(state)); $('lmBtn').click();
   }
 }
 $('histBtn').addEventListener('click', () => { histFlush(); histRender(); histDlg.classList.add('on'); });
@@ -4770,19 +4850,21 @@ const I18N = {
 "Vergleich": "Comparison",
 "Grundeinstellungen": "Basic settings",
 "Laufmeter automatisch aus": "Running metres automatically from",
-"Extraeinstellungen": "Extra settings",
+"Sortenwahl": "Grades",
+"Standardsorte": "Default grade",
+"Optional: Sorten werden nur für Laufmeter-Rechner, Wechselvorgang und Stangen-Timer gebraucht und lassen sich jederzeit später unter „Parameter“ eintragen.": "Optional: grades are only needed for the running metres calculator, the reel change and the set timer, and can be entered at any time later under “Parameters”.",
 "Das komplette Projekt läuft auf einem eigenen Server mit Ubuntu Server 26.04 LTS: Web-App mit nginx und TLS (SSL Labs A+), Rechenweg-Seiten, Control Panel und der Build der Android-App. Die App selbst rechnet vollständig auf dem Gerät und sendet keine Daten.": "The whole project runs on a dedicated server with Ubuntu Server 26.04 LTS: the web app with nginx and TLS (SSL Labs A+), the calculation pages, the control panel and the Android app build. The app itself calculates entirely on the device and sends no data.",
 "Laufmeter ↔ Ø": "Running metres ↔ Ø",
 "Flächengewicht": "Basis weight",
 "Als Sorte speichern": "Save as grade",
 "Sorte speichern": "Save grade",
 "Name der Sorte": "Name of the grade",
-"Erscheint in den Extraeinstellungen und in der Sorten-Auswahl.": "Appears in the extra settings and in the grade selection.",
+"Erscheint in der Sortenwahl und in allen Rechnern mit Sorten.": "Appears under Grades and in all calculators that use grades.",
 "Speichern": "Save",
 "Sorte wählen oder die Werte von Hand eingeben: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht und Ø. Gerechnet wird Laufmeter je Stange × g/m² der Sorte ÷ gesuchtes g/m² × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²) × Anzahl Stangen. Gesuchtes Flächengewicht leer = das der Sorte.": "Choose a grade or enter the values by hand: running metres for a number of sets at a basis weight and Ø. Calculated as running metres per set × g/m² of the grade ÷ wanted g/m² × (Ø² − core²) ÷ (Ø of the grade² − core²) × number of sets. Wanted basis weight empty = that of the grade.",
 "Laufmeter je Sorte": "Running metres per grade",
 "Sorte": "Grade",
-"Für jede Sorte: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht, optional mit Ø. Im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) „Extraeinstellungen“ und die Sorte wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × g/m² der Sorte ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.": "For each grade: running metres for a number of sets at a basis weight, optionally with Ø. In the running metres calculator (“Known”) and the set timer (automatic running metres) choose “Extra settings” and the grade. Converted automatically: running metres ÷ sets = running metres per set. Other basis weight: × g/m² of the grade ÷ current g/m² (same density). Other Ø: × (Ø² − core²) ÷ (Ø of the grade² − core²). Without Ø the metres per set apply to any Ø.",
+"Für jede Sorte: Laufmeter für eine Anzahl Stangen bei einem Flächengewicht, optional mit Ø. Im Laufmeter-Rechner („Bekannt“) und im Stangen-Timer (Laufmeter automatisch) „Sortenwahl“ und die Sorte wählen. Umgerechnet wird automatisch: Laufmeter ÷ Stangen = Laufmeter je Stange. Anderes Flächengewicht: × g/m² der Sorte ÷ aktuelles g/m² (gleiche Dichte). Anderer Ø: × (Ø² − Hülse²) ÷ (Ø der Sorte² − Hülse²). Ohne Ø gelten die Laufmeter je Stange für jeden Ø.": "For each grade: running metres for a number of sets at a basis weight, optionally with Ø. In the running metres calculator (“Known”) and the set timer (automatic running metres) choose “Grades” and the grade. Converted automatically: running metres ÷ sets = running metres per set. Other basis weight: × g/m² of the grade ÷ current g/m² (same density). Other Ø: × (Ø² − core²) ÷ (Ø of the grade² − core²). Without Ø the metres per set apply to any Ø.",
 "Flächengewicht (g/m²)": "Basis weight (g/m²)",
 "Flächengewicht jetzt (g/m²)": "Basis weight now (g/m²)",
 "bei Ø": "at Ø",

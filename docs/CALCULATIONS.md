@@ -322,9 +322,9 @@ running metres(n, d) = p · n · (d² − H²)
 `H` comes from the parameters. Rule of thumb: at 125 cm and H = 10.6, 1 cm of Ø is about 1.6 % of the set length.
 
 
-### Running metres per grade from the extra settings (`xRef`, `xMeters`)
+### Running metres per grade from the grade list (`xRef`, `xMeters`)
 
-In Parameters → Extra settings any number of grades can be stored, because the running metres change with grade and basis weight: name, basis weight `g₀`, running metres `M`, number of sets `n` and optionally Ø `d₀`. If “Extra settings” and the grade are chosen in the running metres calculator (“Known”) or in the set timer, it is converted automatically:
+In Parameters → Grades any number of grades can be stored, because the running metres change with grade and basis weight: name, basis weight `g₀`, running metres `M`, number of sets `n` and optionally Ø `d₀`. If “Grades” and the grade are chosen in the running metres calculator (“Known”) or in the set timer, it is converted automatically:
 
 ```
 m₁ = M / n                                  running metres per set
@@ -334,13 +334,15 @@ m  = m · (d² − H²) / (d₀² − H²)             other Ø d (only if d₀ 
 
 Example (made-up values): grade A, 60,000 m, 80 g/m², 3 sets, Ø 100 cm, H = 15 cm → 20,000 m per set; at 70 g/m² 22,857 m; at 70 g/m² and Ø 95 cm 20,577 m. The running metres calculator needs the Ø of the grade for this; the set timer also works without Ø (then the metres per set apply to any Ø).
 
+One grade can be set as the **default grade**; it is then set in all calculators that use grades. The calculation always uses the current running metres of the chosen grade, not just its basis weight: two grades with the same g/m² can have different running metres per set. Grade values changed by hand in a calculator are marked “values changed” and no longer follow the grade.
+
 **Tab “Basis weight” in the running metres calculator:** choose a grade (or enter basis weight `g₀`, running metres `M`, sets `n₀` and Ø `d₀` by hand), then wanted: number of sets `n`, Ø `d` and basis weight `g` (empty = `g₀`):
 
 ```
 running metres = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 ```
 
-Example (made-up values): grade A (80 g/m², 60,000 m, 3 sets, Ø 100 cm, H = 15 cm), wanted 4 sets at Ø 95 cm at 70 g/m² → 82,309 m (20,577 m per set). “Save as grade” stores the values under a name in the extra settings; an existing name is overwritten.
+Example (made-up values): grade A (80 g/m², 60,000 m, 3 sets, Ø 100 cm, H = 15 cm), wanted 4 sets at Ø 95 cm at 70 g/m² → 82,309 m (20,577 m per set). “Save as grade” stores the values under a name in the grade list; an existing name is overwritten.
 
 ### Reel change calculator (`wvCalc`, main page)
 

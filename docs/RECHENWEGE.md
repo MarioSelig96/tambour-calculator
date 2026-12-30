@@ -319,9 +319,9 @@ Laufmeter(n, d) = p · n · (d² − H²)
 
 `H` kommt aus den Parametern. Faustregel: bei 125 cm und H = 10,6 macht 1 cm Ø etwa 1,6 % der Stangenlänge aus.
 
-### Laufmeter je Sorte aus den Extraeinstellungen (`xRef`, `xMeters`)
+### Laufmeter je Sorte aus der Sortenwahl (`xRef`, `xMeters`)
 
-In Parameter → Extraeinstellungen lassen sich beliebig viele Sorten hinterlegen, weil sich die Laufmeter je Sorte und Flächengewicht ändern: Name, Flächengewicht `g₀`, Laufmeter `M`, Anzahl Stangen `n` und optional Ø `d₀`. Wählt man im Laufmeter-Rechner („Bekannt“) oder im Stangen-Timer „Extraeinstellungen“ und die Sorte, wird automatisch umgerechnet:
+In Parameter → Sortenwahl lassen sich beliebig viele Sorten hinterlegen, weil sich die Laufmeter je Sorte und Flächengewicht ändern: Name, Flächengewicht `g₀`, Laufmeter `M`, Anzahl Stangen `n` und optional Ø `d₀`. Wählt man im Laufmeter-Rechner („Bekannt“) oder im Stangen-Timer „Sortenwahl“ und die Sorte, wird automatisch umgerechnet:
 
 ```
 m₁ = M / n                                  Laufmeter je Stange
@@ -331,13 +331,15 @@ m  = m · (d² − H²) / (d₀² − H²)             anderer Ø d (nur wenn d�
 
 Beispiel (ausgedachte Werte): Sorte A, 60.000 m, 80 g/m², 3 Stangen, Ø 100 cm, H = 15 cm → 20.000 m je Stange; bei 70 g/m² 22.857 m; bei 70 g/m² und Ø 95 cm 20.577 m. Der Laufmeter-Rechner braucht dafür den Ø der Sorte; der Stangen-Timer kommt auch ohne Ø aus (dann gelten die Laufmeter je Stange für jeden Ø).
 
+Eine Sorte lässt sich als **Standardsorte** festlegen; sie ist dann in allen Rechnern mit Sorten eingestellt. Gerechnet wird immer mit den aktuellen Laufmetern der gewählten Sorte, nicht nur mit ihrem Flächengewicht: Zwei Sorten mit gleichem g/m² können unterschiedlich viele Laufmeter je Stange haben. Von Hand geänderte Sortenwerte in einem Rechner sind als „Werte geändert“ gekennzeichnet und folgen der Sorte nicht mehr.
+
 **Tab „Flächengewicht“ im Laufmeter-Rechner:** Sorte wählen (oder Flächengewicht `g₀`, Laufmeter `M`, Stangen `n₀` und Ø `d₀` von Hand eingeben), dann gesucht: Anzahl Stangen `n`, Ø `d` und Flächengewicht `g` (leer = `g₀`):
 
 ```
 Laufmeter = n · (M / n₀) · g₀ / g · (d² − H²) / (d₀² − H²)
 ```
 
-Beispiel (ausgedachte Werte): Sorte A (80 g/m², 60.000 m, 3 Stangen, Ø 100 cm, H = 15 cm), gesucht 4 Stangen à Ø 95 cm bei 70 g/m² → 82.309 m (20.577 m je Stange). „Als Sorte speichern“ legt die Werte unter einem Namen in den Extraeinstellungen ab; ein vorhandener Name wird überschrieben.
+Beispiel (ausgedachte Werte): Sorte A (80 g/m², 60.000 m, 3 Stangen, Ø 100 cm, H = 15 cm), gesucht 4 Stangen à Ø 95 cm bei 70 g/m² → 82.309 m (20.577 m je Stange). „Als Sorte speichern“ legt die Werte unter einem Namen in der Sortenwahl ab; ein vorhandener Name wird überschrieben.
 
 ### Wechselvorgang errechnen (`wvCalc`, Hauptseite)
 
