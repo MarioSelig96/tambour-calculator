@@ -405,6 +405,7 @@ if (location.hash.startsWith('#import=')) history.replaceState(null, '', locatio
   #fePlan td { vertical-align: middle; } #fePlan input { width: 100px; padding: 6px 8px; font-size: .95rem; }
   #fePlan tr.fedef td:first-child b { color: var(--warn); } #fePlan tr.fedone td { opacity: .7; }
   #feOut .feok { color: var(--ok); } #feOut .febad { color: var(--warn); }
+  #feOut .abopts button.low { border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); } #feOut .low1 { color: var(--warn); font-weight: 700; }
   #mzRows .row, #mzTabRows .row { grid-template-columns: 28px 1fr 1fr 30px; }
   .mzins { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .mzins label { margin: 0; flex: none; font-size: .85rem; color: var(--muted); } .mzins select { flex: 1; }
   .mztab { margin-top: 12px; } .mztab > summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 4px 0; }
@@ -1905,6 +1906,12 @@ a2hsRender();
 $('setClose').addEventListener('click', () => $('setDlg').classList.remove('on'));
 // ---------- Neuigkeiten (neueste zuerst; v = Version der App, bei neuer Version oben einen Eintrag ergänzen) ----------
 const NEWS = [
+  { v: '3.77', d: '2026-12-30', de: [
+      '<b>Laufmeter-Rechner → Fehlerstelle</b>: Möglichkeiten, bei denen eine Stange <b>unter den Min-Ø</b> fallen würde, sind jetzt <b>rot</b> gekennzeichnet – bei den Wechselgrößen, den Fahrweisen und im Plan.',
+      'Vorschläge, bei denen das ganze Papier ab der Fehlerstelle <b>im Kern bleibt</b>, entfallen. Sie erscheinen nur noch, wenn das weniger als eine halbe Soll-Stange ist.'],
+    en: [
+      '<b>Running metres calculator → Defect</b>: options where a set would fall <b>below the min. Ø</b> are now marked <b>red</b> – in the change sizes, the ways of running and the plan.',
+      'Suggestions that leave all paper from the defect on <b>in the core</b> are gone. They only appear if that is less than half a target set.'] },
   { v: '3.76', d: '2026-12-30', de: [
       '<b>Parameter → Sortenwahl</b> (bisher „Extraeinstellungen“): eine Sorte lässt sich als <b>Standardsorte</b> festlegen. Sie ist dann in allen Rechnern mit Sorten eingestellt: Laufmeter-Rechner, Wechselvorgang und Stangen-Timer. Beim ersten Start wird der Tab als „optional“ mit angezeigt.',
       '<b>Behoben</b>: Rechner konnten mit alten Laufmetern weiterrechnen, wenn eine Sorte später geändert, überschrieben oder eine andere gelöscht wurde. Jetzt gelten immer die aktuellen <b>Laufmeter der gewählten Sorte</b>, auch bei gleichem Flächengewicht. In der Auswahl stehen die Laufmeter je Stange dabei; von Hand geänderte Werte sind als „Werte geändert“ gekennzeichnet.'],
@@ -3442,7 +3449,7 @@ function feCalc() {
   const rk = pm ? Math.max(0, num(d.rk) || 0) : 0;               // gewickelt: keine Grenze, Rest wird rot angezeigt
   if (rk > 0 && !(K > 0)) return msg(L('Für „Max. Rest im Kern“ den Eisen-Ø in den Parametern eintragen.', 'For “max. rest in the core” enter the spool Ø in the parameters.'));
   const Mmax = rk > 0 ? Math.min(T, p * paperFor({ K, F, L: 0 }, rk)) : Infinity;   // so viel darf höchstens im Kern bleiben (leer = beliebig)
-  const coreOk = !pm || (rk > 0 && X <= Mmax + 1e-6);                      // Fehler darf im Kern bleiben (gewickelt: immer als Möglichkeit)
+  const coreOk = X < 0.5 * len(D) || pm && rk > 0 && X <= Mmax + 1e-6;   // Fehler im Kern lassen: nur bei kleinem Rest (unter ½ Soll-Stange) oder wenn an der PM ausdrücklich erlaubt
   const mnU = num(d.tmin), mxU = num(d.tmax);                     // Zusatz-Einstellungen: eigene Toleranz (leer = Soll − 5 cm / + 5 mm)
   const mn = Math.max(mnU > 0 ? mnU : D - tolerance(), H + 1e-6), mx = mxU > 0 ? mxU : D + 0.5 * k;
   $('feMin').placeholder = D > 0 ? fmt(D - tolerance()) : L('Soll − 5 cm', 'target − 5 cm'); $('feMax').placeholder = D > 0 ? fmt(D + 0.5 * k) : L('Soll + 5 mm', 'target + 5 mm');
@@ -3457,6 +3464,7 @@ function feCalc() {
   const Nset = Math.max(0, Math.floor(num(d.nset)) || 0);         // gewünschte Stangen auf dem Tambour (0 = beliebig)
   const roundIn = x => Math.min(hi, Math.max(lo, Math.round(x / rs) * rs));
   const inTol = x => x >= mn - 1e-6 && x <= mx + 1e-6;
+  const isLow = x => x < mn - 1e-6, red = (t, on = true) => on ? `<span class="low1">${t}</span>` : t;   // Stange unter Min: rot
   const seg = (Mt, n, tgt) => {                                   // n Stangen auf Mt Metern, die letzte nimmt den Rest (Ziel tgt)
     if (n === 1) return { n, dp: null, last: Mt, dl: dOf(Mt) };
     const rest = Mt - len(tgt), dp = roundIn(rest > 0 ? dOf(rest / (n - 1)) : mn), last = Mt - (n - 1) * len(dp);
@@ -3491,8 +3499,8 @@ function feCalc() {
       return b;
     };
     const aTxt = b => !b.n ? L(`danach keine Stange – ${mf(X)}${sTxt(X)} bleiben im Kern${b.bad ? ' (mehr als erlaubt)' : ''}`, `no set after it – ${mf(X)}${sTxt(X)} stay in the core${b.bad ? ' (more than allowed)' : ''}`)
-      : L(`danach ${stg(b.n)}${b.dp ? ` à ${df(b.dp)}` : ''} · letzte ≈ ${df(b.dl)}${b.cap !== undefined ? ` (Max) · Rest im Kern ${mf(b.cap)}${sTxt(b.cap)}` : b.short ? ' (unter Min)' : b.bad ? ' (über Max)' : ''}`,
-          `then ${stg(b.n)}${b.dp ? ` at ${df(b.dp)}` : ''} · last ≈ ${df(b.dl)}${b.cap !== undefined ? ` (max.) · rest in the core ${mf(b.cap)}${sTxt(b.cap)}` : b.short ? ' (below min.)' : b.bad ? ' (above max.)' : ''}`);
+      : L(`danach ${stg(b.n)}${b.dp ? ` à ${df(b.dp)}` : ''} · ${red(`letzte ≈ ${df(b.dl)}${b.short ? ' (unter Min)' : ''}`, b.short)}${b.cap !== undefined ? ` (Max) · Rest im Kern ${mf(b.cap)}${sTxt(b.cap)}` : b.short ? '' : b.bad ? ' (über Max)' : ''}`,
+          `then ${stg(b.n)}${b.dp ? ` at ${df(b.dp)}` : ''} · ${red(`last ≈ ${df(b.dl)}${b.short ? ' (below min.)' : ''}`, b.short)}${b.cap !== undefined ? ` (max.) · rest in the core ${mf(b.cap)}${sTxt(b.cap)}` : b.short ? '' : b.bad ? ' (above max.)' : ''}`);
     const mk = kk => {
       const base = X + (kk - 1) * S, o = { k: kk, base, id: base + len(tg), lo: base + len(mn), hi: base + len(mx) };
       if (o.lo > TmaxM) return null;
@@ -3500,8 +3508,9 @@ function feCalc() {
       o.dDef = dOf(o.id - base);
       return o;
     };
-    let opts = [];
-    if (Nset) { for (let kk = 1; kk <= Nset; kk++) { const o = mk(kk); if (!o) break; o.after = afterFor(Nset - kk); if (!o.after) continue; o.sc = o.after.sc + (o.pen || 0); opts.push(o); }
+    let opts = [], noAfter = null;                                // noAfter: alles nach dem Fehler bleibt im Kern – nur zeigen, wenn es sonst nichts gibt
+    if (Nset) { for (let kk = 1; kk <= Nset; kk++) { const o = mk(kk); if (!o) break; o.after = afterFor(Nset - kk); if (!o.after) continue; o.sc = o.after.sc + (o.pen || 0); if (!o.after.n && !coreOk) noAfter = o; else opts.push(o); }
+      if (!opts.length && noAfter) opts.push(noAfter);
       opts.sort((a, b) => a.sc - b.sc); opts = opts.slice(0, nShow); }
     else for (let kk = 1; kk <= 60 && opts.length < nShow; kk++) { const o = mk(kk); if (!o) break; opts.push(o); }
     let html = tgWarn;
@@ -3514,12 +3523,12 @@ function feCalc() {
       + L(`Nach dem Fehler bleiben nur ${mf(X)}${sTxt(X)} Schwarte – das reicht nicht für eine Stange (Min ${mf(len(mn))}). Dieser Rest bleibt im Kern${lim && X > Mb + 1e-6 ? ` – erlaubt sind nur ${df(rk)}, es müssten ${df(sOf(X) - rk)} mehr im Kern bleiben dürfen` : ''}.`, `Only ${mf(X)}${sTxt(X)} build-up remain after the defect – not enough for a set (min. ${mf(len(mn))}). This rest stays in the core${lim && X > Mb + 1e-6 ? ` – only ${df(rk)} are allowed, ${df(sOf(X) - rk)} more would have to be allowed` : ''}.`);
     else if (capB) after = `<b class="feok">${L('Mit Rest im Kern', 'With rest in the core')}</b>: ` + L(`${stg(capB.n)} à ${df(hi)} (Max), Rest im Kern ${mf(capB.cap)}${sTxt(capB.cap)}${lim ? ` (erlaubt ${df(rk)})` : ''}.`, `${stg(capB.n)} at ${df(hi)} (max.), rest in the core ${mf(capB.cap)}${sTxt(capB.cap)}${lim ? ` (allowed ${df(rk)})` : ''}.`);
     else after = `<b class="febad">${L('Nicht ohne Reststange möglich', 'Not possible without a remainder set')}</b>: `
-      + L(`Für ${stg(mC)} auf Max müssten ${mf(need)}${sTxt(need)} im Kern bleiben – erlaubt sind ${df(rk)}${K > 0 ? `, also ${df(sOf(need) - rk)} mehr` : ''}. Für ${stg(mC + 1)} fehlen ${mf((mC + 1) * len(mn) - X)} (alle auf Min).${Bp[0] ? ` Sonst: ${stg(Bp[0].n)}, letzte ≈ ${df(Bp[0].dl)} (unter Min).` : ''}`,
-          `For ${stg(mC)} at max., ${mf(need)}${sTxt(need)} would have to stay in the core – ${df(rk)} are allowed${K > 0 ? `, so ${df(sOf(need) - rk)} more` : ''}. For ${stg(mC + 1)}, ${mf((mC + 1) * len(mn) - X)} are missing (all at min.).${Bp[0] ? ` Otherwise: ${stg(Bp[0].n)}, last ≈ ${df(Bp[0].dl)} (below min.).` : ''}`);
+      + L(`Für ${stg(mC)} auf Max müssten ${mf(need)}${sTxt(need)} im Kern bleiben – erlaubt sind ${df(rk)}${K > 0 ? `, also ${df(sOf(need) - rk)} mehr` : ''}. Für ${stg(mC + 1)} fehlen ${mf((mC + 1) * len(mn) - X)} (alle auf Min).${Bp[0] ? ` Sonst: ${stg(Bp[0].n)}, ${red(`letzte ≈ ${df(Bp[0].dl)} (unter Min)`)}.` : ''}`,
+          `For ${stg(mC)} at max., ${mf(need)}${sTxt(need)} would have to stay in the core – ${df(rk)} are allowed${K > 0 ? `, so ${df(sOf(need) - rk)} more` : ''}. For ${stg(mC + 1)}, ${mf((mC + 1) * len(mn) - X)} are missing (all at min.).${Bp[0] ? ` Otherwise: ${stg(Bp[0].n)}, ${red(`last ≈ ${df(Bp[0].dl)} (below min.)`)}.` : ''}`);
     if (!opts.length) html += `<p class="hint"><b class="febad">${Nset ? L(`Mit ${Nset} Stangen unter dem max. Tambour-Ø nicht möglich.`, `Not possible with ${Nset} sets below the max. reel Ø.`) : L('Kein Wechsel unter dem max. Tambour-Ø möglich.', 'No change possible below the max. reel Ø.')}</b></p>`;
     else html += `<div class="abh">${L('Wechseln bei', 'Change at')}${tgSet ? L(` · Fehler bei Ø ${df(tg)}`, ` · defect at Ø ${df(tg)}`) : ''}</div><div class="abopts alts">` + opts.map((o, i) =>
-      `<button type="button" data-pmt="${Math.round(o.id)}"${Nset && i === 0 ? ' class="on"' : ''}><b>${mf(o.id)}${dt(o.id)}</b>`
-      + L(`${o.k > 1 ? `${stg(o.k - 1)} auf Soll, dann ` : ''}Fehler in Stange ${o.k} bei Ø ≈ ${df(o.dDef)}`, `${o.k > 1 ? `${stg(o.k - 1)} at target, then ` : ''}defect in set ${o.k} at Ø ≈ ${df(o.dDef)}`)
+      `<button type="button" data-pmt="${Math.round(o.id)}" class="${Nset && i === 0 ? 'on' : ''}${isLow(o.dDef) || o.after && o.after.short ? ' low' : ''}"><b>${mf(o.id)}${dt(o.id)}</b>`
+      + L(`${o.k > 1 ? `${stg(o.k - 1)} auf Soll, dann ` : ''}Fehler in Stange ${o.k} bei ${red(`Ø ≈ ${df(o.dDef)}${isLow(o.dDef) ? ' (unter Min)' : ''}`, isLow(o.dDef))}`, `${o.k > 1 ? `${stg(o.k - 1)} at target, then ` : ''}defect in set ${o.k} at ${red(`Ø ≈ ${df(o.dDef)}${isLow(o.dDef) ? ' (below min.)' : ''}`, isLow(o.dDef))}`)
       + (o.after ? `<span class="sm">${aTxt(o.after)}</span>` : '')
       + `<span class="sm">${L(`möglich ${mf(o.lo)} – ${mf(o.hi)}`, `possible ${mf(o.lo)} – ${mf(o.hi)}`)}${K > 0 ? L(` (Schwarte ${df(sOf(o.lo))} – ${df(sOf(o.hi))})`, ` (build-up ${df(sOf(o.lo))} – ${df(sOf(o.hi))})`) : ''}${o.hi > TmaxM ? L(` · max. Tambour-Ø erlaubt nur bis ${mf(TmaxM)}`, ` · max. reel Ø allows only up to ${mf(TmaxM)}`) : ''}</span>`
       + `</button>`).join('') + '</div>';
@@ -3555,7 +3564,7 @@ function feCalc() {
   const combos = [];
   const nA = Nset ? A.length : nAlt, nB = Nset ? B.length : nAlt, okN = (a, b) => !Nset || a.n + b.n === Nset;
   for (const a of A.slice(0, nA)) for (const b of B.slice(0, nB)) if (okN(a, b)) combos.push({ a, b, sc: a.sc + b.sc, key: a.n + '-' + b.n });
-  if (coreOk && T - X > 0) { const ca = { n: 0, sc: 0, core: true };   // Fehler bleibt im Kern (darf, weil er innerhalb des max. Rests liegt)
+  if (coreOk && T - X > 0) { const ca = { n: 0, sc: 0, core: true };   // Fehler bleibt im Kern (nur kleiner Rest am Eisen)
     for (const b of candB(T - X, Mmax - X).slice(0, Nset ? 99 : nAlt)) if (okN(ca, b)) combos.push({ a: ca, b, sc: 0.5 + 4 * X / len(D) + b.sc, key: 'k-' + b.n }); }
   if (!combos.length && Nset) { const tot = [...new Set(A.flatMap(a => B.map(b => a.n + b.n)))].sort((x, y) => x - y);
     return msg(L(`Mit ${Nset} Stangen geht es nicht.${tot.length ? ` Möglich: ${tot.slice(0, 8).join(', ')} Stangen.` : ''}`, `It does not work with ${Nset} sets.${tot.length ? ` Possible: ${tot.slice(0, 8).join(', ')} sets.` : ''}`)); }
@@ -3567,18 +3576,12 @@ function feCalc() {
   const restOf = o => (o.a.core ? X : 0) + (o.b.cap || 0);
   const coreTxt = m => mf(m) + (K > 0 ? ` ≈ ${df(schwForPaper({ K, F }, m / p, 0))}` : '');
   let html = tgWarn + (c.a.out ? `<p class="hint"><b class="febad">${L('Keine Anzahl Stangen bringt den Fehler genau in die Toleranz.', 'No number of sets puts the defect exactly within the tolerance.')}</b> ${L('Angezeigt wird, was am nächsten dran ist – oder Fehler herausschneiden bzw. kleben.', 'Shown is the closest option – or cut out / splice the defect.')}</p>` : '') + `<div class="abh">${L('Fahrweisen', 'Ways of running')}</div><div class="abopts alts">` + combos.map((o, i) =>
-    `<button type="button" data-fe="${o.key}" class="${i === pi ? 'on' : ''}"><b>${i === 0 ? 'Optimal' : L(i + '. Alternative', 'Alternative ' + i)}</b>`
+    `<button type="button" data-fe="${o.key}" class="${i === pi ? 'on' : ''}${o.b.short || !o.a.core && isLow(o.a.dl) ? ' low' : ''}"><b>${i === 0 ? 'Optimal' : L(i + '. Alternative', 'Alternative ' + i)}</b>`
     + (o.a.core ? L(`Fehler bleibt im Kern · ${stg(o.b.n)}${o.b.dp ? ` à ${df(o.b.dp)}` : ''}`, `defect stays in the core · ${stg(o.b.n)}${o.b.dp ? ` at ${df(o.b.dp)}` : ''}`)
-      : L(`${stg(o.a.n)} vor dem Fehler${o.a.dp ? ` à ${df(o.a.dp)}` : ''} · Fehler bei Ø ${df(o.a.dl)}`, `${stg(o.a.n)} before the defect${o.a.dp ? ` at ${df(o.a.dp)}` : ''} · defect at Ø ${df(o.a.dl)}`) + (o.a.out ? ` <span class="febad">(${outTxt(o.a)})</span>` : ''))
-    + `<span class="sm">${o.a.core ? L(`letzte ≈ ${df(o.b.dl)}${o.b.short ? ' (unter Min)' : ''}`, `last ≈ ${df(o.b.dl)}${o.b.short ? ' (below min.)' : ''}`) + `${o.b.cap !== undefined ? L(' (Max)', ' (max.)') : ''}${restOf(o) > 0.5 ? ` · <b class="febad">${L(`Rest im Kern ${coreTxt(restOf(o))}`, `rest in the core ${coreTxt(restOf(o))}`)}</b>` : ''}`
+      : L(`${stg(o.a.n)} vor dem Fehler${o.a.dp ? ` à ${df(o.a.dp)}` : ''} · Fehler bei ${red(`Ø ${df(o.a.dl)}${!o.a.out && isLow(o.a.dl) ? ' (unter Min)' : ''}`, isLow(o.a.dl))}`, `${stg(o.a.n)} before the defect${o.a.dp ? ` at ${df(o.a.dp)}` : ''} · defect at ${red(`Ø ${df(o.a.dl)}${!o.a.out && isLow(o.a.dl) ? ' (below min.)' : ''}`, isLow(o.a.dl))}`) + (o.a.out ? ` <span class="febad">(${outTxt(o.a)})</span>` : ''))
+    + `<span class="sm">${o.a.core ? L(`${red(`letzte ≈ ${df(o.b.dl)}${o.b.short ? ' (unter Min)' : ''}`, o.b.short)}`, `${red(`last ≈ ${df(o.b.dl)}${o.b.short ? ' (below min.)' : ''}`, o.b.short)}`) + `${o.b.cap !== undefined ? L(' (Max)', ' (max.)') : ''}${restOf(o) > 0.5 ? ` · <b class="febad">${L(`Rest im Kern ${coreTxt(restOf(o))}`, `rest in the core ${coreTxt(restOf(o))}`)}</b>` : ''}`
       : !o.b.n ? `<b class="febad">${L(`danach keine Stange – ${coreTxt(restOf(o))} bleiben im Kern`, `no set after it – ${coreTxt(restOf(o))} stay in the core`)}</b>`
-      : L(`danach ${stg(o.b.n)}${o.b.dp ? ` à ${df(o.b.dp)}` : ''} · letzte ≈ ${df(o.b.dl)}${o.b.short ? ' (unter Min)' : ''}`, `then ${stg(o.b.n)}${o.b.dp ? ` at ${df(o.b.dp)}` : ''} · last ≈ ${df(o.b.dl)}${o.b.short ? ' (below min.)' : ''}`) + `${o.b.cap !== undefined ? L(' (Max)', ' (max.)') : ''}${restOf(o) > 0.5 ? ` · <b class="febad">${L(`Rest im Kern ${coreTxt(restOf(o))}`, `rest in the core ${coreTxt(restOf(o))}`)}</b>` : ''}`}</span></button>`).join('') + '</div>';
-  // Im Kern lassen: Vorschläge
-  if (K > 0 && !coreOk) {
-    const tips = [], sDef = schwForPaper({ K, F }, X / p, 0), rnd = x => Math.ceil(x * 10 - 1e-9) / 10;
-    tips.push([rnd(sDef + 0.5 * k), L(`Der Fehler liegt bei Schwarte ≈ ${df(sDef)}. Darf mindestens ${df(rnd(sDef + 0.5 * k))} im Kern bleiben (mit 5 mm Sicherheit, ${mf(p * paperFor({ K, F, L: 0 }, rnd(sDef + 0.5 * k)))}), darf er im Kern bleiben und wird nicht abgewickelt.`, `The defect is at a build-up of ≈ ${df(sDef)}. If at least ${df(rnd(sDef + 0.5 * k))} may stay in the core (with 5 mm margin, ${mf(p * paperFor({ K, F, L: 0 }, rnd(sDef + 0.5 * k)))}), it can stay there and is not unwound.`)]);
-    if (tips.length) html += `<div class="abh">${L('Rest im Kern', 'Rest in the core')}</div>` + tips.map(t => `<p class="hint" style="margin:0 0 6px">${t[1]} <button type="button" class="btn" data-rk="${t[0]}" style="padding:4px 10px;font-size:.85rem">${L('Übernehmen', 'Apply')}</button></p>`).join('');
-  }
+      : L(`danach ${stg(o.b.n)}${o.b.dp ? ` à ${df(o.b.dp)}` : ''} · ${red(`letzte ≈ ${df(o.b.dl)}${o.b.short ? ' (unter Min)' : ''}`, o.b.short)}`, `then ${stg(o.b.n)}${o.b.dp ? ` at ${df(o.b.dp)}` : ''} · ${red(`last ≈ ${df(o.b.dl)}${o.b.short ? ' (below min.)' : ''}`, o.b.short)}`) + `${o.b.cap !== undefined ? L(' (Max)', ' (max.)') : ''}${restOf(o) > 0.5 ? ` · <b class="febad">${L(`Rest im Kern ${coreTxt(restOf(o))}`, `rest in the core ${coreTxt(restOf(o))}`)}</b>` : ''}`}</span></button>`).join('') + '</div>';
   // Plan als Liste; Ist-Rest nach einer Stange → übrige Stangen neu
   const rowsOf = (sa, sb, from) => {
     const r = [];
@@ -3627,14 +3630,14 @@ function feCalc() {
     const x = plan[j], i = j + 1, isDone = i <= done;
     if (!x) return '';
     const what = x.def ? L(`Stange ${i} · <b>Fehler</b>`, `Set ${i} · <b>defect</b>`) : x.last ? L(`Stange ${i} · letzte`, `Set ${i} · last`) : L(`Stange ${i}`, `Set ${i}`);
-    const dia = x.def ? L(`wechseln bei Rest ${mf(X)}`, `change at ${mf(X)} left`) : x.cap ? L(`so groß wie erlaubt (Max)`, `as large as allowed (max.)`) : x.last ? L(`schätzungsweise${x.short ? ', unter Min' : ''}`, `estimated${x.short ? ', below min.' : ''}`) : mf(x.m);
+    const dia = x.def ? L(`wechseln bei Rest ${mf(X)}`, `change at ${mf(X)} left`) : x.cap ? L(`so groß wie erlaubt (Max)`, `as large as allowed (max.)`) : x.last ? L(`schätzungsweise${x.short ? `, ${red('unter Min')}` : ''}`, `estimated${x.short ? `, ${red('below min.')}` : ''}`) : mf(x.m);
     let remTxt = isDone ? '' : L(`Rest danach ${mf(x.rem)}`, `${mf(x.rem)} left after`);
     if (isDone && String(d.ist[i] ?? '').trim() !== '') {           // tatsächlicher Ø aus den Ist-Resten
       let prev = T; for (let q = i - 1; q >= 1; q--) if (String(d.ist[q] ?? '').trim() !== '') { prev = num(d.ist[q]); break; } else { prev = NaN; break; }
       if (i === 1) prev = T;
       const got = prev - num(d.ist[i]); if (got > 0) remTxt = L(`Ist ≈ Ø ${df(dOf(got))}`, `actual ≈ Ø ${df(dOf(got))}`);
     }
-    return `<tr class="${x.def ? 'fedef' : ''}${isDone ? ' fedone' : ''}"><td>${what}<span class="sm">${dia}</span></td><td>${x.last || x.def ? '≈ ' : ''}${df(x.dia)}<span class="sm">${remTxt}</span></td>`
+    return `<tr class="${x.def ? 'fedef' : ''}${isDone ? ' fedone' : ''}"><td>${what}<span class="sm">${dia}</span></td><td>${red(`${x.last || x.def ? '≈ ' : ''}${df(x.dia)}`, isLow(x.dia))}<span class="sm">${remTxt}</span></td>`
       + `<td><input data-ist="${i}" type="number" inputmode="decimal" step="any" min="0" placeholder="${L('Ist-Rest m', 'Actual m')}" aria-label="${L(`Rest auf dem Tambour nach Stange ${i} (m)`, `Left on the reel after set ${i} (m)`)}" value="${String(d.ist[i] ?? '').replace(/"/g, '')}"></td></tr>`;
   }).join('') + '</table>';
   const coreM = plan.length ? plan[plan.length - 1].rem : 0;
@@ -3644,7 +3647,6 @@ function feCalc() {
   if (Object.values(d.ist).some(v => String(v ?? '').trim() !== '')) html += `<button class="btn" id="feReset" type="button" style="width:100%">${L('Ist-Werte löschen', 'Clear actual values')}</button>`;
   if (K > 0) html += `<div class="abh">${L('Grafik', 'Graphic')}</div>` + feSvg({ K, sOf: m => schwForPaper({ K, F }, m / p, 0), T, rems: plan.map(x => x.rem), X, defIdx: plan.findIndex(x => x.def), done, u });
   out.innerHTML = html;
-  out.querySelectorAll('[data-rk]').forEach(b => b.addEventListener('click', () => { d.rk = b.dataset.rk; $('feRk').value = d.rk; localStorage.setItem(KEY, JSON.stringify(state)); feCalc(); }));
   out.querySelectorAll('[data-fe]').forEach(b => b.addEventListener('click', () => { d.pick = b.dataset.fe; localStorage.setItem(KEY, JSON.stringify(state)); feCalc(); }));
   out.querySelectorAll('[data-ist]').forEach(inp => {
     inp.addEventListener('input', () => { d.ist[inp.dataset.ist] = inp.value; localStorage.setItem(KEY, JSON.stringify(state)); });
